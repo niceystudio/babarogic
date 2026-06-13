@@ -1,0 +1,45 @@
+---
+/**
+ * Fixed editorial column guides — faint vertical rules running the full page
+ * height. Lines sit at the OUTER container edge so --wrap-pad becomes a gutter
+ * between each line and the content. Divider aligns to the Section label column
+ * (content-left + --label-col). Shares --wrap / --wrap-pad / --label-col so the
+ * rules always line up with the content grid.
+ */
+---
+
+<div class="grid-lines" aria-hidden="true">
+  <div class="wrap gl-lines"></div>
+</div>
+
+<style>
+  .grid-lines {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .gl-lines {
+    height: 100%;
+    background-image:
+      linear-gradient(var(--line-guide), var(--line-guide)),
+      linear-gradient(var(--line-guide), var(--line-guide)),
+      linear-gradient(var(--line-guide), var(--line-guide));
+    background-size: 1px 100%, 1px 100%, 1px 100%;
+    background-position:
+      left top,
+      right top,
+      calc(var(--wrap-pad) + var(--label-col)) top;
+    background-repeat: no-repeat;
+  }
+  /* on small screens the label column collapses — keep only the outer frame */
+  @media (max-width: 820px) {
+    .gl-lines {
+      background-image:
+        linear-gradient(var(--line-guide), var(--line-guide)),
+        linear-gradient(var(--line-guide), var(--line-guide));
+      background-size: 1px 100%, 1px 100%;
+      background-position: left top, right top;
+    }
+  }
+</style>

@@ -36,8 +36,8 @@ const { index, label, title, id, wide = false } = Astro.props;
 
   .section-grid {
     display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 36px 56px;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    gap: 36px var(--label-gap);
     align-items: start;
   }
   .section-aside {

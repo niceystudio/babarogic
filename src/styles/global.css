@@ -32,6 +32,14 @@
   --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
   --wrap: 1180px;
   --grid-unit: 64px;
+  /* editorial grid — shared by Section + vertical guide lines */
+  --wrap-pad: 24px;
+  --label-col: 200px;
+  --label-gap: 56px;
+  --line-guide: rgba(38, 37, 31, 0.09);
+}
+@media (min-width: 768px) {
+  :root { --wrap-pad: 48px; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -86,10 +94,7 @@
     width: 100%;
     max-width: var(--wrap);
     margin-inline: auto;
-    padding-inline: 24px;
-  }
-  @media (min-width: 768px) {
-    .wrap { padding-inline: 40px; }
+    padding-inline: var(--wrap-pad);
   }
 
   /* monospace label used for section indexes + meta */
