@@ -1,0 +1,207 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const meta = [
+  { k: 'Role', v: data.role },
+  { k: 'Year', v: String(data.year) },
+  { k: 'Team', v: data.team },
+  { k: 'Platform', v: data.platform },
+].filter((m) => m.v);
+
+const workLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  abstract: data.summary,
+  dateCreated: String(data.year),
+  creator: { '@type': 'Person', name: 'Goran Babarogić' },
+  url: new URL(`/work/${project.id}`, Astro.site).href,
+};
+---
+
+<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
+  <article class="case">
+    <div class="wrap">
+      <a href="/#work" class="link back mono">← All work</a>
+
+      <header class="case-head">
+        <span class="mono">{data.type}</span>
+        <h1 class="case-title">{data.title}</h1>
+        <p class="case-summary">{data.summary}</p>
+
+        <dl class="meta-bar">
+          {
+            meta.map((m) => (
+              <div class="meta-item">
+                <dt class="mono">{m.k}</dt>
+                <dd>{m.v}</dd>
+              </div>
+            ))
+          }
+          {
+            data.tools.length > 0 && (
+              <div class="meta-item meta-tools">
+                <dt class="mono">Tools</dt>
+                <dd class="tool-tags">
+                  {data.tools.map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </header>
+    </div>
+
+    <div class="wrap">
+      <div class="cover grad-cover grid-bg">
+        {
+          data.cover ? (
+            <Image src={data.cover} alt={data.title} width={1600} height={900} class="cover-img" />
+          ) : (
+            <span class="mono cover-note">[ cover image — replace ]</span>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="prose">
+        <Content />
+      </div>
+
+      {
+        data.gallery.length > 0 && (
+          <div class="gallery">
+            {data.gallery.map((img) => (
+              <Image src={img} alt="" width={1400} height={900} class="gallery-img" />
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="wrap">
+      <a href={`/work/${next.id}`} class="next">
+        <span class="mono">Next project</span>
+        <span class="next-title">{next.data.title} →</span>
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case { padding-top: 48px; }
+  .back { display: inline-block; margin-bottom: 40px; color: var(--color-muted); }
+
+  .case-head { max-width: 760px; }
+  .case-title {
+    font-size: clamp(32px, 5.2vw, 60px);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin: 16px 0 0;
+  }
+  .case-summary {
+    font-size: clamp(17px, 2.2vw, 21px);
+    color: var(--color-ink-2);
+    line-height: 1.6;
+    margin: 22px 0 0;
+    max-width: 56ch;
+  }
+
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 40px;
+    margin: 40px 0 0;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .meta-item dt { margin-bottom: 8px; }
+  .meta-item dd { font-size: 15px; color: var(--color-ink); }
+  .tool-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-tools { flex-basis: 100%; }
+
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 44px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cover-img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-note { color: color-mix(in srgb, var(--color-page) 80%, transparent); }
+
+  .prose {
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--color-ink);
+  }
+  .prose :global(h2) {
+    font-size: 14px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    font-weight: 400;
+    margin: 44px 0 14px;
+  }
+  .prose :global(p) { margin: 0 0 18px; }
+  .prose :global(ul) { margin: 0 0 18px; padding-left: 18px; }
+  .prose :global(li) { margin: 0 0 10px; }
+  .prose :global(blockquote) {
+    border-left: 2px solid var(--color-sage);
+    padding-left: 18px;
+    color: var(--color-muted);
+    font-style: italic;
+    margin: 24px 0;
+  }
+  .prose :global(strong) { font-weight: 500; }
+
+  .gallery {
+    max-width: 920px;
+    margin: 48px auto 0;
+    display: grid;
+    gap: 20px;
+  }
+  .gallery-img { width: 100%; border-radius: 12px; border: 1px solid var(--color-line); }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 80px 0 0;
+    padding: 36px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .next-title {
+    font-size: clamp(24px, 3.4vw, 36px);
+    letter-spacing: -0.02em;
+    transition: color 0.2s ease;
+  }
+  .next:hover .next-title { color: var(--color-accent); }
+</style>

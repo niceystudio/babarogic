@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import PixelField from '../components/PixelField.astro';
+import WorkList from '../components/WorkList.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+
+const experience = [
+  { role: 'Senior Product Designer', org: 'Independent / nicey.studio', span: '2022 — Present' },
+  { role: 'Product Designer', org: '[Company]', span: '2020 — 2022' },
+  { role: 'UI / Product Designer', org: '[Agency]', span: '2018 — 2020' },
+];
+const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
+---
+
+<BaseLayout>
+  <!-- 00 / Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top reveal">
+        <span class="mono hero-tag"><span class="dot" aria-hidden="true"></span> 00 / index</span>
+        <span class="mono hero-loc">Product designer — based in [City]</span>
+      </div>
+      <h1 class="hero-head reveal" data-delay="1">
+        <span class="ln">Designing 0→1 products</span>
+        <span class="ln faded">and the systems that scale them.</span>
+      </h1>
+      <div class="hero-foot">
+        <div class="hero-what reveal" data-delay="2">
+          <span class="mono">What I do</span>
+          <div class="hero-pills">
+            {services.map((s) => <span class="tag">{s.data.title}</span>)}
+          </div>
+        </div>
+        <div class="hero-status reveal" data-delay="3">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono">Available for select projects</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PixelField />
+
+  <!-- 01 / Selected work -->
+  <Section id="work" index="01" label="work" title="Selected work" wide>
+    <WorkList projects={projects} />
+  </Section>
+
+  <!-- 02 / Capabilities -->
+  <Section id="capabilities" index="02" label="capabilities" title="What I can help with">
+    <ol class="cap-list">
+      {
+        services.map((s, i) => (
+          <li class="cap-row reveal" data-delay={(i % 3) + 1}>
+            <span class="mono cap-num">{String(i + 1).padStart(2, '0')}</span>
+            <div class="cap-text">
+              <h3 class="cap-title">{s.data.title}</h3>
+              <p class="cap-summary">{s.data.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- 03 / About -->
+  <Section id="about" index="03" label="about" title="About">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          I’m Goran — a product designer focused on 0→1 work and design systems. I partner
+          with founders and product teams to ship considered, fast, systemized products.
+        </p>
+        <p>
+          I care about craft, clarity, and building things that scale — interfaces that feel
+          inevitable, and systems that make the next hundred screens easier than the last.
+        </p>
+        <a class="about-email" href="mailto:goran@nicey.studio">goran@nicey.studio</a>
+      </div>
+      <aside class="about-meta reveal" data-delay="1">
+        <div class="meta-block">
+          <span class="mono">Based in</span>
+          <p>[City], remote-friendly</p>
+        </div>
+        <div class="meta-block">
+          <span class="mono">Stack</span>
+          <p class="stack-list mono">{stack.join('  ')}</p>
+        </div>
+      </aside>
+    </div>
+  </Section>
+
+  <!-- 04 / Experience -->
+  <Section id="experience" index="04" label="experience" title="Experience">
+    <ul class="exp-list">
+      {
+        experience.map((e, i) => (
+          <li class="exp-row reveal" data-delay={(i % 3) + 1}>
+            <span class="exp-role">{e.role}</span>
+            <span class="exp-org mono">{e.org}</span>
+            <span class="exp-span mono">{e.span}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="link exp-link" href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">
+      View full experience on LinkedIn →
+    </a>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* Hero — editorial, layered type, plain page background */
+  .hero {
+    padding-top: 48px;
+    padding-bottom: 56px;
+  }
+  @media (min-width: 768px) {
+    .hero { padding-top: 76px; padding-bottom: 80px; }
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 44px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--color-ink);
+  }
+  .hero-loc { color: var(--color-muted); }
+  .hero-head {
+    font-size: clamp(40px, 7.4vw, 92px);
+    line-height: 0.97;
+    letter-spacing: -0.045em;
+    max-width: 16ch;
+    margin-top: 44px;
+  }
+  .hero-head .ln { display: block; }
+  .hero-head .faded {
+    color: color-mix(in srgb, var(--color-ink) 28%, var(--color-page));
+  }
+  .hero-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 24px 40px;
+    margin-top: 52px;
+  }
+  .hero-what {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .hero-loc { display: none; }
+  }
+
+  /* Capabilities */
+  .cap-list {
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .cap-row {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .cap-num { padding-top: 4px; }
+  .cap-title { font-size: 22px; letter-spacing: -0.02em; }
+  .cap-summary {
+    color: var(--color-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 8px;
+    max-width: 60ch;
+  }
+
+  /* About — editorial: bio + mono stack column */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 48px;
+  }
+  .about-text p {
+    font-size: clamp(18px, 2.2vw, 22px);
+    line-height: 1.6;
+    color: var(--color-ink);
+    max-width: 44ch;
+  }
+  .about-text p + p { margin-top: 20px; }
+  .about-email {
+    display: inline-block;
+    margin-top: 32px;
+    font-size: clamp(20px, 2.6vw, 28px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+  }
+  .about-email:hover { color: var(--color-accent-hover); }
+  .about-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 6px;
+  }
+  .meta-block p { margin-top: 8px; color: var(--color-ink-2); }
+  .stack-list {
+    line-height: 2;
+    text-transform: uppercase;
+    word-spacing: 8px;
+  }
+  @media (max-width: 720px) {
+    .about-grid { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  /* Experience (unchanged — user likes it) */
+  .exp-list {
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .exp-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .exp-role { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .exp-org { color: var(--color-muted); }
+  .exp-span { color: var(--color-ink-2); text-align: right; }
+  .exp-link { display: inline-block; margin-top: 28px; font-size: 16px; color: var(--color-accent); }
+  @media (max-width: 640px) {
+    .exp-row { grid-template-columns: 1fr; gap: 4px; }
+    .exp-span { text-align: left; }
+  }
+</style>

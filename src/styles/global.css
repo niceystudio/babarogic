@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Design tokens (Tailwind v4 @theme → generates utilities)
+ * Palette derived from /resources/colors — Nuevo.Tokyo "Greydients"
+ * ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Soft pastel system (Teamway-inspired) */
+  --color-page: #f3f0e9;
+  --color-surface: #ece7db;
+  --color-surface-2: #e3dccd;
+  --color-ink: #26251f;
+  --color-ink-2: #4d4a40;
+  --color-muted: #8a877c;
+  --color-sage: #cbdac4;
+  --color-lavender: #d9d2ef;
+  --color-peach: #f6d9c4;
+  --color-butter: #f2e6bc;
+  --color-accent: #6b5fbe;
+  --color-accent-hover: #574baa;
+  --color-line: rgba(38, 37, 31, 0.1);
+  --color-line-strong: rgba(38, 37, 31, 0.2);
+}
+
+/* Pastel gradients + layout vars */
+:root {
+  --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
+  --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);
+  --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
+  --wrap: 1180px;
+  --grid-unit: 64px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Base
+ * ------------------------------------------------------------------ */
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-sage);
+    color: var(--color-ink);
+  }
+  h1, h2, h3, h4 {
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Components / primitives
+ * ------------------------------------------------------------------ */
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+  @media (min-width: 768px) {
+    .wrap { padding-inline: 40px; }
+  }
+
+  /* monospace label used for section indexes + meta */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  /* component-like meta tag */
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-2);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    padding: 3px 8px;
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    white-space: nowrap;
+  }
+
+  /* subtle systematic grid background */
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--color-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: var(--grid-unit) var(--grid-unit);
+  }
+
+  /* greydient utilities */
+  .grad-hero { background: var(--grad-hero); }
+  .grad-cover { background: var(--grad-cover); }
+  .grad-soft { background: var(--grad-soft); }
+
+  /* buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+  .btn-primary:hover { background: #000; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+  .btn-ghost:hover { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+  .btn:active { transform: scale(0.98); }
+
+  /* animated link underline */
+  .link {
+    position: relative;
+    color: var(--color-ink);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+  .link:hover::after { transform: scaleX(1); }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6fae84;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #6fae84 24%, transparent);
+  }
+
+  /* editorial label dot */
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Scroll-in micro-animation (respects reduced-motion)
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal[data-delay="1"] { transition-delay: 0.06s; }
+  .reveal[data-delay="2"] { transition-delay: 0.12s; }
+  .reveal[data-delay="3"] { transition-delay: 0.18s; }
+}

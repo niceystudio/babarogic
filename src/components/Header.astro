@@ -1,0 +1,40 @@
+---
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="Goran Babarogić — home">
+      Goran Babarogić
+    </a>
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick="window.dispatchEvent(new Event('open-intake'))"
+    >
+      Start a project
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: transparent;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 84px;
+  }
+  .brand {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  @media (max-width: 640px) {
+    .brand { font-size: 17px; }
+    .bar { height: 72px; }
+  }
+</style>

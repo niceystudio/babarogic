@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1f1f0"/>
+      <stop offset="0.58" stop-color="#d4dcda"/>
+      <stop offset="1" stop-color="#c8d5bb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="80" y="120" font-family="ui-monospace, monospace" font-size="24" letter-spacing="3" fill="#6b7670">PRODUCT DESIGNER · 0→1 &amp; DESIGN SYSTEMS</text>
+  <text x="76" y="330" font-family="ui-sans-serif, system-ui, sans-serif" font-size="78" font-weight="500" letter-spacing="-3" fill="#2a3338">Goran Babarogić</text>
+  <text x="80" y="410" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" fill="#47585c">Designing 0→1 products and the systems that scale them.</text>
+  <text x="80" y="560" font-family="ui-monospace, monospace" font-size="22" letter-spacing="2" fill="#6b7670">babarogic</text>
+</svg>

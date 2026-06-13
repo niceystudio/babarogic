@@ -1,0 +1,79 @@
+---
+const year = new Date().getFullYear();
+const socials = [
+  { label: 'Email', href: 'mailto:goran@nicey.studio' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/babarogic' },
+  { label: 'X', href: 'https://x.com/' },
+  { label: 'Contra', href: 'https://contra.com/' },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-cta">
+        <p class="mono">05 / contact</p>
+        <h2 class="foot-head">Have a project?<br />Let’s build something considered.</h2>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="window.dispatchEvent(new Event('open-intake'))"
+        >
+          Start a project →
+        </button>
+      </div>
+
+      <nav class="foot-links" aria-label="Social">
+        {socials.map((s) => (
+          <a class="link" href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+            {s.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="foot-bottom">
+      <span class="mono">© {year} GORAN BABAROGIĆ</span>
+      <span class="mono">DESIGNED &amp; BUILT IN-HOUSE</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-line);
+    margin-top: 96px;
+    padding: 72px 0 28px;
+  }
+  .foot-top {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .foot-head {
+    font-size: clamp(28px, 4vw, 44px);
+    margin: 12px 0 24px;
+  }
+  .foot-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 15px;
+    padding-top: 6px;
+  }
+  .foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+  @media (max-width: 720px) {
+    .foot-top { grid-template-columns: 1fr; gap: 28px; }
+    .foot-links { flex-direction: row; flex-wrap: wrap; gap: 18px; }
+    .foot-bottom { flex-direction: column; gap: 10px; align-items: flex-start; }
+  }
+</style>
