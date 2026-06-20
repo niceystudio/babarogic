@@ -7,6 +7,9 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string(),
+      // Short, outcome-first hook line used on the homepage teaser (the "trailer").
+      // Lead with the result, not the title. e.g. "0→1 fintech MVP shipped in 14 weeks".
+      outcome: z.string().optional(),
       role: z.string(),
       year: z.number(),
       team: z.string().optional(),

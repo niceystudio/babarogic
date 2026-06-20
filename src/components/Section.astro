@@ -1,21 +1,16 @@
 ---
 interface Props {
-  index: string;
   label: string;
   title?: string;
   id?: string;
-  /** when true, content spans full width under the label row (for wide lists) */
-  wide?: boolean;
 }
-const { index, label, title, id, wide = false } = Astro.props;
+const { label, title, id } = Astro.props;
 ---
 
-<section id={id} class:list={['section', { wide }]}>
+<section id={id} class="section">
   <div class="wrap section-grid">
     <aside class="section-aside">
-      <span class="dot" aria-hidden="true"></span>
-      <span class="mono idx">{index}</span>
-      <span class="mono lbl">/ {label}</span>
+      <span class="mono lbl">{label}</span>
     </aside>
 
     <div class="section-main">
@@ -47,10 +42,6 @@ const { index, label, title, id, wide = false } = Astro.props;
     position: sticky;
     top: 104px;
   }
-  .section-aside .idx {
-    font-size: 13px;
-    color: var(--color-ink);
-  }
   .section-title {
     font-size: clamp(28px, 4vw, 46px);
     letter-spacing: -0.03em;
@@ -60,21 +51,6 @@ const { index, label, title, id, wide = false } = Astro.props;
   }
   .section-content {
     /* content owns its own inner layout */
-  }
-
-  /* wide: label row sits on top, content spans full width */
-  .section.wide .section-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .section.wide .section-aside {
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    position: static;
-  }
-  .section.wide .section-title {
-    margin-bottom: 28px;
   }
 
   @media (max-width: 820px) {

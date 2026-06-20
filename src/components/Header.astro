@@ -1,7 +1,13 @@
 ---
+interface Props {
+  /** Float the bar over the content below (homepage hero) instead of sitting
+      in normal flow, so the pixel field shows through the transparent nav. */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { 'is-floating': overlay }]}>
   <div class="wrap bar">
     <a href="/" class="brand" aria-label="Goran Babarogić — home">
       Goran Babarogić
@@ -19,6 +25,13 @@
 <style>
   .site-header {
     background: transparent;
+  }
+  /* floating over the hero — out of flow so the pixel field shows behind it */
+  .site-header.is-floating {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 20;
   }
   .bar {
     display: flex;

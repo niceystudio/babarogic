@@ -9,7 +9,12 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://babarogic.com',
   output: 'static',
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    // Keep the private presenter deck out of the public sitemap.
+    sitemap({ filter: (page) => !page.includes('/present') }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

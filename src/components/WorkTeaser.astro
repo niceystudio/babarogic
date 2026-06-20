@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+/**
+ * Homepage work teaser — the "trailer".
+ * Leads with the OUTCOME, not the title. Deliberately shallow: it teases a few
+ * projects and links out to the case pages, but the deep storytelling lives in
+ * the in-person presentation deck, not here.
+ */
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+
+const name = (title: string) => title.split(' — ')[0];
+---
+
+<ol class="teaser">
+  {
+    projects.map((p, i) => (
+      <li class="reveal" data-delay={(i % 3) + 1}>
+        <a class="teaser-row" href={`/work/${p.id}`}>
+          <span class="mono teaser-meta">
+            {String(i + 1).padStart(2, '0')} · {p.data.type} · {p.data.year}
+          </span>
+          <span class="teaser-outcome">{p.data.outcome ?? p.data.summary}</span>
+          <span class="teaser-foot">
+            <span class="teaser-name">{name(p.data.title)}</span>
+            <span class="mono teaser-view">View →</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<a class="link teaser-all" href="/work">All work →</a>
+
+<style>
+  .teaser {
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+  /* divider sits on the li so it stays at content width (aligned with the
+     sections below); the hover highlight on the link extends past it via a
+     negative inline margin for breathing room around the content */
+  .teaser li {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .teaser-row {
+    display: grid;
+    gap: 14px;
+    padding: 34px 22px;
+    margin-inline: -22px;
+    border-radius: 12px;
+    transition: background 0.15s ease;
+  }
+  .teaser-row:hover {
+    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  }
+  .teaser-outcome {
+    font-size: clamp(22px, 3.4vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+    max-width: 22ch;
+    color: var(--color-ink);
+  }
+  .teaser-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .teaser-name {
+    font-size: 15px;
+    color: var(--color-muted);
+    letter-spacing: -0.01em;
+  }
+  .teaser-view {
+    color: var(--color-accent);
+    transition: transform 0.15s ease;
+  }
+  .teaser-row:hover .teaser-view {
+    color: var(--color-accent-hover);
+  }
+  .teaser-all {
+    display: inline-block;
+    margin-top: 28px;
+    font-size: 16px;
+    color: var(--color-accent);
+  }
+</style>

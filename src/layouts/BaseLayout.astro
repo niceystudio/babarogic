@@ -16,6 +16,11 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
+  /** Draw the fixed editorial vertical frame. Off for the homepage so the
+      hero floats free and the rules begin at the first content section. */
+  frame?: boolean;
+  /** Float the header over the hero so the pixel field shows behind the nav. */
+  overlayHeader?: boolean;
 }
 
 const {
@@ -23,6 +28,8 @@ const {
   description = 'Product designer specializing in 0→1 products and design systems. I help founders take products from zero to launch — and teams turn UI chaos into systems that ship faster.',
   image = '/og/default.svg',
   type = 'website',
+  frame = true,
+  overlayHeader = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -72,14 +79,14 @@ const personLd = {
   </head>
   <body>
     <a href="#main" class="sr-only">Skip to content</a>
-    <GridLines />
-    <Header />
+    {frame && <GridLines />}
+    <Header overlay={overlayHeader} />
     <main id="main">
       <slot />
     </main>
     <Footer />
 
-    <IntakeModal client:idle />
+    <IntakeModal client:only="react" />
 
     {isDev && <Agentation client:only="react" />}
 

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
  */
 const FORM_ENDPOINT = 'https://formspree.io/f/REPLACE_ME';
 const RECEIVING_EMAIL = 'goran@nicey.studio';
+const CAL_URL = 'https://cal.com/babarogic';
 
 type Choice = { key: string; options: string[] };
 
@@ -187,10 +188,21 @@ export default function IntakeModal() {
             </h2>
             <p style={S.lead}>
               Your inquiry is in. I’ll reply within 2 business days — usually sooner.
+              Want to skip the wait? Grab a time and let’s talk.
             </p>
-            <button type="button" className="btn btn-primary" onClick={close} style={{ marginTop: 8 }}>
-              Done
-            </button>
+            <div style={S.doneActions}>
+              <a
+                className="btn btn-primary"
+                href={CAL_URL}
+                target="_blank"
+                rel="noopener"
+              >
+                Book a call →
+              </a>
+              <button type="button" className="btn btn-ghost" onClick={close}>
+                Done
+              </button>
+            </div>
           </div>
         ) : (
           <div style={S.body}>
@@ -379,9 +391,9 @@ const S: Record<string, CSSProperties> = {
     inset: 0,
     zIndex: 90,
     display: 'flex',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: '0',
+    padding: '24px',
     background:
       'linear-gradient(160deg, rgba(42,51,56,.42) 0%, rgba(71,88,92,.5) 100%)',
     backdropFilter: 'blur(3px)',
@@ -390,10 +402,12 @@ const S: Record<string, CSSProperties> = {
     position: 'relative',
     width: '100%',
     maxWidth: 560,
+    maxHeight: 'calc(100vh - 48px)',
+    overflowY: 'auto',
     background: 'var(--color-page)',
     border: '1px solid var(--color-line)',
-    borderRadius: '16px 16px 0 0',
-    boxShadow: '0 -10px 60px rgba(42,51,56,.18)',
+    borderRadius: '16px',
+    boxShadow: '0 30px 80px rgba(42,51,56,.22)',
     padding: '0',
   },
   body: { padding: '40px 34px 30px' },
@@ -410,7 +424,7 @@ const S: Record<string, CSSProperties> = {
     color: 'var(--color-muted)',
     fontSize: 13,
   },
-  progressRow: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26 },
+  progressRow: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26, paddingRight: 40 },
   track: { flex: 1, height: 3, background: 'var(--color-surface)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: '100%', background: 'var(--color-accent)', transition: 'width .3s ease' },
   title: { fontSize: 24, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.1, margin: 0 },
@@ -463,4 +477,5 @@ const S: Record<string, CSSProperties> = {
   },
   error: { color: '#a3473f', fontSize: 14, marginTop: 14 },
   footer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 30 },
+  doneActions: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 },
 };

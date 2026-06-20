@@ -1,0 +1,321 @@
+---
+/* ------------------------------------------------------------------ *
+ * /present — the in-person presentation deck (the "close").
+ *
+ * NOT the public site. Driven live by Goran, full-screen, with the
+ * keyboard (→ / ← / Space). Sparse by design — the slide is the prompt,
+ * the story is spoken. noindex + excluded from the public build output's
+ * discoverability. Content per interview lives in src/deck/interview.ts.
+ * ------------------------------------------------------------------ */
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../../styles/global.css';
+import { getCollection } from 'astro:content';
+import { interview } from '../../deck/interview';
+import { CAL_URL, EMAIL } from '../../consts';
+
+const projects = await getCollection('projects');
+const byId = new Map(projects.map((p) => [p.id, p]));
+
+const featured = interview.featured
+  .map((f) => ({ f, p: byId.get(f.id) }))
+  .filter((x): x is { f: (typeof interview.featured)[number]; p: NonNullable<ReturnType<typeof byId.get>> } => !!x.p);
+
+const name = (title: string) => title.split(' — ')[0];
+const meta = (p: NonNullable<ReturnType<typeof byId.get>>) =>
+  [p.data.role, String(p.data.year), p.data.platform ?? p.data.type].filter(Boolean).join('  ·  ');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Deck — {interview.client}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="deck-body">
+    <main class="deck" id="deck">
+      <div class="track" data-track>
+        <!-- 00 / Title -->
+        <section class="slide slide-title">
+          <span class="mono kicker">Presentation · prepared for {interview.client}</span>
+          <h1 class="big">Goran Babarogić</h1>
+          <p class="role">{interview.role}</p>
+          <span class="mono date">{interview.date}</span>
+        </section>
+
+        <!-- 01 / Opening thesis -->
+        <section class="slide slide-statement">
+          <span class="mono kicker">Thesis</span>
+          <p class="statement">{interview.opening}</p>
+        </section>
+
+        <!-- Projects -->
+        {
+          featured.map(({ f, p }, i) => (
+            <section class="slide slide-project">
+              <span class="mono kicker">
+                Work · {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')} —{' '}
+                {p.data.type} · {p.data.year}
+              </span>
+              <h2 class="big project-head">{f.angle ?? p.data.outcome ?? p.data.summary}</h2>
+              <p class="project-name">{name(p.data.title)} · {p.data.role}</p>
+              {f.points && f.points.length > 0 && (
+                <ul class="points">
+                  {f.points.map((pt) => (
+                    <li>{pt}</li>
+                  ))}
+                </ul>
+              )}
+              <div class="tools">
+                {p.data.tools.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+
+        <!-- Closing statement -->
+        <section class="slide slide-statement">
+          <span class="mono kicker">In closing</span>
+          <p class="statement">{interview.closing}</p>
+        </section>
+
+        <!-- Contact -->
+        <section class="slide slide-contact">
+          <span class="mono kicker">Let’s talk</span>
+          <h2 class="big">Let’s build something considered.</h2>
+          <div class="contact-row">
+            <a class="btn btn-primary" href={CAL_URL} target="_blank" rel="noopener">Book a call →</a>
+            <a class="btn btn-ghost" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Presenter chrome -->
+      <div class="hud">
+        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">←</button>
+        <span class="mono counter" data-counter>01 / 01</span>
+        <button type="button" class="hud-btn" data-next aria-label="Next slide">→</button>
+      </div>
+      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+    </main>
+
+    <style>
+      .deck-body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--color-page);
+      }
+      .deck {
+        position: relative;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .track {
+        display: flex;
+        height: 100%;
+        width: 100%;
+        transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+        will-change: transform;
+      }
+      .slide {
+        flex: 0 0 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+        padding: clamp(40px, 8vw, 140px);
+        box-sizing: border-box;
+      }
+      .kicker {
+        color: var(--color-accent);
+        letter-spacing: 0.12em;
+      }
+      .big {
+        font-size: clamp(40px, 7vw, 104px);
+        line-height: 0.98;
+        letter-spacing: -0.04em;
+        font-weight: 500;
+        max-width: 20ch;
+      }
+      .role {
+        font-size: clamp(18px, 2.4vw, 28px);
+        color: var(--color-ink-2);
+      }
+      .date { color: var(--color-muted); }
+
+      .statement {
+        font-size: clamp(30px, 5.4vw, 76px);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        font-weight: 500;
+        max-width: 26ch;
+      }
+
+      .slide-project { gap: 18px; }
+      .project-head {
+        font-size: clamp(32px, 5.2vw, 76px);
+        max-width: 24ch;
+      }
+      .project-name {
+        font-size: clamp(16px, 2vw, 22px);
+        color: var(--color-muted);
+        letter-spacing: -0.01em;
+      }
+      .points {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 48ch;
+      }
+      .points li {
+        position: relative;
+        padding-left: 26px;
+        font-size: clamp(16px, 1.9vw, 21px);
+        color: var(--color-ink-2);
+        line-height: 1.4;
+      }
+      .points li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.62em;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--color-accent);
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .contact-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .contact-row .btn { font-size: 16px; padding: 13px 22px; }
+
+      /* presenter chrome */
+      .hud {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 10px;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+        backdrop-filter: blur(6px);
+      }
+      .hud-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--color-line-strong);
+        background: transparent;
+        color: var(--color-ink);
+        cursor: pointer;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .hud-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+      .hud-btn:disabled { opacity: 0.3; cursor: default; }
+      .counter { min-width: 56px; text-align: center; color: var(--color-ink-2); }
+
+      .hint {
+        position: fixed;
+        bottom: 32px;
+        right: 28px;
+        color: var(--color-muted);
+        opacity: 0.7;
+        transition: opacity 0.4s ease;
+      }
+      .hint.faded { opacity: 0; }
+
+      @media (max-width: 640px) {
+        .hint { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track { transition: none; }
+      }
+    </style>
+
+    <script>
+      const track = document.querySelector<HTMLElement>('[data-track]')!;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const counter = document.querySelector<HTMLElement>('[data-counter]')!;
+      const hint = document.querySelector<HTMLElement>('[data-hint]')!;
+      const prevBtn = document.querySelector<HTMLButtonElement>('[data-prev]')!;
+      const nextBtn = document.querySelector<HTMLButtonElement>('[data-next]')!;
+      const total = slides.length;
+      let i = 0;
+
+      const pad = (n: number) => String(n).padStart(2, '0');
+
+      function render() {
+        track.style.transform = `translateX(-${i * 100}%)`;
+        counter.textContent = `${pad(i + 1)} / ${pad(total)}`;
+        prevBtn.disabled = i === 0;
+        nextBtn.disabled = i === total - 1;
+        if (i > 0) hint.classList.add('faded');
+      }
+      const go = (n: number) => {
+        i = Math.max(0, Math.min(total - 1, n));
+        render();
+      };
+
+      nextBtn.addEventListener('click', () => go(i + 1));
+      prevBtn.addEventListener('click', () => go(i - 1));
+
+      window.addEventListener('keydown', (e) => {
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            go(i + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            go(i - 1);
+            break;
+          case 'Home':
+            go(0);
+            break;
+          case 'End':
+            go(total - 1);
+            break;
+          case 'f':
+          case 'F':
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
+            break;
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
