@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 
 /**
  * Homepage work teaser — the "trailer".
@@ -20,13 +21,17 @@ const name = (title: string) => title.split(' — ')[0];
     projects.map((p, i) => (
       <li class="reveal" data-delay={(i % 3) + 1}>
         <a class="teaser-row" href={`/work/${p.id}`}>
-          <span class="mono teaser-meta">
-            {String(i + 1).padStart(2, '0')} · {p.data.type} · {p.data.year}
-          </span>
-          <span class="teaser-outcome">{p.data.outcome ?? p.data.summary}</span>
-          <span class="teaser-foot">
+          {p.data.cover && (
+            <span class="teaser-cover">
+              <Image src={p.data.cover} alt={name(p.data.title)} width={640} height={400} />
+            </span>
+          )}
+          <span class="teaser-text">
+            <span class="mono teaser-meta">
+              {p.data.type} · {p.data.year}
+            </span>
+            <span class="teaser-outcome">{p.data.outcome ?? p.data.summary}</span>
             <span class="teaser-name">{name(p.data.title)}</span>
-            <span class="mono teaser-view">View →</span>
           </span>
         </a>
       </li>
@@ -49,14 +54,37 @@ const name = (title: string) => title.split(' — ')[0];
   }
   .teaser-row {
     display: grid;
-    gap: 12px;
-    padding: 24px 22px;
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 22px;
     margin-inline: -22px;
     border-radius: 12px;
     transition: background 0.15s ease;
   }
   .teaser-row:hover {
     background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  }
+  .teaser-cover {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .teaser-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .teaser-row:hover .teaser-cover img {
+    transform: scale(1.04);
+  }
+  .teaser-text {
+    display: grid;
+    gap: 10px;
   }
   .teaser-outcome {
     font-size: clamp(16px, 1.9vw, 19px);
@@ -66,28 +94,23 @@ const name = (title: string) => title.split(' — ')[0];
     max-width: 40ch;
     color: var(--color-ink);
   }
-  .teaser-foot {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-  }
   .teaser-name {
     font-size: 13px;
     color: var(--color-muted);
     letter-spacing: -0.01em;
-  }
-  .teaser-view {
-    color: var(--color-accent);
-    transition: transform 0.15s ease;
-  }
-  .teaser-row:hover .teaser-view {
-    color: var(--color-accent-hover);
   }
   .teaser-all {
     display: inline-block;
     margin-top: 24px;
     font-size: 14px;
     color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .teaser-row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
   }
 </style>
