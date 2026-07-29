@@ -13,7 +13,7 @@ const socials = [
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-cta">
-        <p class="mono">05 / contact</p>
+        <p class="mono">05 — Contact</p>
         <h2 class="foot-head">Have a project?<br />Let’s build something considered.</h2>
         <div class="foot-actions">
           <button
@@ -42,6 +42,8 @@ const socials = [
       <span class="mono">© {year} GORAN BABAROGIĆ</span>
       <span class="mono">DESIGNED &amp; BUILT IN-HOUSE</span>
     </div>
+
+    <div class="foot-mark" aria-hidden="true">babarogic</div>
   </div>
 </footer>
 
@@ -49,7 +51,8 @@ const socials = [
   .site-footer {
     border-top: 1px solid var(--color-line);
     margin-top: 96px;
-    padding: 72px 0 28px;
+    padding: 72px 0 0;
+    overflow: hidden;
   }
   .foot-top {
     display: grid;
@@ -57,8 +60,10 @@ const socials = [
     gap: 40px;
     align-items: start;
   }
+  /* Display L — matches the hero, semaloop scale */
   .foot-head {
-    font-size: clamp(28px, 4vw, 44px);
+    font-size: clamp(34px, 24px + 1.15vw, 40px);
+    line-height: 1.1;
     margin: 12px 0 24px;
   }
   .foot-actions {
@@ -81,6 +86,18 @@ const socials = [
     margin-top: 64px;
     padding-top: 20px;
     border-top: 1px solid var(--color-line);
+  }
+  /* giant closing wordmark — sinks past the page edge */
+  .foot-mark {
+    font-size: clamp(80px, 15vw, 200px);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-align: center;
+    color: color-mix(in srgb, var(--color-ink) 7%, var(--color-page));
+    margin-top: 20px;
+    margin-bottom: -0.26em;
+    user-select: none;
   }
   @media (max-width: 720px) {
     .foot-top { grid-template-columns: 1fr; gap: 28px; }

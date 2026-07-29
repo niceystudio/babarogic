@@ -2,7 +2,7 @@
 /**
  * Pixelated color field — fills its positioned parent (the hero) edge to edge.
  * Vanilla canvas: coarse cells, slow drifting value-noise, palette from the
- * moodboard (sage / indigo / violet / amber on the page background).
+ * site tokens (sage / mist / sand / deep green on the page background).
  *
  * Interactive: click anywhere in the hero to send a ripple — an expanding ring
  * that lifts the cells (and the headline letters) into brighter colour as it
@@ -67,14 +67,15 @@
   const TEXT_REST = 2.4; // px of gentle resting drift per letter
   const TEXT_RIPPLE = 17; // px a letter lifts as the wave passes
 
-  // [r, g, b, alpha] stops across the noise value range — soft pastels on cream
+  // [r, g, b, alpha] stops across the noise value range — sage/mist/sand on
+  // off-white, deep green at the crest so ripples lift toward the accent
   const STOPS: [number, number, number, number][] = [
-    [243, 240, 233, 0],
-    [203, 218, 196, 0.4], // sage
-    [217, 210, 239, 0.5], // lavender
-    [246, 217, 196, 0.52], // peach
-    [242, 230, 188, 0.46], // butter
-    [216, 198, 224, 0.5], // soft mauve
+    [243, 243, 240, 0],
+    [228, 225, 214, 0.45], // sand
+    [211, 219, 211, 0.5], // mist
+    [179, 193, 185, 0.55], // sage
+    [143, 167, 152, 0.5], // moss
+    [40, 119, 92, 0.42], // deep green — ripple crest
   ];
 
   const smooth = (t: number) => t * t * (3 - 2 * t);

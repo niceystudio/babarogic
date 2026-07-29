@@ -28,6 +28,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 <style>
   .work-page { padding: 64px 24px 0; }
   .work-head { margin-bottom: 44px; }
-  .work-title { font-size: clamp(32px, 5vw, 56px); letter-spacing: -0.03em; margin-top: 14px; }
-  .work-sub { color: var(--color-muted); font-size: 18px; margin-top: 14px; max-width: 50ch; }
+  /* Display L — semaloop scale */
+  .work-title { font-size: clamp(34px, 24px + 1.15vw, 40px); line-height: 1.1; letter-spacing: -0.01em; margin-top: 14px; }
+  .work-sub { color: var(--color-muted); font-size: 16px; margin-top: 14px; max-width: 50ch; }
 </style>

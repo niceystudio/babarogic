@@ -58,12 +58,13 @@ const name = (title: string) => title.split(' — ')[0];
   .teaser-row:hover {
     background: color-mix(in srgb, var(--color-surface) 45%, transparent);
   }
+  /* Display M — 23px fixed, semaloop scale */
   .teaser-outcome {
-    font-size: clamp(22px, 3.4vw, 34px);
-    line-height: 1.12;
-    letter-spacing: -0.025em;
+    font-size: 23px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     font-weight: 500;
-    max-width: 22ch;
+    max-width: 30ch;
     color: var(--color-ink);
   }
   .teaser-foot {
@@ -87,7 +88,7 @@ const name = (title: string) => title.split(' — ')[0];
   .teaser-all {
     display: inline-block;
     margin-top: 28px;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--color-accent);
   }
 </style>

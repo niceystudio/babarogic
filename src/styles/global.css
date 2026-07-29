@@ -8,35 +8,34 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Soft pastel system (Teamway-inspired) */
-  --color-page: #f3f0e9;
-  --color-surface: #ece7db;
-  --color-surface-2: #e3dccd;
-  --color-ink: #26251f;
-  --color-ink-2: #4d4a40;
-  --color-muted: #8a877c;
-  --color-sage: #cbdac4;
-  --color-lavender: #d9d2ef;
-  --color-peach: #f6d9c4;
-  --color-butter: #f2e6bc;
-  --color-accent: #6b5fbe;
-  --color-accent-hover: #574baa;
-  --color-line: rgba(38, 37, 31, 0.1);
-  --color-line-strong: rgba(38, 37, 31, 0.2);
+  /* Restrained off-white system — ink + one deep green accent */
+  --color-page: #f3f3f0;
+  --color-surface: #eaeae5;
+  --color-surface-2: #e0dfd8;
+  --color-ink: #1a1a1a;
+  --color-ink-2: #45453f;
+  --color-muted: #8b8b83;
+  --color-sage: #b3c1b9;
+  --color-mist: #d3dbd3;
+  --color-sand: #e4e1d6;
+  --color-accent: #28775c;
+  --color-accent-hover: #1f5f49;
+  --color-line: rgba(26, 26, 26, 0.1);
+  --color-line-strong: rgba(26, 26, 26, 0.2);
 }
 
-/* Pastel gradients + layout vars */
+/* Gradients + layout vars */
 :root {
-  --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
-  --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);
-  --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
+  --grad-cover: linear-gradient(150deg, #d3dbd3 0%, #e4e1d6 52%, #b3c1b9 100%);
+  --grad-accent: linear-gradient(160deg, #28775c 0%, #3f9174 100%);
+  --grad-soft: linear-gradient(160deg, #f3f3f0 0%, #eaeae5 100%);
   --wrap: 1180px;
   --grid-unit: 64px;
   /* editorial grid — shared by Section + vertical guide lines */
   --wrap-pad: 24px;
   --label-col: 200px;
   --label-gap: 56px;
-  --line-guide: rgba(38, 37, 31, 0.09);
+  --line-guide: rgba(26, 26, 26, 0.09);
 }
 @media (min-width: 768px) {
   :root { --wrap-pad: 48px; }
@@ -68,8 +67,8 @@
   }
   h1, h2, h3, h4 {
     font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
   a {
     color: inherit;
@@ -107,15 +106,16 @@
     font-weight: 400;
   }
 
-  /* component-like meta tag */
+  /* component-like meta tag — mono uppercase pill */
   .tag {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-ink-2);
-    border: 1px solid var(--color-line);
-    border-radius: 6px;
-    padding: 3px 8px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    padding: 4px 10px;
     background: color-mix(in srgb, var(--color-surface) 60%, transparent);
     white-space: nowrap;
   }
@@ -133,15 +133,15 @@
   .grad-cover { background: var(--grad-cover); }
   .grad-soft { background: var(--grad-soft); }
 
-  /* buttons */
+  /* buttons — ink pills */
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
-    padding: 11px 18px;
-    border-radius: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
     border: 1px solid transparent;
     cursor: pointer;
     transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -182,8 +182,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #6fae84;
-    box-shadow: 0 0 0 3px color-mix(in srgb, #6fae84 24%, transparent);
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 
   /* editorial label dot */
