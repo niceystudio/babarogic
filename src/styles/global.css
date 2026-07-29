@@ -6,7 +6,6 @@
  * ------------------------------------------------------------------ */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Restrained off-white system — ink + one deep green accent */
   --color-page: #f3f3f0;
@@ -96,14 +95,14 @@
     padding-inline: var(--wrap-pad);
   }
 
-  /* monospace label used for section indexes + meta */
+  /* small uppercase label used for section indexes + meta */
   .mono {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-muted);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   /* component-like meta tag — mono uppercase pill */
