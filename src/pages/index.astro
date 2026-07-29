@@ -34,10 +34,6 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
             {services.map((s) => <span class="tag">{s.data.title}</span>)}
           </div>
         </div>
-        <div class="hero-status reveal" data-delay="3">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="mono">Available for select projects</span>
-        </div>
       </div>
     </div>
   </section>
@@ -157,10 +153,10 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     z-index: 1;
   }
   .hero-head {
-    font-size: clamp(40px, 7.4vw, 92px);
-    line-height: 0.97;
-    letter-spacing: -0.045em;
-    max-width: 16ch;
+    font-size: clamp(28px, 3.8vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 24ch;
   }
   .hero-head .ln { display: block; }
   .hero-head .faded {
@@ -172,7 +168,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     align-items: flex-end;
     flex-wrap: wrap;
     gap: 24px 40px;
-    margin-top: 52px;
+    margin-top: 40px;
   }
   .hero-what {
     display: flex;
@@ -185,11 +181,6 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     flex-wrap: wrap;
     gap: 8px;
   }
-  .hero-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
   /* Capabilities */
   .cap-list {
     list-style: none;
@@ -199,16 +190,16 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     display: grid;
     grid-template-columns: 56px 1fr;
     gap: 16px;
-    padding: 28px 0;
+    padding: 22px 0;
     border-bottom: 1px solid var(--color-line);
   }
-  .cap-num { padding-top: 4px; }
-  .cap-title { font-size: 22px; letter-spacing: -0.02em; }
+  .cap-num { padding-top: 3px; }
+  .cap-title { font-size: 16px; letter-spacing: -0.01em; }
   .cap-summary {
     color: var(--color-muted);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.6;
-    margin-top: 8px;
+    margin-top: 6px;
     max-width: 60ch;
   }
 
@@ -219,18 +210,18 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     gap: 48px;
   }
   .about-text p {
-    font-size: clamp(18px, 2.2vw, 22px);
-    line-height: 1.6;
+    font-size: 16px;
+    line-height: 1.65;
     color: var(--color-ink);
-    max-width: 44ch;
+    max-width: 52ch;
   }
-  .about-text p + p { margin-top: 20px; }
+  .about-text p + p { margin-top: 16px; }
   .about-email {
     display: inline-block;
-    margin-top: 32px;
-    font-size: clamp(20px, 2.6vw, 28px);
+    margin-top: 24px;
+    font-size: 16px;
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     color: var(--color-accent);
   }
   .about-email:hover { color: var(--color-accent-hover); }
@@ -263,10 +254,10 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     padding: 20px 0;
     border-bottom: 1px solid var(--color-line);
   }
-  .exp-role { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .exp-role { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
   .exp-org { color: var(--color-muted); }
   .exp-span { color: var(--color-ink-2); text-align: right; }
-  .exp-link { display: inline-block; margin-top: 28px; font-size: 16px; color: var(--color-accent); }
+  .exp-link { display: inline-block; margin-top: 24px; font-size: 14px; color: var(--color-accent); }
   @media (max-width: 640px) {
     .exp-row { grid-template-columns: 1fr; gap: 4px; }
     .exp-span { text-align: left; }

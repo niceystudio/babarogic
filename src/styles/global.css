@@ -6,7 +6,6 @@
  * ------------------------------------------------------------------ */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Soft pastel system (Teamway-inspired) */
   --color-page: #f3f0e9;
@@ -97,21 +96,22 @@
     padding-inline: var(--wrap-pad);
   }
 
-  /* monospace label used for section indexes + meta */
+  /* small uppercase label used for section indexes + meta */
   .mono {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-muted);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   /* component-like meta tag */
   .tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    font-weight: 450;
     color: var(--color-ink-2);
     border: 1px solid var(--color-line);
     border-radius: 6px;
@@ -138,9 +138,9 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    padding: 11px 18px;
+    padding: 10px 16px;
     border-radius: 8px;
     border: 1px solid transparent;
     cursor: pointer;
@@ -177,14 +177,6 @@
     transition: transform 0.25s ease;
   }
   .link:hover::after { transform: scaleX(1); }
-
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #6fae84;
-    box-shadow: 0 0 0 3px color-mix(in srgb, #6fae84 24%, transparent);
-  }
 
   /* editorial label dot */
   .dot {
