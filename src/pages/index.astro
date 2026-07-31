@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
@@ -43,13 +44,16 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
             <span data-local-time>--:--</span> Novi Sad · <span data-availability>8:00–21:00</span>
           </span>
         </p>
-        <button
-          type="button"
-          class="btn btn-primary foot-cta"
-          onclick="window.dispatchEvent(new Event('open-intake'))"
-        >
-          Start a project
-        </button>
+        <span class="foot-actions">
+          <ThemeToggle />
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="window.dispatchEvent(new Event('open-intake'))"
+          >
+            Start a project
+          </button>
+        </span>
       </div>
     </div>
   </section>
@@ -276,7 +280,12 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
   @media (prefers-reduced-motion: reduce) {
     .foot-status.is-available .status-dot { animation: none; }
   }
-  .foot-cta { justify-self: end; }
+  .foot-actions {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
 
   @media (max-width: 820px) {
     .hero-content {
