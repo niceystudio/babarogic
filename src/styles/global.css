@@ -29,6 +29,10 @@
 /* Pastel gradients + layout vars */
 :root {
   color-scheme: light;
+  /* the "desk" the paper sheet lies on, and the sheet's outer geometry */
+  --color-desk: #e8e2d3;
+  --sheet-max: 1440px;
+  --sheet-gap: clamp(10px, 1.8vw, 24px);
   --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);
   --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
@@ -52,6 +56,7 @@
 html[data-theme='dark'] {
   color-scheme: dark;
 
+  --color-desk: #0c0b08;
   --color-page: #141410;
   --color-surface: #1d1c16;
   --color-surface-2: #26251e;
@@ -76,9 +81,24 @@ html[data-theme='dark'] {
 
 /* Ease the automatic sunset flip instead of snapping it. */
 @media (prefers-reduced-motion: no-preference) {
-  body {
-    transition: background-color 0.5s ease, color 0.5s ease;
+  body,
+  .sheet {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * The paper sheet — the whole site lives on one bounded sheet with a
+ * hairline ink border, lying on the darker "desk" (the body). Squared
+ * corners on purpose: it's the same pixel language as everything else.
+ * ------------------------------------------------------------------ */
+.sheet {
+  position: relative;
+  max-width: var(--sheet-max);
+  margin-inline: auto;
+  min-height: calc(100vh - 2 * var(--sheet-gap));
+  background: var(--color-page);
+  border: 1px solid var(--color-line-strong);
 }
 
 /* ------------------------------------------------------------------ *
@@ -93,7 +113,8 @@ html[data-theme='dark'] {
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-page);
+    background: var(--color-desk);
+    padding: var(--sheet-gap);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;

@@ -17,7 +17,10 @@
   .grid-lines {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    /* 0, not -1: the page now sits on an opaque .sheet — a negative z-index
+       would hide these behind its background. As the sheet's first child the
+       lines still paint under all content that follows. */
+    z-index: 0;
     pointer-events: none;
   }
   .gl-lines {

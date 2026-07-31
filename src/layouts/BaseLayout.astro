@@ -86,12 +86,14 @@ const personLd = {
   </head>
   <body>
     <a href="#main" class="sr-only">Skip to content</a>
-    {frame && <GridLines />}
-    {showHeader && <Header overlay={overlayHeader} />}
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
+    <div class="sheet">
+      {frame && <GridLines />}
+      {showHeader && <Header overlay={overlayHeader} />}
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
 
     <IntakeModal client:only="react" />
 
