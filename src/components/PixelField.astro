@@ -7,14 +7,9 @@
  * The band is a crisp full-bleed block (stateofaidesign.com-style cover):
  * artwork on top, copy below on the page — so no feathered mask here.
  *
- * Topographic: cell size follows the field's value — high "altitude" (the
- * drifting colour islands) draws big blocks, lowlands shrink toward specks,
- * so the terrain reads in size as well as colour.
- *
  * Interactive: click anywhere in the band to send a ripple — an expanding ring
- * that lifts the cells into brighter colour (and swells them) as it passes.
- * Auto ripples fire on an interval. Pauses offscreen; static under
- * prefers-reduced-motion.
+ * that lifts the cells into brighter colour as it passes. Auto ripples fire on
+ * an interval. Pauses offscreen; static under prefers-reduced-motion.
  */
 ---
 
@@ -38,8 +33,7 @@
 </style>
 
 <script>
-  const CELL = 12;
-  const SIZE_MIN = 4; // px footprint of a cell at sea level (altitude 0)
+  const CELL = 16;
   const FPS_IDLE = 10;
   const FPS_ACTIVE = 30;
   const NOISE_COLS = 10;
@@ -186,13 +180,8 @@
         for (let cx = 0; cx < cols; cx++) {
           let v = sample(cx / cols, cy / rows, t);
           if (live) v += waveAt(cx * CELL + half, cy * CELL + half, t) * RIPPLE_CANVAS_GAIN;
-          // altitude above "sea level" — drives both colour and footprint
-          const alt = Math.min(1, Math.max(0, v - 0.2));
-          if (alt === 0) continue; // open water: fully transparent anyway
-          const size = Math.round(SIZE_MIN + (CELL - 1 - SIZE_MIN) * smooth(alt));
-          const off = (CELL - size) >> 1;
-          ctx.fillStyle = colorAt(alt, S);
-          ctx.fillRect(cx * CELL + off, cy * CELL + off, size, size);
+          ctx.fillStyle = colorAt(v - 0.18, S);
+          ctx.fillRect(cx * CELL, cy * CELL, CELL - 1, CELL - 1);
         }
       }
     };
