@@ -99,46 +99,6 @@ const personLd = {
 
     {isDev && <Agentation client:only="react" />}
 
-    <script>
-      // Geometry-driven reveal (no IntersectionObserver: some embedded
-      // browsers deliver IO callbacks that always claim "not intersecting",
-      // which left the whole page unprinted). A synchronous first sweep
-      // reveals everything already in view; scroll/resize sweeps, throttled
-      // through rAF, print the rest as it arrives.
-      const setupReveal = () => {
-        (window as any).__revealTeardown?.();
-        let pending = [...document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)')];
-        if (!pending.length) return;
-        let ticking = false;
-        const sweep = () => {
-          ticking = false;
-          pending = pending.filter((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.top < innerHeight * 0.94 && r.bottom > 0) {
-              el.classList.add('is-visible');
-              return false;
-            }
-            return true;
-          });
-          if (!pending.length) (window as any).__revealTeardown?.();
-        };
-        const onScroll = () => {
-          if (ticking) return;
-          ticking = true;
-          requestAnimationFrame(sweep);
-        };
-        addEventListener('scroll', onScroll, { passive: true });
-        addEventListener('resize', onScroll, { passive: true });
-        (window as any).__revealTeardown = () => {
-          removeEventListener('scroll', onScroll);
-          removeEventListener('resize', onScroll);
-          (window as any).__revealTeardown = undefined;
-        };
-        sweep();
-      };
-      document.addEventListener('astro:page-load', setupReveal);
-    </script>
-
     <style is:global>
       .sr-only {
         position: absolute;

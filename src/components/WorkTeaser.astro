@@ -19,7 +19,7 @@ const name = (title: string) => title.split(' — ')[0];
 <ol class="teaser">
   {
     projects.map((p, i) => (
-      <li class="reveal" data-delay={(i % 3) + 1}>
+      <li>
         <a class="teaser-row" href={`/work/${p.id}`}>
           {p.data.cover && (
             <span class="teaser-cover">

@@ -29,7 +29,7 @@ const payload = (p: CollectionEntry<'projects'>, i: number) =>
 <div class="work-list">
   {
     projects.map((p, i) => (
-      <div class="work-row reveal" data-delay={(i % 3) + 1} data-project={payload(p, i)}>
+      <div class="work-row" data-project={payload(p, i)}>
         <span class="mono row-year">{p.data.year}</span>
         <a class="row-title" href={`/work/${p.id}`}>{p.data.title.split(' — ')[0]}</a>
         <div class="row-tags">

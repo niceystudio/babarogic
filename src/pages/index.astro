@@ -30,13 +30,13 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     </div>
 
     <div class="wrap hero-content">
-      <p class="hero-sub reveal">
+      <p class="hero-sub">
         Partnering with founders and product teams to take products from zero to launch.
       </p>
-      <h1 class="hero-head reveal" data-delay="1">
+      <h1 class="hero-head">
         Designing 0→1 products and the systems that scale them.
       </h1>
-      <div class="hero-foot reveal" data-delay="2">
+      <div class="hero-foot">
         <span class="foot-name">Goran Babarogić</span>
         <p class="foot-status" data-status-root>
           <span class="status-dot" aria-hidden="true"></span>
@@ -71,7 +71,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     <ol class="cap-list">
       {
         services.map((s, i) => (
-          <li class="cap-row reveal" data-delay={(i % 3) + 1}>
+          <li class="cap-row">
             <span class="mono cap-num">{String(i + 1).padStart(2, '0')}</span>
             <div class="cap-text">
               <h3 class="cap-title">{s.data.title}</h3>
@@ -86,7 +86,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
   <!-- 03 / About -->
   <Section id="about" label="about" title="About">
     <div class="about-grid">
-      <div class="about-text reveal">
+      <div class="about-text">
         <p>
           I’m Goran — a product designer focused on 0→1 work and design systems. I partner
           with founders and product teams to ship considered, fast, systemized products.
@@ -97,7 +97,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
         </p>
         <a class="about-email" href="mailto:goran@nicey.studio">goran@nicey.studio</a>
       </div>
-      <aside class="about-meta reveal" data-delay="1">
+      <aside class="about-meta">
         <div class="meta-block">
           <span class="mono">Based in</span>
           <p>Novi Sad, Serbia — remote-friendly</p>
@@ -115,7 +115,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     <ul class="exp-list">
       {
         experience.map((e, i) => (
-          <li class="exp-row reveal" data-delay={(i % 3) + 1}>
+          <li class="exp-row">
             <span class="exp-role">{e.role}</span>
             <span class="exp-org mono">{e.org}</span>
             <span class="exp-span mono">{e.span}</span>

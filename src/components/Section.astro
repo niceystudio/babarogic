@@ -14,7 +14,7 @@ const { label, title, id } = Astro.props;
     </aside>
 
     <div class="section-main">
-      {title && <h2 class="section-title reveal">{title}</h2>}
+      {title && <h2 class="section-title">{title}</h2>}
       <div class="section-content"><slot /></div>
     </div>
   </div>
