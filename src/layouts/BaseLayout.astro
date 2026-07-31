@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import GridLines from '../components/GridLines.astro';
 import IntakeModal from '../components/IntakeModal.tsx';
+import { THEME_BOOT } from '../lib/theme-boot';
 import { Agentation } from 'agentation';
 
 const isDev = import.meta.env.DEV;
@@ -71,6 +72,9 @@ const personLd = {
     <meta name="twitter:image" content={ogImage} />
 
     <meta name="theme-color" content="#f3f0e9" />
+
+    {/* Resolves light/dark from the visitor's local sunset before first paint. */}
+    <script is:inline set:html={THEME_BOOT} />
 
     <ClientRouter />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />

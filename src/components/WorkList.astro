@@ -189,6 +189,13 @@ const payload = (p: CollectionEntry<'projects'>, i: number) =>
     gap: 10px;
     margin-top: 24px;
   }
+
+  /* the placeholder pastels are mixed for cream — knock them back after dark
+     so the thumbnails sit in the page instead of glowing out of it */
+  :global(html[data-theme='dark']) .thumb,
+  :global(html[data-theme='dark']) .qv-cover {
+    filter: brightness(0.6) saturate(0.72);
+  }
 </style>
 
 <script>

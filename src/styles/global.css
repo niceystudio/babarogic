@@ -22,10 +22,13 @@
   --color-accent-hover: #574baa;
   --color-line: rgba(38, 37, 31, 0.1);
   --color-line-strong: rgba(38, 37, 31, 0.2);
+  /* pushed past --color-ink for the pressed/hover state of solid buttons */
+  --color-ink-strong: #000000;
 }
 
 /* Pastel gradients + layout vars */
 :root {
+  color-scheme: light;
   --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);
   --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
@@ -39,6 +42,43 @@
 }
 @media (min-width: 768px) {
   :root { --wrap-pad: 48px; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Night palette — set by the daylight script on <html data-theme>.
+ * Same cream ink on a warm near-black; pastels drop to deep tints so the
+ * page reads as the same object after dark, not a different site.
+ * ------------------------------------------------------------------ */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-page: #141410;
+  --color-surface: #1d1c16;
+  --color-surface-2: #26251e;
+  --color-ink: #ece7db;
+  --color-ink-2: #b6b1a3;
+  --color-muted: #8f8c81;
+  --color-sage: #3d4a37;
+  --color-lavender: #3a3556;
+  --color-peach: #4a3a2c;
+  --color-butter: #4a4229;
+  --color-accent: #a79bea;
+  --color-accent-hover: #c2b9f5;
+  --color-line: rgba(236, 231, 219, 0.13);
+  --color-line-strong: rgba(236, 231, 219, 0.26);
+  --color-ink-strong: #ffffff;
+
+  --grad-cover: linear-gradient(150deg, #3a3556 0%, #4a3a2c 52%, #3d4a37 100%);
+  --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #4a4183 100%);
+  --grad-soft: linear-gradient(160deg, #1d1c16 0%, #141410 100%);
+  --line-guide: rgba(236, 231, 219, 0.1);
+}
+
+/* Ease the automatic sunset flip instead of snapping it. */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -150,7 +190,7 @@
     background: var(--color-ink);
     color: var(--color-page);
   }
-  .btn-primary:hover { background: #000; }
+  .btn-primary:hover { background: var(--color-ink-strong); }
   .btn-ghost {
     background: transparent;
     color: var(--color-ink);

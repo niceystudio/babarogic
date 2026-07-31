@@ -1,0 +1,146 @@
+---
+/**
+ * Theme switch — three states, one button: auto → light → dark → auto.
+ *
+ * "Auto" is the default and follows the sun where the visitor is (light while
+ * it's up, dark from 30 min before sunset). The icon shows what's on screen
+ * now; the small dot under it means the sky is still driving. All of the
+ * decision-making lives in the inline boot script (src/lib/theme-boot.ts) —
+ * this only reads window.__theme and relabels itself.
+ */
+---
+
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Theme">
+  <span class="icon" aria-hidden="true">
+    <svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+      <circle cx="8" cy="8" r="3.1"></circle>
+      <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13"></path>
+    </svg>
+    <svg class="i-moon" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M13.6 10.2A5.8 5.8 0 0 1 5.8 2.4a6.2 6.2 0 1 0 7.8 7.8Z"></path>
+    </svg>
+  </span>
+  <span class="auto-dot" aria-hidden="true"></span>
+</button>
+
+<style>
+  /* nothing to switch without JS — html[data-theme] is proof the script ran */
+  .theme-toggle {
+    display: none;
+  }
+  :global(html[data-theme]) .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .theme-toggle:hover {
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+
+  .icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    position: relative;
+  }
+  .icon svg {
+    position: absolute;
+    inset: 0;
+    width: 16px;
+    height: 16px;
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  /* the sun is the resting state; the moon takes over after dusk */
+  .i-moon {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+  :global(html[data-theme='dark']) .i-sun {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+  }
+  :global(html[data-theme='dark']) .i-moon {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* present while the sun — not the visitor — is in charge */
+  .auto-dot {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .theme-toggle[data-mode='auto'] .auto-dot {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon svg,
+    .auto-dot {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const clock = (ms: number | null) =>
+    ms == null ? '' : new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  function label(btn: HTMLElement) {
+    const info = window.__theme?.get();
+    if (!info) return;
+    btn.dataset.mode = info.mode;
+
+    const sunset = clock(info.sunset);
+    const dusk = clock(info.duskAt);
+    const sunrise = clock(info.sunrise);
+
+    let title: string;
+    if (info.mode !== 'auto') {
+      title = `Theme: always ${info.mode}`;
+    } else if (!sunset) {
+      title = 'Theme: follows daylight where you are';
+    } else if (info.resolved === 'light') {
+      title = `Theme: follows daylight — dark at ${dusk} (sunset ${sunset})`;
+    } else {
+      title = `Theme: follows daylight — light at sunrise${sunrise ? `, ${sunrise}` : ''}`;
+    }
+
+    const next = info.mode === 'auto' ? 'always light' : info.mode === 'light' ? 'always dark' : 'daylight';
+    btn.title = title;
+    btn.setAttribute('aria-label', `${title}. Switch to ${next}.`);
+  }
+
+  function setupThemeToggle() {
+    const btn = document.querySelector<HTMLElement>('[data-theme-toggle]');
+    if (!btn) return;
+    label(btn);
+    if (btn.dataset.ready) return;
+    btn.dataset.ready = '1';
+    btn.addEventListener('click', () => window.__theme?.cycle());
+    window.addEventListener('themechange', () => {
+      const live = document.querySelector<HTMLElement>('[data-theme-toggle]');
+      if (live) label(live);
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupThemeToggle);
+</script>

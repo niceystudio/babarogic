@@ -1,4 +1,6 @@
 ---
+import ThemeToggle from './ThemeToggle.astro';
+
 interface Props {
   /** Float the bar over the content below (homepage hero) instead of sitting
       in normal flow, so the pixel field shows through the transparent nav. */
@@ -12,13 +14,16 @@ const { overlay = false } = Astro.props;
     <a href="/" class="brand" aria-label="Goran Babarogić — home">
       Goran Babarogić
     </a>
-    <button
-      type="button"
-      class="btn btn-primary"
-      onclick="window.dispatchEvent(new Event('open-intake'))"
-    >
-      Start a project
-    </button>
+    <div class="bar-end">
+      <ThemeToggle />
+      <button
+        type="button"
+        class="btn btn-primary"
+        onclick="window.dispatchEvent(new Event('open-intake'))"
+      >
+        Start a project
+      </button>
+    </div>
   </div>
 </header>
 
@@ -38,6 +43,11 @@ const { overlay = false } = Astro.props;
     align-items: center;
     justify-content: space-between;
     height: 72px;
+  }
+  .bar-end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .brand {
     font-family: var(--font-sans);
