@@ -260,9 +260,14 @@ html[data-theme='dark'] {
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     position: relative;
+  }
+  /* hidden state lives on :not(.is-visible); once visible, the resting
+     clip is a normal declaration — the animation only narrates the way in */
+  .reveal:not(.is-visible) {
     clip-path: inset(-8px 101% -8px -8px);
   }
   .reveal.is-visible {
+    clip-path: inset(-8px -8px -8px -8px);
     animation: print-wipe 0.6s steps(14, end) both;
   }
   .reveal.is-visible::after {
