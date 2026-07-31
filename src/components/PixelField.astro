@@ -1,15 +1,15 @@
 ---
 /**
- * Pixelated color field — fills its positioned parent (the hero) edge to edge.
- * Vanilla canvas: coarse cells, slow drifting value-noise, palette from the
- * moodboard (sage / indigo / violet / amber on the page background).
+ * Pixelated color field — fills its positioned parent (the hero band) edge to
+ * edge. Vanilla canvas: coarse cells, slow drifting value-noise, palette from
+ * the moodboard (sage / lavender / peach / butter on the page background).
  *
- * Interactive: click anywhere in the hero to send a ripple — an expanding ring
- * that lifts the cells (and the headline letters) into brighter colour as it
- * passes. The hero heading floats on the SAME field: each letter is offset by
- * the field value at its position, so type and field share one vibe, and the
- * ripple washes through both together. Pauses offscreen; static under
- * prefers-reduced-motion.
+ * The band is a crisp full-bleed block (stateofaidesign.com-style cover):
+ * artwork on top, copy below on the page — so no feathered mask here.
+ *
+ * Interactive: click anywhere in the band to send a ripple — an expanding ring
+ * that lifts the cells into brighter colour as it passes. Auto ripples fire on
+ * an interval. Pauses offscreen; static under prefers-reduced-motion.
  */
 ---
 
@@ -19,28 +19,16 @@
 
 <style>
   .pixel-band {
-    --feather-x: 7%;
-    --feather-top: 0%; /* crisp at the top — the field starts here, no fade-in */
-    --feather-bottom: 28%;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none; /* clicks are read on the hero; never block text/links */
+    pointer-events: none; /* clicks are read on the band; never block text/links */
   }
   .pixel-band canvas {
     display: block;
     width: 100%;
     height: 100%;
-    /* dissolve into the page on all four edges — feathered mask, no box */
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0%, #000 var(--feather-x), #000 calc(100% - var(--feather-x)), transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 var(--feather-top), #000 calc(100% - var(--feather-bottom)), transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0%, #000 var(--feather-x), #000 calc(100% - var(--feather-x)), transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 var(--feather-top), #000 calc(100% - var(--feather-bottom)), transparent 100%);
-    mask-composite: intersect;
   }
 </style>
 
@@ -62,10 +50,6 @@
   const RIPPLE_LIFE = 1.35; // sec until a ripple fully fades
   const RIPPLE_CANVAS_GAIN = 0.5; // how much the wave lifts a cell's value
   const MAX_RIPPLES = 6;
-
-  // Heading coherence
-  const TEXT_REST = 2.4; // px of gentle resting drift per letter
-  const TEXT_RIPPLE = 17; // px a letter lifts as the wave passes
 
   // [r, g, b, alpha] stops across the noise value range — soft pastels on cream
   const STOPS_LIGHT: [number, number, number, number][] = [
@@ -103,35 +87,6 @@
   }
 
   type Ripple = { x: number; y: number; t0: number };
-  type Char = { el: HTMLElement; x: number; y: number };
-
-  // Split the hero heading into per-letter spans so each can float on the field.
-  function wrapHeading(hero: Element): HTMLElement[] {
-    const head = hero.querySelector<HTMLElement>('.hero-head');
-    if (!head || head.dataset.rippled) return [];
-    head.dataset.rippled = '1';
-    const chars: HTMLElement[] = [];
-    head.querySelectorAll<HTMLElement>('.ln').forEach((ln) => {
-      const text = ln.textContent ?? '';
-      ln.textContent = '';
-      text.split(' ').forEach((word, wi, arr) => {
-        const wordEl = document.createElement('span');
-        wordEl.style.display = 'inline-block';
-        wordEl.style.whiteSpace = 'nowrap';
-        for (const ch of word) {
-          const c = document.createElement('span');
-          c.textContent = ch;
-          c.style.display = 'inline-block';
-          c.style.willChange = 'transform';
-          wordEl.appendChild(c);
-          chars.push(c);
-        }
-        ln.appendChild(wordEl);
-        if (wi < arr.length - 1) ln.appendChild(document.createTextNode(' '));
-      });
-    });
-    return chars;
-  }
 
   function setup() {
     const canvas = document.querySelector<HTMLCanvasElement>('[data-pixel-field]');
@@ -139,7 +94,7 @@
     canvas.dataset.ready = '1';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const hero = canvas.closest('.hero') ?? canvas.parentElement!;
+    const band = canvas.closest('.hero-band') ?? canvas.parentElement!;
 
     // per-node random phase/speed for slow temporal drift
     const phase: number[] = [];
@@ -189,25 +144,29 @@
     };
 
     // emit a ripple from the click point (canvas-relative)
-    hero.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+    band.addEventListener('pointerdown', (e) => {
+      const pe = e as PointerEvent;
+      if (!pe.isPrimary || pe.button !== 0) return;
       const rect = canvas.getBoundingClientRect();
-      ripples.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, t0: performance.now() / 1000 });
+      ripples.push({ x: pe.clientX - rect.left, y: pe.clientY - rect.top, t0: performance.now() / 1000 });
       if (ripples.length > MAX_RIPPLES) ripples.shift();
     });
 
-    // heading letters that ride the field
-    const chars: Char[] = wrapHeading(hero).map((el) => ({ el, x: 0, y: 0 }));
-    const measureChars = () => {
+    // the four pillars on the band — waves originate here, not from random
+    // points: auto ripples cycle through them, and hovering one emits a wave
+    const pillars = Array.from(band.querySelectorAll<HTMLElement>('.band-tag'));
+    const emitFromEl = (el: HTMLElement) => {
       const rect = canvas.getBoundingClientRect();
-      for (const c of chars) {
-        c.el.style.transform = '';
-        const r = c.el.getBoundingClientRect();
-        c.x = r.left - rect.left + r.width / 2;
-        c.y = r.top - rect.top + r.height / 2;
-      }
+      const r = el.getBoundingClientRect();
+      if (r.width === 0) return false; // hidden (small screens) — caller falls back
+      ripples.push({
+        x: r.left - rect.left + r.width / 2,
+        y: r.top - rect.top + r.height / 2,
+        t0: performance.now() / 1000,
+      });
+      if (ripples.length > MAX_RIPPLES) ripples.shift();
+      return true;
     };
-    document.fonts?.ready.then(measureChars);
 
     let cols = 0;
     let rows = 0;
@@ -225,14 +184,6 @@
           ctx.fillRect(cx * CELL, cy * CELL, CELL - 1, CELL - 1);
         }
       }
-      // headline rides the same field: gentle rest drift + ripple lift
-      const w = canvas.width || 1;
-      const h = canvas.height || 1;
-      for (const c of chars) {
-        const rest = (sample(c.x / w, c.y / h, t) - 0.5) * TEXT_REST;
-        const lift = waveAt(c.x, c.y, t) * TEXT_RIPPLE;
-        c.el.style.transform = `translateY(${(rest - lift).toFixed(2)}px)`;
-      }
     };
 
     const resize = () => {
@@ -241,7 +192,6 @@
       rows = Math.ceil(rect.height / CELL);
       canvas.width = rect.width;
       canvas.height = rect.height;
-      measureChars();
       draw(performance.now() / 1000);
     };
     resize();
@@ -260,9 +210,14 @@
     let visible = true;
     new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
 
-    // self-emitting ripples from a random point — first one after AUTO_RIPPLE_FIRST,
-    // then every AUTO_RIPPLE_EVERY
+    // hover a pillar → wave from that pillar
+    pillars.forEach((p) => p.addEventListener('pointerenter', () => emitFromEl(p)));
+
+    // self-emitting ripples — cycle through the pillars (random point only as
+    // a fallback when the pillars are hidden, e.g. small screens)
+    let pillarIdx = 0;
     const emitAuto = () => {
+      if (pillars.length && emitFromEl(pillars[pillarIdx++ % pillars.length])) return;
       ripples.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
