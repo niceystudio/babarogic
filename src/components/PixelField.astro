@@ -139,6 +139,22 @@
       if (ripples.length > MAX_RIPPLES) ripples.shift();
     });
 
+    // the four pillars on the band — waves originate here, not from random
+    // points: auto ripples cycle through them, and hovering one emits a wave
+    const pillars = Array.from(band.querySelectorAll<HTMLElement>('.band-tag'));
+    const emitFromEl = (el: HTMLElement) => {
+      const rect = canvas.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.width === 0) return false; // hidden (small screens) — caller falls back
+      ripples.push({
+        x: r.left - rect.left + r.width / 2,
+        y: r.top - rect.top + r.height / 2,
+        t0: performance.now() / 1000,
+      });
+      if (ripples.length > MAX_RIPPLES) ripples.shift();
+      return true;
+    };
+
     let cols = 0;
     let rows = 0;
 
@@ -173,9 +189,14 @@
     let visible = true;
     new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
 
-    // self-emitting ripples from a random point — first one after AUTO_RIPPLE_FIRST,
-    // then every AUTO_RIPPLE_EVERY
+    // hover a pillar → wave from that pillar
+    pillars.forEach((p) => p.addEventListener('pointerenter', () => emitFromEl(p)));
+
+    // self-emitting ripples — cycle through the pillars (random point only as
+    // a fallback when the pillars are hidden, e.g. small screens)
+    let pillarIdx = 0;
     const emitAuto = () => {
+      if (pillars.length && emitFromEl(pillars[pillarIdx++ % pillars.length])) return;
       ripples.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,

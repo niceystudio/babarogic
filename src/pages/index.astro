@@ -18,13 +18,13 @@ const experience = [
 const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
 ---
 
-<BaseLayout frame={false} overlayHeader>
+<BaseLayout frame={false} showHeader={false}>
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
       <PixelField />
       <div class="band-tags" aria-hidden="true">
-        {services.map((s, i) => <span class="tag band-tag" data-pos={i}>{s.data.title}</span>)}
+        {services.map((s, i) => <span class="band-tag" data-pos={i}>{s.data.title}</span>)}
       </div>
     </div>
 
@@ -36,10 +36,20 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
         Designing 0→1 products and the systems that scale them.
       </h1>
       <div class="hero-foot reveal" data-delay="2">
-        <p class="mono hero-credit">
-          Available for new projects<br />Remote — worldwide
+        <span class="foot-name">Goran Babarogić</span>
+        <p class="foot-status" data-status-root>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono foot-status-text">
+            <span data-local-time>--:--</span> Belgrade · <span data-availability>8:00–21:00</span>
+          </span>
         </p>
-        <span class="hero-arrow" aria-hidden="true">↓</span>
+        <button
+          type="button"
+          class="btn btn-primary foot-cta"
+          onclick="window.dispatchEvent(new Event('open-intake'))"
+        >
+          Start a project
+        </button>
       </div>
     </div>
   </section>
@@ -158,17 +168,45 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     height: clamp(300px, 52vh, 560px);
   }
 
-  /* service tags scattered on the band, like specimen labels on artwork */
+  /* the four pillars — pixel-blocks in the field's own visual language:
+     squared corners, a solid cell swatch, and a hard offset shadow that reads
+     like a displaced pixel. Ripples emanate from these (see PixelField). */
   .band-tags { position: absolute; inset: 0; pointer-events: none; }
   .band-tag {
+    --pillar-c: var(--color-sage);
     position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
     background: var(--color-page);
-    border-color: var(--color-line-strong);
+    border: 1px solid var(--color-line-strong);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+    box-shadow: 5px 5px 0 var(--pillar-c);
+    pointer-events: auto;
+    cursor: default;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .band-tag[data-pos='0'] { left: 9%; top: 34%; }
-  .band-tag[data-pos='1'] { left: 34%; bottom: 22%; }
-  .band-tag[data-pos='2'] { left: 60%; top: 26%; }
-  .band-tag[data-pos='3'] { right: 6%; bottom: 34%; }
+  /* leading cell swatch — one "pixel" of the field carried into the label */
+  .band-tag::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--pillar-c);
+  }
+  .band-tag:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--pillar-c);
+  }
+  .band-tag[data-pos='0'] { left: 9%; top: 34%; --pillar-c: var(--color-sage); }
+  .band-tag[data-pos='1'] { left: 34%; bottom: 22%; --pillar-c: var(--color-lavender); }
+  .band-tag[data-pos='2'] { left: 60%; top: 26%; --pillar-c: var(--color-peach); }
+  .band-tag[data-pos='3'] { right: 6%; bottom: 34%; --pillar-c: var(--color-butter); }
   @media (max-width: 640px) {
     .band-tag { display: none; }
   }
@@ -199,29 +237,46 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     max-width: 22ch;
   }
 
-  /* bottom row — credit left, arrow right */
+  /* bottom row — name left, live local time + availability center, CTA right
+     (the CTA moved down here from the removed top nav) */
   .hero-foot {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     gap: 24px;
     margin-top: clamp(48px, 9vh, 110px);
   }
-  .hero-credit { line-height: 1.7; }
-  .hero-arrow {
-    justify-self: end;
-    font-size: 20px;
-    line-height: 1;
-    animation: hero-arrow-dip 2.6s ease-in-out infinite;
+  .foot-name {
+    font-size: 14px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
   }
-  @keyframes hero-arrow-dip {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
+  .foot-status {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--color-muted); /* squared — one pixel of the field */
+    flex-shrink: 0;
+    transition: background 0.3s ease;
+  }
+  .foot-status.is-available .status-dot {
+    background: #4d9d6a;
+    animation: status-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes status-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero-arrow { animation: none; }
+    .foot-status.is-available .status-dot { animation: none; }
   }
+  .foot-cta { justify-self: end; }
 
   @media (max-width: 820px) {
     .hero-content {
@@ -233,7 +288,15 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     .hero-foot { margin-top: 56px; }
   }
   @media (max-width: 640px) {
-    .hero-arrow { display: none; }
+    .hero-foot {
+      grid-template-columns: 1fr auto;
+      row-gap: 14px;
+    }
+    .foot-status {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: start;
+    }
   }
   /* Capabilities */
   .cap-list {
@@ -317,3 +380,40 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     .exp-span { text-align: left; }
   }
 </style>
+
+<script>
+  // Live local time + availability in the hero foot.
+  // Working hours: 8:00–21:00, Europe/Belgrade.
+  const TZ = 'Europe/Belgrade';
+  const OPEN_HOUR = 8;
+  const CLOSE_HOUR = 21;
+
+  function tick() {
+    const root = document.querySelector<HTMLElement>('[data-status-root]');
+    if (!root) return;
+    const timeEl = root.querySelector<HTMLElement>('[data-local-time]');
+    const availEl = root.querySelector<HTMLElement>('[data-availability]');
+    if (!timeEl || !availEl) return;
+
+    const now = new Date();
+    timeEl.textContent = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: TZ,
+    }).format(now);
+
+    const hour = Number(
+      new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(now),
+    );
+    const available = hour >= OPEN_HOUR && hour < CLOSE_HOUR;
+    root.classList.toggle('is-available', available);
+    availEl.textContent = available ? 'Available now' : `Back at ${OPEN_HOUR}:00`;
+  }
+
+  let timer: ReturnType<typeof setInterval> | undefined;
+  document.addEventListener('astro:page-load', () => {
+    clearInterval(timer);
+    tick();
+    timer = setInterval(tick, 30_000);
+  });
+</script>

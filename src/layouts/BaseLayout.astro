@@ -20,6 +20,9 @@ interface Props {
   frame?: boolean;
   /** Float the header over the hero so the pixel field shows behind the nav. */
   overlayHeader?: boolean;
+  /** Hide the top nav entirely (homepage — the hero band runs to the very top
+      and the primary CTA lives in the hero instead). */
+  showHeader?: boolean;
 }
 
 const {
@@ -29,6 +32,7 @@ const {
   type = 'website',
   frame = true,
   overlayHeader = false,
+  showHeader = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -79,7 +83,7 @@ const personLd = {
   <body>
     <a href="#main" class="sr-only">Skip to content</a>
     {frame && <GridLines />}
-    <Header overlay={overlayHeader} />
+    {showHeader && <Header overlay={overlayHeader} />}
     <main id="main">
       <slot />
     </main>
