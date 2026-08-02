@@ -42,7 +42,16 @@
 
   // Auto ripples — first fires shortly after load, then on a fixed interval
   const AUTO_RIPPLE_FIRST = 5000; // ms after load for the first ripple
-  const AUTO_RIPPLE_EVERY = 15000; // ms between auto ripples
+  const AUTO_RIPPLE_EVERY = 10500; // ms between auto ripples
+
+  // Islands — cells above this (post-offset) value fuse into one solid shape
+  const ISLAND_LEVEL = 0.32;
+
+  // Dominant island — a slow boost zone that inflates whichever island it sits
+  // on; it swells in, peaks, shrinks away, then reappears somewhere else
+  const BOOST_CYCLE = 14; // sec per dominant-island lifecycle
+  const BOOST_RADIUS = 0.28; // fraction of the canvas diagonal
+  const BOOST_GAIN = 0.42; // value lift at the boost centre at peak swell
 
   // Ripple
   const RIPPLE_SPEED = 720; // px/sec the ring expands
@@ -171,17 +180,37 @@
     let cols = 0;
     let rows = 0;
 
+    // dominant-island boost zone — repositions once per cycle
+    let boostCycle = -1;
+    let boostX = 0;
+    let boostY = 0;
+
     const draw = (t: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const half = CELL / 2;
       const live = ripples.length > 0;
       const S = stops();
+      const cycle = Math.floor(t / BOOST_CYCLE);
+      if (cycle !== boostCycle) {
+        boostCycle = cycle;
+        boostX = Math.random() * canvas.width;
+        boostY = Math.random() * canvas.height;
+      }
+      const swell = Math.sin(Math.PI * ((t % BOOST_CYCLE) / BOOST_CYCLE)) ** 2;
+      const boostR = Math.hypot(canvas.width, canvas.height) * BOOST_RADIUS;
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
+          const px = cx * CELL + half;
+          const py = cy * CELL + half;
           let v = sample(cx / cols, cy / rows, t);
-          if (live) v += waveAt(cx * CELL + half, cy * CELL + half, t) * RIPPLE_CANVAS_GAIN;
-          ctx.fillStyle = colorAt(v - 0.18, S);
-          ctx.fillRect(cx * CELL, cy * CELL, CELL - 1, CELL - 1);
+          const d = Math.hypot(px - boostX, py - boostY);
+          if (d < boostR) v += BOOST_GAIN * swell * smooth(1 - d / boostR);
+          if (live) v += waveAt(px, py, t) * RIPPLE_CANVAS_GAIN;
+          v -= 0.18;
+          ctx.fillStyle = colorAt(v, S);
+          // island cells render at full size so neighbours touch and fuse
+          const size = v > ISLAND_LEVEL ? CELL : CELL - 1;
+          ctx.fillRect(cx * CELL, cy * CELL, size, size);
         }
       }
     };
