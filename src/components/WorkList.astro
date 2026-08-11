@@ -15,56 +15,31 @@ const GRADS = [
   'linear-gradient(150deg,#e6c9d6,#d9d2ef)',
 ];
 
-const payload = (p: CollectionEntry<'projects'>, i: number) =>
-  JSON.stringify({
-    title: p.data.title,
-    summary: p.data.summary,
-    meta: [p.data.role, String(p.data.year), p.data.platform ?? p.data.type].join(' · '),
-    tools: p.data.tools,
-    href: `/work/${p.id}`,
-    grad: GRADS[i % GRADS.length],
-  });
 ---
 
 <div class="work-list">
   {
     projects.map((p, i) => (
-      <div class="work-row" data-project={payload(p, i)}>
+      <div class="work-row">
         <span class="mono row-year">{p.data.year}</span>
         <a class="row-title" href={`/work/${p.id}`}>{p.data.title.split(' — ')[0]}</a>
         <div class="row-tags">
           <span class="tag">{p.data.type}</span>
+          {p.data.client && <span class="tag">{p.data.client}</span>}
           {p.data.platform && <span class="tag">{p.data.platform}</span>}
         </div>
-        <button type="button" class="row-thumbs" data-quick-view aria-label={`Quick view: ${p.data.title}`}>
+        <a class="row-thumbs" href={`/work/${p.id}`} tabindex="-1" aria-hidden="true">
           {[0, 1, 2].map((j) => (
             <span
               class="thumb"
               style={`background:${GRADS[(i + j) % GRADS.length]}; opacity:${1 - j * 0.18}`}
             />
           ))}
-        </button>
-        <button type="button" class="mono row-qv" data-quick-view>
-          Quick view
-        </button>
+        </a>
       </div>
     ))
   }
 </div>
-
-<dialog class="qv" data-qv-dialog>
-  <div class="qv-cover" data-el="cover"></div>
-  <div class="qv-body">
-    <span class="mono" data-el="meta"></span>
-    <h3 class="qv-title" data-el="title"></h3>
-    <p class="qv-summary" data-el="summary"></p>
-    <div class="qv-tags" data-el="tools"></div>
-    <div class="qv-actions">
-      <a class="btn btn-primary" data-el="href">Open case study →</a>
-      <button type="button" class="btn btn-ghost" data-qv-close>Close</button>
-    </div>
-  </div>
-</dialog>
 
 <style>
   .work-list {
@@ -73,7 +48,7 @@ const payload = (p: CollectionEntry<'projects'>, i: number) =>
   .work-row {
     position: relative;
     display: grid;
-    grid-template-columns: 64px 1.3fr auto auto auto;
+    grid-template-columns: 64px 1.3fr auto auto;
     align-items: center;
     gap: 20px;
     padding: 18px 8px;
@@ -104,10 +79,6 @@ const payload = (p: CollectionEntry<'projects'>, i: number) =>
   .row-thumbs {
     display: flex;
     gap: 6px;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
   }
   .thumb {
     width: 64px;
@@ -116,117 +87,27 @@ const payload = (p: CollectionEntry<'projects'>, i: number) =>
     border: 1px solid var(--color-line);
     transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
   }
-  .row-thumbs:hover .thumb {
+  .work-row:hover .thumb {
     transform: translateY(-2px);
-  }
-  .row-qv {
-    border: 1px solid var(--color-line-strong);
-    background: transparent;
-    border-radius: 7px;
-    padding: 7px 12px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-  .row-qv:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
   }
 
   @media (max-width: 860px) {
     .work-row {
-      grid-template-columns: 48px 1fr auto;
+      grid-template-columns: 48px 1fr;
       grid-template-areas:
-        'year title qv'
-        'year tags qv';
+        'year title'
+        'year tags';
       row-gap: 8px;
     }
     .row-year { grid-area: year; }
     .row-title { grid-area: title; }
     .row-tags { grid-area: tags; justify-self: start; }
-    .row-qv { grid-area: qv; }
     .row-thumbs { display: none; }
-  }
-
-  /* quick view dialog */
-  .qv {
-    width: min(520px, calc(100vw - 32px));
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
-    padding: 0;
-    background: var(--color-page);
-    color: var(--color-ink);
-    overflow: hidden;
-  }
-  .qv::backdrop {
-    background: linear-gradient(160deg, rgba(42, 51, 56, 0.35), rgba(71, 88, 92, 0.45));
-  }
-  .qv-cover {
-    height: 150px;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .qv-body {
-    padding: 24px 26px 26px;
-  }
-  .qv-title {
-    font-size: 18px;
-    letter-spacing: -0.02em;
-    margin: 10px 0 0;
-  }
-  .qv-summary {
-    color: var(--color-muted);
-    font-size: 14px;
-    line-height: 1.6;
-    margin: 12px 0 0;
-  }
-  .qv-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .qv-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
   }
 
   /* the placeholder pastels are mixed for cream — knock them back after dark
      so the thumbnails sit in the page instead of glowing out of it */
-  :global(html[data-theme='dark']) .thumb,
-  :global(html[data-theme='dark']) .qv-cover {
+  :global(html[data-theme='dark']) .thumb {
     filter: brightness(0.6) saturate(0.72);
   }
 </style>
-
-<script>
-  function setupQuickView() {
-    const dialog = document.querySelector<HTMLDialogElement>('[data-qv-dialog]');
-    if (!dialog || dialog.dataset.ready) return;
-    dialog.dataset.ready = '1';
-
-    const el = (name: string) => dialog.querySelector<HTMLElement>(`[data-el="${name}"]`)!;
-
-    document.querySelectorAll<HTMLElement>('[data-quick-view]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const row = btn.closest<HTMLElement>('[data-project]');
-        if (!row) return;
-        const p = JSON.parse(row.dataset.project!);
-        el('title').textContent = p.title;
-        el('summary').textContent = p.summary;
-        el('meta').textContent = p.meta;
-        el('cover').style.background = p.grad;
-        (el('href') as HTMLAnchorElement).href = p.href;
-        el('tools').innerHTML = p.tools
-          .map((t: string) => `<span class="tag">${t}</span>`)
-          .join('');
-        dialog.showModal();
-      });
-    });
-
-    dialog.querySelector('[data-qv-close]')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-  }
-  document.addEventListener('astro:page-load', setupQuickView);
-</script>

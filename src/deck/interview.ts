@@ -11,14 +11,15 @@
  *   1. Set `client`, `role`, `date`.
  *   2. Edit `opening` — your one-line positioning for THIS company.
  *   3. Pick which projects to walk through in `featured` (by file id:
- *      ledger · atlas · vitals · northwind · cadence). Order = talk order.
+ *      finiti-legal · clerky-design-system · qbench-design-system ·
+ *      qbench-status-workflows). Order = talk order.
  *      Add `angle` to reframe a project for this specific audience, and
  *      `points` for the 2–3 things you want to remember to say.
  *   4. Edit `closing`.
  * ------------------------------------------------------------------ */
 
 export interface FeaturedProject {
-  /** Project file id, e.g. 'ledger' (matches src/content/projects/*.mdx). */
+  /** Project file id, e.g. 'finiti-legal' (matches src/content/projects/*.mdx). */
   id: string;
   /** Optional: reframe this project's headline for THIS audience. */
   angle?: string;
@@ -51,28 +52,30 @@ export const interview: Interview = {
 
   featured: [
     {
-      id: 'ledger',
-      angle: 'From a founder thesis to a launched MVP in 14 weeks.',
+      id: 'finiti-legal',
+      angle: 'Founding designer: first discovery call to shipped v1 in under six months.',
       points: [
-        'Why I started with the riskiest flows, not the visuals',
-        'How the seed design system paid off post-launch',
-        'What I’d do differently with more runway',
+        'Why a lawyer won’t sign a sentence they can’t trace to its source',
+        'I proposed the filing-centric structure; the CEO cut the versioning depth',
+        'Design system in Figma, then the same components merged in the repo',
       ],
     },
     {
-      id: 'atlas',
-      angle: 'Turning three diverging products into one shared system.',
+      id: 'clerky-design-system',
+      angle: 'Design handoff breaks when the recipient is an AI, not a person.',
       points: [
-        'How I quantified the drift to get buy-in',
-        'Governance is what makes a system survive',
+        'Three-tier tokens, with AI-context docs so agents parse intent instead of inferring it',
+        'A component was inferring a CSS slot it should have declared — fixed in the architecture',
+        'T1/T2/T3 defects, with zero T1 as the hard gate',
       ],
     },
     {
-      id: 'vitals',
-      angle: 'Designing for expert users where a wrong pixel has real cost.',
+      id: 'qbench-design-system',
+      angle: 'No one owned the system, so nothing in the product agreed with itself.',
       points: [
-        'Shadowing data managers reshaped the whole model',
-        'Role-based surfaces beat one crowded screen',
+        'Years of a B2B product built with no designer in the room',
+        'Semantic tokens across libraries, piloted before a system-wide rollout',
+        'Code Connect as the contract between design and engineering',
       ],
     },
   ],

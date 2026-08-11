@@ -1,0 +1,31 @@
+---
+title: "Changing a test's status meant guessing which of eight paths was the real one"
+summary: "A test's status could change from eight different places in QBench: order detail, test list, test detail, batch detail, spreadsheet import, automations, coded file parsers, and API endpoints. None of them agreed on what should happen next, and none of them accounted for the compliance steps, e-signatures, PINs, required fields, that some status changes legally needed."
+client: "QBench"
+role: "Product designer"
+engagement: "January 2026 — February 2026"
+externalLink: "https://qbench.com/"
+year: 2026
+type: "LIMS software"
+capabilities:
+  - "Workflow and compliance UX"
+  - "0 to 1 feature design"
+  - "Cross-surface systems design"
+order: 4
+draft: false
+---
+
+## What I did
+
+Designed the status workflow system from zero: a single model for how a status change happens,
+gets validated, and gets recorded, applied consistently across every surface that can trigger
+one.
+
+Designed the compliance layer for status transitions that require it: required fields,
+comments, e-signatures, and PIN confirmation, surfaced as modal steps rather than blocking dead
+ends.
+
+Designed bulk status update, including the field-set based flow for changing multiple records
+at once.
+
+Shipped an MVP version.

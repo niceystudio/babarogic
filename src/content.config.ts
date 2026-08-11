@@ -14,9 +14,48 @@ const projects = defineCollection({
       year: z.number(),
       team: z.string().optional(),
       platform: z.string().optional(),
+      // Industry tag shown above the title on the card and the case page
+      // (card slot 2 in the briefs under /resources/work). Two words max.
       type: z.string(),
       tools: z.array(z.string()).default([]),
+
+      // ---- case-study slots (source: /resources/work/*.md) ----
+      client: z.string().optional(),
+      /** Human-readable engagement span, e.g. "November 2025 — now". */
+      engagement: z.string().optional(),
+      /** Card slot 5. What the engagement actually bought them. */
+      capabilities: z.array(z.string()).default([]),
+      externalLink: z.string().url().optional(),
+      /** Card slot 6. An attributed quote or a real metric — never both, never
+          invented. Omit the field entirely until a real value exists. */
+      evidence: z
+        .object({
+          text: z.string(),
+          attribution: z.string().optional(),
+        })
+        .optional(),
+
       cover: image().optional(),
+      /**
+       * Proof blocks — rendered as one horizontal, draggable rail (not a
+       * stacked grid). One image + one caption per slide, cap 4.
+       * `image` is optional so a block can be scaffolded before its screenshot
+       * exists; those slides render as a labelled pending placeholder. A
+       * caption must never ship live without its image behind it.
+       */
+      proof: z
+        .array(
+          z.object({
+            image: image().optional(),
+            caption: z.string(),
+            /** Short mono label above the caption, e.g. "Provenance". */
+            label: z.string().optional(),
+            /** Filename still to be produced, shown on the placeholder. */
+            pending: z.string().optional(),
+          }),
+        )
+        .default([]),
+      /** Legacy flat gallery — falls back into the same rail. */
       gallery: z.array(image()).default([]),
       order: z.number().default(99),
       draft: z.boolean().default(false),
