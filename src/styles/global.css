@@ -8,7 +8,7 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Soft pastel system (Teamway-inspired) */
-  --color-page: #f3f0e9;
+  --color-page: #faf8f2;
   --color-surface: #ece7db;
   --color-surface-2: #e3dccd;
   --color-ink: #26251f;
@@ -29,15 +29,25 @@
 /* Pastel gradients + layout vars */
 :root {
   color-scheme: light;
-  /* the "desk" the paper sheet lies on, and the sheet's outer geometry */
-  --color-desk: #e8e2d3;
-  --sheet-max: 1440px;
+  /* the "desk" the paper sheet lies on — the sheet's old cream, pushed
+     outside so the whiter sheet lifts off it */
+  --color-desk: #f3f0e9;
+  /* the sheet's lift off the desk — a tight contact line plus a wide soft
+     ambient falloff, warm ink rather than plain black */
+  --sheet-shadow:
+    0 1px 2px rgba(38, 37, 31, 0.05),
+    0 16px 48px rgba(38, 37, 31, 0.08);
+  --sheet-max: 1280px;
   --sheet-gap: clamp(10px, 1.8vw, 24px);
   --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);
-  --grad-soft: linear-gradient(160deg, #f3f0e9 0%, #ece7db 100%);
-  --wrap: 1180px;
+  --grad-soft: linear-gradient(160deg, #faf8f2 0%, #ece7db 100%);
+  --wrap: 1080px;
   --grid-unit: 64px;
+  /* breathing room between the last section and the footer's top rule —
+     shared so the editorial vertical guides can run down and close on it
+     instead of stopping short */
+  --footer-gap: 96px;
   /* editorial grid — shared by Section + vertical guide lines */
   --wrap-pad: 24px;
   --label-col: 200px;
@@ -77,6 +87,9 @@ html[data-theme='dark'] {
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #4a4183 100%);
   --grad-soft: linear-gradient(160deg, #1d1c16 0%, #141410 100%);
   --line-guide: rgba(236, 231, 219, 0.1);
+  --sheet-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
 /* Ease the automatic sunset flip instead of snapping it. */
@@ -99,6 +112,7 @@ html[data-theme='dark'] {
   min-height: calc(100vh - 2 * var(--sheet-gap));
   background: var(--color-page);
   border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sheet-shadow);
 }
 
 /* ------------------------------------------------------------------ *

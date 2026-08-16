@@ -75,7 +75,7 @@ const personLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <meta name="theme-color" content="#f3f0e9" />
+    <meta name="theme-color" content="#faf8f2" />
 
     {/* Resolves light/dark from the visitor's local sunset before first paint. */}
     <script is:inline set:html={THEME_BOOT} />
@@ -87,7 +87,7 @@ const personLd = {
   <body>
     <a href="#main" class="sr-only">Skip to content</a>
     <div class="sheet">
-      {frame && <GridLines />}
+      {/* vertical guide rules removed for now — restore with {frame && <GridLines />} */}
       {showHeader && <Header overlay={overlayHeader} />}
       <main id="main">
         <slot />

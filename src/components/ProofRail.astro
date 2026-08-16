@@ -2,13 +2,15 @@
 import { Image, getImage } from 'astro:assets';
 
 /**
- * Proof rail — the case-study image section.
+ * Proof rail — the case-study image section, sized to the document column.
  *
- * One horizontal, full-bleed track instead of a stacked grid: the reader drags
- * it (or uses the arrows / arrow keys) to move between shots, and clicking a
- * shot zooms it into a lightbox they can close. Slides whose image hasn't been
- * produced yet render as a labelled placeholder so the block is visible in
- * build without faking a screenshot.
+ * A horizontal, draggable snap track: the next slide peeks in at the edge, the
+ * reader drags it (or uses the arrows / arrow keys), and clicking a shot zooms
+ * it into a lightbox they can navigate. Captions are lifted out of the slides
+ * into one grouped index under the track — the active row follows the scroll,
+ * and clicking a row drives the track to its shot. Slides whose image hasn't
+ * been produced yet render as a labelled placeholder so the block is visible
+ * in build without faking a screenshot.
  */
 interface ProofItem {
   image?: ImageMetadata;
@@ -43,14 +45,16 @@ const zoomData = items.map((it, i) => ({
 }));
 
 const total = String(items.length).padStart(2, '0');
+
+// The legacy gallery fallback has no captions — then the grouped index would
+// render as empty rows, so it's dropped entirely.
+const hasIndex = items.some((it) => it.caption || it.label);
+const hasLabels = items.some((it) => it.label);
 ---
 
 <section class="rail-section" data-rail-section aria-roledescription="carousel" aria-label={title}>
   <div class="rail-head">
-    <div class="rail-heading">
-      <span class="mono">{label}</span>
-      <h2 class="rail-title">{title}</h2>
-    </div>
+    <span class="mono">{label}</span>
 
     <div class="rail-controls">
       <span class="mono rail-count">
@@ -74,38 +78,46 @@ const total = String(items.length).padStart(2, '0');
   >
     {
       items.map((it, i) => (
-        <figure class="slide" data-slide>
-          <button
-            type="button"
-            class="slide-media"
-            data-zoom-open={i}
-            aria-label={`Zoom image ${i + 1} of ${items.length}`}
-          >
-            {it.image ? (
-              <Image
-                src={it.image}
-                alt={it.caption}
-                widths={[720, 1080, 1440]}
-                sizes="(max-width: 800px) 82vw, 680px"
-                class="slide-img"
-                draggable="false"
-              />
-            ) : (
-              <span class="slide-pending grad-cover grid-bg">
-                <span class="mono">{it.pending ?? 'image pending'}</span>
-              </span>
-            )}
-            <span class="mono slide-index">{String(i + 1).padStart(2, '0')}</span>
-          </button>
-
-          <figcaption class="slide-caption">
-            {it.label && <span class="mono slide-label">{it.label}</span>}
-            <span>{it.caption}</span>
-          </figcaption>
-        </figure>
+        <button
+          type="button"
+          class="slide"
+          data-slide
+          data-zoom-open={i}
+          aria-label={`Zoom image ${i + 1} of ${items.length}`}
+        >
+          {it.image ? (
+            <Image
+              src={it.image}
+              alt={it.caption}
+              widths={[720, 1080, 1440]}
+              sizes="(max-width: 900px) 88vw, 640px"
+              class="slide-img"
+              draggable="false"
+            />
+          ) : (
+            <span class="slide-pending grad-cover grid-bg">
+              <span class="mono">{it.pending ?? 'image pending'}</span>
+            </span>
+          )}
+          <span class="mono slide-index">{String(i + 1).padStart(2, '0')}</span>
+        </button>
       ))
     }
   </div>
+
+  {
+    hasIndex && (
+      <div class:list={['cap-list', { 'has-labels': hasLabels }]}>
+        {items.map((it, i) => (
+          <button type="button" class="cap-row" data-cap-go={i}>
+            <span class="mono cap-num">{String(i + 1).padStart(2, '0')}</span>
+            {hasLabels && <span class="mono cap-label">{it.label}</span>}
+            <span class="cap-text">{it.caption}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
 
   <script type="application/json" data-rail-data set:html={JSON.stringify(zoomData)} />
 
@@ -136,30 +148,22 @@ const total = String(items.length).padStart(2, '0');
 </section>
 
 <style>
-  /* The rail runs the full width of the sheet, but its first slide lines up
-     with the text column — so it reads as one horizontal band hung off the
-     same editorial grid as everything above it. */
+  /* Sits inside the document column with the same section chrome as the rest
+     of the case page — mono label row, hairline top rule. */
   .rail-section {
-    --rail-pad: max(var(--wrap-pad), calc((100% - var(--wrap)) / 2 + var(--wrap-pad)));
-    --slide-w: min(82vw, 680px);
-    --slide-gap: 20px;
-    margin: 64px 0 0;
-    padding: 40px 0 0;
+    --slide-w: 88%;
+    --slide-gap: 14px;
+    margin: 48px 0 0;
+    padding: 24px 0 0;
     border-top: 1px solid var(--color-line);
   }
 
   .rail-head {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding-inline: var(--rail-pad);
-    margin-bottom: 24px;
-  }
-  .rail-title {
-    font-size: clamp(18px, 2.4vw, 22px);
-    letter-spacing: -0.02em;
-    margin-top: 10px;
+    margin-bottom: 16px;
   }
 
   .rail-controls {
@@ -205,15 +209,13 @@ const total = String(items.length).padStart(2, '0');
     cursor: default;
   }
 
-  /* the track */
+  /* the track — the next slide peeks at the edge so it reads as scrollable */
   .rail {
     display: flex;
     gap: var(--slide-gap);
-    padding-inline: var(--rail-pad);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--rail-pad);
     scrollbar-width: none;
     cursor: grab;
     user-select: none;
@@ -233,30 +235,25 @@ const total = String(items.length).padStart(2, '0');
   }
 
   .slide {
+    position: relative;
     flex: 0 0 auto;
     width: var(--slide-w);
-    scroll-snap-align: start;
-  }
-  /* the last slide can never reach the start edge, so let it snap to the end
-     one — otherwise mandatory snapping refuses to scroll all the way over */
-  .slide:last-child {
-    scroll-snap-align: end;
-  }
-
-  .slide-media {
-    position: relative;
-    display: block;
-    width: 100%;
     aspect-ratio: 16 / 10;
     padding: 0;
     border: 1px solid var(--color-line);
     border-radius: 12px;
     overflow: hidden;
     background: var(--color-surface);
+    scroll-snap-align: start;
     cursor: zoom-in;
     transition: border-color 0.2s ease;
   }
-  .slide-media:hover {
+  /* the last slide can never reach the start edge, so let it snap to the end
+     one — otherwise mandatory snapping refuses to scroll all the way over */
+  .slide:last-child {
+    scroll-snap-align: end;
+  }
+  .slide:hover {
     border-color: var(--color-line-strong);
   }
   .slide-img {
@@ -266,7 +263,7 @@ const total = String(items.length).padStart(2, '0');
     -webkit-user-drag: none;
     transition: transform 0.35s cubic-bezier(0.2, 0.6, 0.2, 1);
   }
-  .slide-media:hover .slide-img {
+  .slide:hover .slide-img {
     transform: scale(1.02);
   }
   .slide-pending {
@@ -291,27 +288,63 @@ const total = String(items.length).padStart(2, '0');
     font-variant-numeric: tabular-nums;
   }
 
-  .slide-caption {
+  /* the grouped caption index — one block of text instead of a caption per
+     slide; the active row follows the scroll */
+  .cap-list {
     display: grid;
-    gap: 6px;
-    margin-top: 14px;
-    max-width: 46ch;
-    font-size: 14px;
-    line-height: 1.6;
+    margin-top: 16px;
+    border-top: 1px solid var(--color-line);
+  }
+  .cap-row {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding: 11px 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: var(--color-muted);
+    font-size: 13.5px;
+    line-height: 1.55;
+    transition: color 0.15s ease;
+  }
+  .cap-list.has-labels .cap-row {
+    grid-template-columns: 26px 110px 1fr;
+  }
+  .cap-num,
+  .cap-label {
+    color: inherit;
+  }
+  .cap-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .cap-text {
+    max-width: 58ch;
+  }
+  .cap-row:hover {
     color: var(--color-ink-2);
   }
-  .slide-label {
-    color: var(--color-muted);
+  .cap-row.is-active {
+    color: var(--color-ink-2);
+  }
+  .cap-row.is-active .cap-num,
+  .cap-row.is-active .cap-label {
+    color: var(--color-ink);
   }
 
   @media (max-width: 640px) {
     .rail-section {
-      --slide-w: 86vw;
-      --slide-gap: 14px;
+      --slide-gap: 10px;
     }
-    .rail-head {
-      align-items: flex-start;
-      flex-direction: column;
+    .cap-list.has-labels .cap-row {
+      grid-template-columns: 26px 1fr;
+    }
+    .cap-list.has-labels .cap-label {
+      display: none;
     }
   }
 
@@ -442,7 +475,7 @@ const total = String(items.length).padStart(2, '0');
 
   @media (prefers-reduced-motion: reduce) {
     .slide-img,
-    .slide-media:hover .slide-img {
+    .slide:hover .slide-img {
       transition: none;
       transform: none;
     }
@@ -464,6 +497,7 @@ const total = String(items.length).padStart(2, '0');
     type Item = { src: string | null; caption: string; label: string | null; pending: string | null };
     const items: Item[] = JSON.parse(dataEl.textContent || '[]');
     const slides = Array.from(section.querySelectorAll<HTMLElement>('[data-slide]'));
+    const capRows = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-cap-go]'));
     if (!slides.length) return;
 
     const smooth: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -476,8 +510,6 @@ const total = String(items.length).padStart(2, '0');
     const nextBtn = section.querySelector<HTMLButtonElement>('[data-rail-next]');
     const counter = section.querySelector<HTMLElement>('[data-rail-current]');
 
-    // Slide positions are measured against the first slide, so the rail's own
-    // inline padding (which keeps slide 1 on the text column) cancels out.
     const offsetOf = (i: number) => slides[i].offsetLeft - slides[0].offsetLeft;
 
     const nearestIndex = () => {
@@ -510,6 +542,7 @@ const total = String(items.length).padStart(2, '0');
       if (prevBtn) prevBtn.disabled = index === 0;
       if (nextBtn) nextBtn.disabled = index === slides.length - 1;
       if (counter) counter.textContent = String(index + 1).padStart(2, '0');
+      capRows.forEach((row, i) => row.classList.toggle('is-active', i === index));
     };
 
     const scrollToIndex = (i: number) => {
@@ -538,6 +571,7 @@ const total = String(items.length).padStart(2, '0');
 
     prevBtn?.addEventListener('click', () => scrollToIndex(active - 1));
     nextBtn?.addEventListener('click', () => scrollToIndex(active + 1));
+    capRows.forEach((row, i) => row.addEventListener('click', () => scrollToIndex(i)));
     syncControls(0);
 
     rail.addEventListener('keydown', (e) => {

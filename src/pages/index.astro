@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -8,7 +9,7 @@ import WorkTeaser from '../components/WorkTeaser.astro';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 3);
+  .slice(0, 4);
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const experience = [
@@ -16,7 +17,6 @@ const experience = [
   { role: 'Product Designer', org: '[Company]', span: '2020 — 2022' },
   { role: 'UI / Product Designer', org: '[Agency]', span: '2018 — 2020' },
 ];
-const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
 ---
 
 <BaseLayout frame={false} showHeader={false}>
@@ -46,20 +46,15 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
         </p>
         <span class="foot-actions">
           <ThemeToggle />
-          <button
-            type="button"
-            class="btn btn-primary"
-            onclick="window.dispatchEvent(new Event('open-intake'))"
-          >
+          <Button onclick="window.dispatchEvent(new Event('open-intake'))">
             Start a project
-          </button>
+          </Button>
         </span>
       </div>
     </div>
   </section>
 
   <div class="sections-rail">
-    <span class="rail-guide" aria-hidden="true"></span>
 
   <!-- 01 / Selected work -->
   <Section id="work" label="work" title="Selected work">
@@ -83,35 +78,8 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     </ol>
   </Section>
 
-  <!-- 03 / About -->
-  <Section id="about" label="about" title="About">
-    <div class="about-grid">
-      <div class="about-text">
-        <p>
-          I’m Goran — a product designer focused on 0→1 work and design systems. I partner
-          with founders and product teams to ship considered, fast, systemized products.
-        </p>
-        <p>
-          I care about craft, clarity, and building things that scale — interfaces that feel
-          inevitable, and systems that make the next hundred screens easier than the last.
-        </p>
-        <a class="about-email" href="mailto:goran@nicey.studio">goran@nicey.studio</a>
-      </div>
-      <aside class="about-meta">
-        <div class="meta-block">
-          <span class="mono">Based in</span>
-          <p>Novi Sad, Serbia — remote-friendly</p>
-        </div>
-        <div class="meta-block">
-          <span class="mono">Stack</span>
-          <p class="stack-list mono">{stack.join('  ')}</p>
-        </div>
-      </aside>
-    </div>
-  </Section>
-
-  <!-- 04 / Experience -->
-  <Section id="experience" label="experience" title="Experience">
+  <!-- 03 / Experience -->
+  <Section id="experience" label="experience" title="Where I've worked">
     <ul class="exp-list">
       {
         experience.map((e, i) => (
@@ -124,7 +92,7 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
       }
     </ul>
     <a class="link exp-link" href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">
-      View full experience on LinkedIn →
+      View full experience on LinkedIn
     </a>
   </Section>
   </div>
@@ -138,7 +106,9 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
   .sections-rail { position: relative; isolation: isolate; }
   .rail-guide {
     position: absolute;
-    inset-block: 0;
+    /* runs past the last section, through the footer's top margin, so the
+       vertical rules land on the footer rule instead of leaving a gap */
+    inset-block: 0 calc(-1 * var(--footer-gap));
     left: 50%;
     transform: translateX(-50%);
     width: min(100%, var(--wrap));
@@ -331,44 +301,6 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     max-width: 60ch;
   }
 
-  /* About — editorial: bio + mono stack column */
-  .about-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 48px;
-  }
-  .about-text p {
-    font-size: 16px;
-    line-height: 1.65;
-    color: var(--color-ink);
-    max-width: 52ch;
-  }
-  .about-text p + p { margin-top: 16px; }
-  .about-email {
-    display: inline-block;
-    margin-top: 24px;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--color-accent);
-  }
-  .about-email:hover { color: var(--color-accent-hover); }
-  .about-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding-top: 6px;
-  }
-  .meta-block p { margin-top: 8px; color: var(--color-ink-2); }
-  .stack-list {
-    line-height: 2;
-    text-transform: uppercase;
-    word-spacing: 8px;
-  }
-  @media (max-width: 720px) {
-    .about-grid { grid-template-columns: 1fr; gap: 28px; }
-  }
-
   /* Experience (unchanged — user likes it) */
   .exp-list {
     list-style: none;
@@ -376,7 +308,9 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
   }
   .exp-row {
     display: grid;
-    grid-template-columns: 1.4fr 1fr auto;
+    /* fixed date column — each row is its own grid, so an `auto` third
+       column resolves per-row and knocks the org column out of alignment */
+    grid-template-columns: 1.4fr 1fr 130px;
     gap: 16px;
     align-items: baseline;
     padding: 20px 0;
@@ -394,8 +328,8 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
 
 <script>
   // Live local time + availability in the hero foot.
-  // Working hours: 8:00–21:00 in Novi Sad (IANA has no Novi Sad zone;
-  // Europe/Belgrade is the same time).
+  // Working hours: 8:00–21:00 Monday–Friday in Novi Sad (IANA has no Novi Sad
+  // zone; Europe/Belgrade is the same time). Weekends are off.
   const TZ = 'Europe/Belgrade';
   const OPEN_HOUR = 8;
   const CLOSE_HOUR = 21;
@@ -417,9 +351,17 @@ const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Proto
     const hour = Number(
       new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(now),
     );
-    const available = hour >= OPEN_HOUR && hour < CLOSE_HOUR;
+    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: TZ }).format(now);
+    const isWeekend = weekday === 'Sat' || weekday === 'Sun';
+    const available = !isWeekend && hour >= OPEN_HOUR && hour < CLOSE_HOUR;
+    // Anything between Friday close and Monday open reads "Back Monday".
+    const backMonday = isWeekend || (weekday === 'Fri' && hour >= CLOSE_HOUR);
     root.classList.toggle('is-available', available);
-    availEl.textContent = available ? 'Available now' : `Back at ${OPEN_HOUR}:00`;
+    availEl.textContent = available
+      ? 'Available now'
+      : backMonday
+        ? `Back Monday at ${OPEN_HOUR}:00`
+        : `Back at ${OPEN_HOUR}:00`;
   }
 
   let timer: ReturnType<typeof setInterval> | undefined;

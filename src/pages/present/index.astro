@@ -13,6 +13,7 @@ import '../../styles/global.css';
 import { getCollection } from 'astro:content';
 import { interview } from '../../deck/interview';
 import { CAL_URL, EMAIL } from '../../consts';
+import Button from '../../components/Button.astro';
 
 const projects = await getCollection('projects');
 const byId = new Map(projects.map((p) => [p.id, p]));
@@ -89,8 +90,8 @@ const meta = (p: NonNullable<ReturnType<typeof byId.get>>) =>
           <span class="mono kicker">Let’s talk</span>
           <h2 class="big">Let’s build something considered.</h2>
           <div class="contact-row">
-            <a class="btn btn-primary" href={CAL_URL} target="_blank" rel="noopener">Book a call →</a>
-            <a class="btn btn-ghost" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+            <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
           </div>
         </section>
       </div>

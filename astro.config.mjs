@@ -17,5 +17,17 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      // Pre-bundle the dev-only Agentation widget together with React in the
+      // initial optimize pass. Discovering it mid-session forces a dep
+      // re-optimization, and the island scripts already on the page keep the
+      // old-hash React while fresh requests get the new one — two React
+      // copies, "Invalid hook call" on every page.
+      include: ['agentation', 'react', 'react-dom', 'react-dom/client'],
+    },
+    resolve: {
+      // Belt and braces: never allow a second copy of React into the graph.
+      dedupe: ['react', 'react-dom'],
+    },
   },
 });

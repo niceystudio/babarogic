@@ -26,7 +26,9 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 </BaseLayout>
 
 <style>
-  .work-page { padding: 64px 24px 0; }
+  /* top spacing only — inline padding stays with .wrap's --wrap-pad so the
+     page lines up with the header bar */
+  .work-page { padding-top: 64px; }
   .work-head { margin-bottom: 44px; }
   .work-title { font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.02em; margin-top: 12px; }
   .work-sub { color: var(--color-muted); font-size: 15px; margin-top: 12px; max-width: 50ch; }

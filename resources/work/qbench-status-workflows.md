@@ -5,7 +5,7 @@ order: 4
 role_on_site: standard
 client: QBench
 industry_tag: LIMS software
-title: Changing a test's status meant guessing which of eight paths was the real one
+title: A status change could skip the compliance step it legally needed
 capabilities:
   - Workflow and compliance UX
   - 0 to 1 feature design
@@ -33,7 +33,7 @@ Fixed slots, same as every other card. Do not add slots here.
 | 1. Hero shot | `hero.jpg` (PENDING, not yet produced) |
 | 2. Industry tag | LIMS software |
 | 3. Client name | QBench |
-| 4. Title | Changing a test's status meant guessing which of eight paths was the real one |
+| 4. Title | A status change could skip the compliance step it legally needed |
 | 5. Capability tags | Workflow and compliance UX, 0 to 1 feature design, Cross-surface systems design |
 | 6. Evidence | PENDING, no confirmed quote or metric found in Grain search |
 

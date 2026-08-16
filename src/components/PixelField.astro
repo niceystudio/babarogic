@@ -1,20 +1,28 @@
 ---
 /**
- * Pixelated color field — fills its positioned parent (the hero band) edge to
- * edge. Vanilla canvas: coarse cells, slow drifting value-noise, palette from
- * the moodboard (sage / lavender / peach / butter on the page background).
+ * Pixelated color field — fills its positioned parent edge to edge. Vanilla
+ * canvas: coarse cells, slow drifting value-noise, palette from the moodboard
+ * (sage / lavender / peach / butter on the page background).
  *
- * The band is a crisp full-bleed block (stateofaidesign.com-style cover):
- * artwork on top, copy below on the page — so no feathered mask here.
+ * Lives in the hero band, with the service pillars emitting waves. Cells
+ * dissolve toward every edge (EDGE_FADE) so the band floats on the page
+ * instead of ending in a hard line — same rim treatment as the footer's
+ * PixelSphere. The noise grid is tunable per instance via props.
  *
- * Interactive: click anywhere in the band to send a ripple — an expanding ring
+ * Interactive: click anywhere in the host to send a ripple — an expanding ring
  * that lifts the cells into brighter colour as it passes. Auto ripples fire on
  * an interval. Pauses offscreen; static under prefers-reduced-motion.
  */
+interface Props {
+  /** density of the value-noise lattice — match roughly to the host's aspect */
+  noiseCols?: number;
+  noiseRows?: number;
+}
+const { noiseCols = 10, noiseRows = 5 } = Astro.props;
 ---
 
 <div class="pixel-band" aria-hidden="true">
-  <canvas data-pixel-field></canvas>
+  <canvas data-pixel-field data-noise-cols={noiseCols} data-noise-rows={noiseRows}></canvas>
 </div>
 
 <style>
@@ -23,7 +31,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none; /* clicks are read on the band; never block text/links */
+    pointer-events: none; /* clicks are read on the host; never block text/links */
   }
   .pixel-band canvas {
     display: block;
@@ -36,9 +44,8 @@
   const CELL = 16;
   const FPS_IDLE = 10;
   const FPS_ACTIVE = 30;
-  const NOISE_COLS = 10;
-  const NOISE_ROWS = 5;
   const DRIFT_SPEED = 2; // multiplier on the field's temporal drift
+  const EDGE_FADE = 80; // px — cells dissolve toward every edge of the band
 
   // Auto ripples — first fires shortly after load, then on a fixed interval
   const AUTO_RIPPLE_FIRST = 5000; // ms after load for the first ripple
@@ -97,13 +104,16 @@
 
   type Ripple = { x: number; y: number; t0: number };
 
-  function setup() {
-    const canvas = document.querySelector<HTMLCanvasElement>('[data-pixel-field]');
-    if (!canvas || canvas.dataset.ready) return;
+  function setup(canvas: HTMLCanvasElement) {
+    if (canvas.dataset.ready) return;
     canvas.dataset.ready = '1';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const band = canvas.closest('.hero-band') ?? canvas.parentElement!;
+    const band =
+      canvas.closest<HTMLElement>('.hero-band, .foot-visual') ?? canvas.parentElement!;
+
+    const NOISE_COLS = Number(canvas.dataset.noiseCols) || 10;
+    const NOISE_ROWS = Number(canvas.dataset.noiseRows) || 5;
 
     // per-node random phase/speed for slow temporal drift
     const phase: number[] = [];
@@ -161,8 +171,9 @@
       if (ripples.length > MAX_RIPPLES) ripples.shift();
     });
 
-    // the four pillars on the band — waves originate here, not from random
-    // points: auto ripples cycle through them, and hovering one emits a wave
+    // the four pillars on the hero band — waves originate here, not from
+    // random points: auto ripples cycle through them, and hovering one emits
+    // a wave. Hosts without pillars (the footer panel) fall back to random.
     const pillars = Array.from(band.querySelectorAll<HTMLElement>('.band-tag'));
     const emitFromEl = (el: HTMLElement) => {
       const rect = canvas.getBoundingClientRect();
@@ -207,12 +218,25 @@
           if (d < boostR) v += BOOST_GAIN * swell * smooth(1 - d / boostR);
           if (live) v += waveAt(px, py, t) * RIPPLE_CANVAS_GAIN;
           v -= 0.18;
+
+          // soft borders: cells fade out toward the band's edges instead of
+          // stopping in a hard line (same rim dissolve as the footer sphere)
+          const f = Math.min(
+            px / EDGE_FADE,
+            (canvas.width - px) / EDGE_FADE,
+            py / EDGE_FADE,
+            (canvas.height - py) / EDGE_FADE,
+            1,
+          );
+          ctx.globalAlpha = f < 1 ? smooth(Math.max(0, f)) : 1;
+
           ctx.fillStyle = colorAt(v, S);
           // island cells render at full size so neighbours touch and fuse
           const size = v > ISLAND_LEVEL ? CELL : CELL - 1;
           ctx.fillRect(cx * CELL, cy * CELL, size, size);
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const resize = () => {
@@ -242,8 +266,8 @@
     // hover a pillar → wave from that pillar
     pillars.forEach((p) => p.addEventListener('pointerenter', () => emitFromEl(p)));
 
-    // self-emitting ripples — cycle through the pillars (random point only as
-    // a fallback when the pillars are hidden, e.g. small screens)
+    // self-emitting ripples — cycle through the pillars (random point when the
+    // host has none, e.g. the footer panel, or the pillars are hidden)
     let pillarIdx = 0;
     const emitAuto = () => {
       if (pillars.length && emitFromEl(pillars[pillarIdx++ % pillars.length])) return;
@@ -273,5 +297,7 @@
     requestAnimationFrame(loop);
   }
 
-  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLCanvasElement>('[data-pixel-field]').forEach(setup);
+  });
 </script>
