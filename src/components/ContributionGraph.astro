@@ -1,0 +1,366 @@
+---
+/**
+ * GitHub contribution graph — the site's pixel language applied to real data.
+ * A bordered card: "GitHub Activity" header with a window pill + GitHub mark,
+ * a fluid cell grid that fills the card edge to edge, and a footer with the
+ * visible date range and a Less→More legend. Intensity is an accent ramp
+ * mixed into the surface token so both themes work automatically.
+ *
+ * Data: fetched at build time (baked into the static HTML, zero-JS render),
+ * then refreshed client-side on load so counts stay live between deploys.
+ * Interactive: hover a cell for the day's count; click to send a pixel wave
+ * through the grid — the same ripple gesture as the hero band.
+ */
+import { GITHUB_USER } from '../consts';
+
+type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+
+const API = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=last`;
+
+/** shown window — last 6 months (~26 weeks); the API always returns a year */
+const WINDOW_DAYS = 183;
+const WINDOW_LABEL = '6 Months';
+
+let days: Day[] = [];
+try {
+  const res = await fetch(API, { signal: AbortSignal.timeout(8000) });
+  if (res.ok) {
+    const json = await res.json();
+    days = json.contributions ?? [];
+  }
+} catch {
+  /* offline build — render the empty skeleton; the client fetch fills it */
+}
+if (!days.length) {
+  const today = new Date();
+  for (let i = WINDOW_DAYS - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push({ date: d.toISOString().slice(0, 10), count: 0, level: 0 });
+  }
+}
+days = days.slice(-WINDOW_DAYS);
+const total = days.reduce((n: number, d: Day) => n + d.count, 0);
+
+// grid geometry — column-major weeks, rows are weekdays (Sun first, like GitHub)
+const offset = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+const weeks = Math.ceil((offset + days.length) / 7);
+
+// visible range, e.g. "Feb 6 – Aug 6, 2026"
+const fmtRange = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const first = new Date(days[0].date + 'T00:00:00Z');
+const last = new Date(days[days.length - 1].date + 'T00:00:00Z');
+const rangeLabel = `${fmtRange.format(first)} – ${fmtRange.format(last)}, ${last.getUTCFullYear()}`;
+---
+
+<div class="contrib" data-contrib-root data-user={GITHUB_USER}>
+  <div class="gc-head">
+    <span class="gc-title">GitHub Activity</span>
+    <span class="gc-head-right">
+      <span class="gc-pill">{WINDOW_LABEL}</span>
+      <a
+        class="gc-gh"
+        href={`https://github.com/${GITHUB_USER}`}
+        target="_blank"
+        rel="noopener"
+        aria-label={`@${GITHUB_USER} on GitHub`}
+      >
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+          ></path>
+        </svg>
+      </a>
+    </span>
+  </div>
+
+  <div
+    class="gc-grid"
+    role="img"
+    aria-label={`GitHub contribution graph: ${total} contributions in the last 6 months`}
+    style={`grid-template-columns: repeat(${weeks}, minmax(0, 1fr))`}
+  >
+    {Array.from({ length: offset }).map(() => <span class="gc-pad" />)}
+    {
+      days.map((d) => (
+        <span
+          data-date={d.date}
+          data-count={d.count > 0 ? d.count : undefined}
+          style={d.level > 0 ? `--lv: ${d.level}` : undefined}
+        />
+      ))
+    }
+  </div>
+
+  <div class="gc-foot">
+    <span class="gc-range" data-stat="range">{rangeLabel}</span>
+    <p class="gc-legend" aria-hidden="true">
+      Less
+      {[0, 1, 2, 3, 4].map((l) => <span class="gc-sw" style={`--lv: ${l}`} />)}
+      More
+    </p>
+  </div>
+
+  <div class="gc-tip" role="tooltip" hidden></div>
+</div>
+
+<style>
+  /* the card — squared corners, hairline border: a pixel-block, not a bubble */
+  .contrib {
+    --g: 3px;
+    position: relative;
+    border: 1px solid var(--color-line-strong);
+    padding: 20px;
+    background: var(--color-page);
+  }
+
+  .gc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .gc-title {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .gc-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gc-pill {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .gc-gh {
+    display: inline-flex;
+    color: var(--color-ink);
+    transition: color 0.2s ease;
+  }
+  .gc-gh:hover {
+    color: var(--color-accent);
+  }
+
+  /* fluid grid — fills the card; cell size falls out of the column count */
+  .gc-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    gap: var(--g);
+  }
+  .gc-grid span {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .gc-grid span,
+  .gc-sw {
+    --lv: 0;
+    --boost: 0%;
+    background: var(--color-surface);
+    background: color-mix(
+      in srgb,
+      var(--color-accent) min(100%, calc(var(--lv) * 24% + var(--boost))),
+      var(--color-surface)
+    );
+    transition: background-color 0.3s ease;
+  }
+  .gc-grid span:hover {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 0;
+  }
+  .gc-pad {
+    visibility: hidden;
+  }
+  /* the click wave — every cell briefly lifts toward the accent; per-cell
+     transition-delay (set by script, radial from the clicked cell) turns the
+     shared class flip into a travelling ring, same idea as the hero ripples */
+  .gc-grid.is-wave span {
+    --boost: 26%;
+  }
+
+  .gc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .gc-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--g);
+  }
+  .gc-sw {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+  }
+
+  /* tooltip — a pixel-block, same construction as the hero band tags */
+  .gc-tip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    background: var(--color-page);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: 4px 4px 0 var(--color-lavender);
+    padding: 5px 9px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+  }
+  .gc-tip :global(b) {
+    color: var(--color-ink);
+    font-weight: 550;
+  }
+
+  @media (max-width: 640px) {
+    .contrib {
+      padding: 14px;
+    }
+  }
+</style>
+
+<script>
+  const API = 'https://github-contributions-api.jogruber.de/v4/';
+  const WINDOW_DAYS = 183; // keep in sync with the build-time window
+
+  type Day = { date: string; count: number; level: number };
+
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-contrib-root]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+
+    const grid = root.querySelector<HTMLElement>('.gc-grid')!;
+    const tip = root.querySelector<HTMLElement>('.gc-tip')!;
+
+    const all = Array.from(grid.children) as HTMLElement[];
+    const pos = new Map<HTMLElement, [number, number]>();
+    all.forEach((el, i) => pos.set(el, [Math.floor(i / 7), i % 7]));
+    const byDate = new Map<string, HTMLElement>();
+    for (const el of all) if (el.dataset.date) byDate.set(el.dataset.date, el);
+
+    /* ---- tooltip ---- */
+    const fmtDay = new Intl.DateTimeFormat('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    grid.addEventListener('pointerover', (e) => {
+      const cell = (e.target as HTMLElement).closest<HTMLElement>('span[data-date]');
+      if (!cell) return;
+      const n = Number(cell.dataset.count ?? 0);
+      const label = n === 0 ? 'No contributions' : `${n} contribution${n === 1 ? '' : 's'}`;
+      tip.innerHTML = `<b>${label}</b> · ${fmtDay.format(new Date(cell.dataset.date + 'T00:00:00Z'))}`;
+      tip.hidden = false;
+      const rootRect = root.getBoundingClientRect();
+      const r = cell.getBoundingClientRect();
+      const x = r.left - rootRect.left + r.width / 2;
+      const w = tip.offsetWidth;
+      const left = Math.min(Math.max(x, w / 2 + 2), rootRect.width - w / 2 - 2);
+      tip.style.left = `${left - w / 2}px`;
+      const above = r.top - rootRect.top - tip.offsetHeight - 7;
+      tip.style.top = above > 0 ? `${above}px` : `${r.bottom - rootRect.top + 7}px`;
+    });
+    grid.addEventListener('pointerleave', () => (tip.hidden = true));
+
+    /* ---- pixel waves (skipped under reduced motion) ----
+       one mechanism, two triggers — a click sends a wave from the clicked
+       cell, and auto waves fire from real contribution days on the hero
+       band's cadence, paused while the graph is offscreen */
+    const AUTO_FIRST = 4000; // ms until the first self-emitted wave
+    const AUTO_EVERY = 10500; // ms between waves — same rhythm as the hero
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let waving = false;
+
+    const ripple = (at: [number, number]) => {
+      if (reduced || waving) return;
+      let max = 0;
+      for (const el of all) {
+        const [x, y] = pos.get(el)!;
+        const d = Math.hypot(x - at[0], y - at[1]);
+        max = Math.max(max, d);
+        el.style.transitionDelay = `${(d * 14) | 0}ms`;
+      }
+      waving = true;
+      grid.classList.add('is-wave');
+      setTimeout(() => grid.classList.remove('is-wave'), 300);
+      setTimeout(() => {
+        for (const el of all) el.style.transitionDelay = '';
+        waving = false;
+      }, max * 14 + 900);
+    };
+
+    grid.addEventListener('pointerdown', (e) => {
+      const cell = (e.target as HTMLElement).closest('span');
+      const at = cell && pos.get(cell as HTMLElement);
+      if (at) ripple(at);
+    });
+
+    if (!reduced) {
+      let visible = false;
+      new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(grid);
+      const emitAuto = () => {
+        if (!visible) return;
+        // waves originate where the work happened — a random active day
+        // (any cell as fallback so an empty graph still breathes)
+        const lit = all.filter((el) => el.dataset.count);
+        const from = lit.length ? lit : all;
+        const at = pos.get(from[(Math.random() * from.length) | 0]);
+        if (at) ripple(at);
+      };
+      setTimeout(() => {
+        emitAuto();
+        setInterval(emitAuto, AUTO_EVERY);
+      }, AUTO_FIRST);
+    }
+
+    /* ---- refresh the baked data so counts stay live between deploys ---- */
+    fetch(API + root.dataset.user + '?y=last')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const days: Day[] = json?.contributions?.slice(-WINDOW_DAYS);
+        if (!days?.length) return;
+        for (const d of days) {
+          const el = byDate.get(d.date);
+          if (!el) continue;
+          if (d.level > 0) el.style.setProperty('--lv', String(d.level));
+          else el.style.removeProperty('--lv');
+          if (d.count > 0) el.dataset.count = String(d.count);
+          else delete el.dataset.count;
+        }
+        const total = days.reduce((n: number, d: Day) => n + d.count, 0);
+        grid.setAttribute(
+          'aria-label',
+          `GitHub contribution graph: ${total} contributions in the last 6 months`,
+        );
+        const range = root.querySelector('[data-stat="range"]');
+        if (range) {
+          const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+          const a = new Date(days[0].date + 'T00:00:00Z');
+          const b = new Date(days[days.length - 1].date + 'T00:00:00Z');
+          range.textContent = `${fmt.format(a)} – ${fmt.format(b)}, ${b.getUTCFullYear()}`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

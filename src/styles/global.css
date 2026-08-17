@@ -8,7 +8,7 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Soft pastel system (Teamway-inspired) */
-  --color-page: #f3f0e9;
+  --color-page: #ffffff;
   --color-surface: #ece7db;
   --color-surface-2: #e3dccd;
   --color-ink: #26251f;
@@ -30,8 +30,8 @@
 :root {
   color-scheme: light;
   /* the "desk" the paper sheet lies on, and the sheet's outer geometry */
-  --color-desk: #e8e2d3;
-  --sheet-max: 1440px;
+  --color-desk: #f9f6ef; /* near-white with a warm beige cast */
+  --sheet-max: 1280px;
   --sheet-gap: clamp(10px, 1.8vw, 24px);
   --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #8a7fd6 100%);

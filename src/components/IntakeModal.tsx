@@ -197,7 +197,7 @@ export default function IntakeModal() {
                 target="_blank"
                 rel="noopener"
               >
-                Book a call →
+                Book a call
               </a>
               <button type="button" className="btn btn-ghost" onClick={close}>
                 Done
@@ -281,7 +281,7 @@ export default function IntakeModal() {
                 onClick={back}
                 style={{ visibility: step === 0 ? 'hidden' : 'visible' }}
               >
-                ← Back
+                Back
               </button>
               <button
                 type="button"
@@ -290,7 +290,7 @@ export default function IntakeModal() {
                 disabled={!canNext() || submitting}
                 style={!canNext() || submitting ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
               >
-                {submitting ? 'Sending…' : step === TOTAL - 1 ? 'Send inquiry →' : 'Continue →'}
+                {submitting ? 'Sending…' : step === TOTAL - 1 ? 'Send inquiry' : 'Continue'}
               </button>
             </div>
           </div>

@@ -1,9 +1,10 @@
 ---
-import { CAL_URL } from '../consts';
+import { CAL_URL, GITHUB_USER } from '../consts';
 const year = new Date().getFullYear();
 const socials = [
   { label: 'Email', href: 'mailto:goran@nicey.studio' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/babarogic' },
+  { label: 'GitHub', href: `https://github.com/${GITHUB_USER}` },
   { label: 'X', href: 'https://x.com/' },
   { label: 'Contra', href: 'https://contra.com/' },
 ];
@@ -13,7 +14,7 @@ const socials = [
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-cta">
-        <p class="mono">05 / contact</p>
+        <p class="mono">06 / contact</p>
         <h2 class="foot-head">Have a project?<br />Let’s build something considered.</h2>
         <div class="foot-actions">
           <button
@@ -21,10 +22,10 @@ const socials = [
             class="btn btn-primary"
             onclick="window.dispatchEvent(new Event('open-intake'))"
           >
-            Start a project →
+            Start a project
           </button>
           <a class="btn btn-ghost" href={CAL_URL} target="_blank" rel="noopener">
-            Book a call →
+            Book a call
           </a>
         </div>
       </div>

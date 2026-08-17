@@ -55,7 +55,9 @@ const { label, title, id } = Astro.props;
 
   @media (max-width: 820px) {
     .section-grid {
-      grid-template-columns: 1fr;
+      /* minmax(0, …) so wide content (e.g. the contribution graph) scrolls
+         inside its own box instead of stretching the page */
+      grid-template-columns: minmax(0, 1fr);
       gap: 22px;
     }
     .section-aside {
