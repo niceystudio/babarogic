@@ -1,5 +1,5 @@
 ---
-import { CAL_URL } from '../consts';
+import { CAL_URL, GITHUB_USER } from '../consts';
 import Button from './Button.astro';
 import PixelSphere from './PixelSphere.astro';
 
@@ -9,10 +9,12 @@ const indexLinks = [
   { label: 'Work', href: '/#work' },
   { label: 'Capabilities', href: '/#capabilities' },
   { label: 'Experience', href: '/#experience' },
+  { label: 'Activity', href: '/#activity' },
 ];
 const elsewhere = [
   { label: 'Email', href: 'mailto:goran@nicey.studio' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/babarogic' },
+  { label: 'GitHub', href: `https://github.com/${GITHUB_USER}` },
   { label: 'X', href: 'https://x.com/' },
   { label: 'Contra', href: 'https://contra.com/' },
 ];

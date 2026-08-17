@@ -6,6 +6,7 @@ import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
+import ContributionGraph from '../components/ContributionGraph.astro';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => a.data.order - b.data.order)
@@ -19,7 +20,7 @@ const experience = [
 ];
 ---
 
-<BaseLayout frame={false} showHeader={false}>
+<BaseLayout showHeader={false}>
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
@@ -53,8 +54,6 @@ const experience = [
       </div>
     </div>
   </section>
-
-  <div class="sections-rail">
 
   <!-- 01 / Selected work -->
   <Section id="work" label="work" title="Selected work">
@@ -95,36 +94,14 @@ const experience = [
       View full experience on LinkedIn
     </a>
   </Section>
-  </div>
+
+  <!-- 04 / Activity — live GitHub contribution graph in the site's pixel language -->
+  <Section id="activity" label="activity">
+    <ContributionGraph />
+  </Section>
 </BaseLayout>
 
 <style>
-  /* Section rail — the editorial vertical rules at the outer left/right edges.
-     Anchored to the content sections so the frame begins at the first section
-     (#work) and runs down through them, leaving the hero + pixel field above
-     free of any lines. */
-  .sections-rail { position: relative; isolation: isolate; }
-  .rail-guide {
-    position: absolute;
-    /* runs past the last section, through the footer's top margin, so the
-       vertical rules land on the footer rule instead of leaving a gap */
-    inset-block: 0 calc(-1 * var(--footer-gap));
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(100%, var(--wrap));
-    z-index: -1;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--line-guide), var(--line-guide)) no-repeat,
-      linear-gradient(var(--line-guide), var(--line-guide)) no-repeat;
-    background-size: 1px 100%, 1px 100%;
-    background-position: left top, right top;
-  }
-  /* small screens: the section label column collapses, so drop the guide */
-  @media (max-width: 820px) {
-    .rail-guide { display: none; }
-  }
-
   /* Hero — split like an editorial cover: full-bleed animation band on top,
      copy below on the page background, aligned to the section grid */
   .hero {
