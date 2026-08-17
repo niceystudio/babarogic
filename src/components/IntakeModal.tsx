@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 
 /**
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
  *
  * [replace] Set FORM_ENDPOINT to your Formspree / Web3Forms endpoint.
- * While it still contains "REPLACE", the modal runs in demo mode (no network).
+ *
+ * Until it is set, submitting does NOT report success. The old behaviour was to
+ * wait 600ms and show "Your inquiry is in" while posting nowhere — every
+ * inquiry silently discarded, and the sender given no reason to follow up. An
+ * unconfigured endpoint and a failed request are now the same path: say it
+ * didn't send, and hand the visitor their answers back as a prefilled email so
+ * the words they already typed still reach someone.
  */
 const FORM_ENDPOINT = 'https://formspree.io/f/REPLACE_ME';
 const RECEIVING_EMAIL = 'goran@nicey.studio';
 const CAL_URL = 'https://cal.com/babarogic';
+
+/** false while FORM_ENDPOINT is still the placeholder */
+const CONFIGURED = !FORM_ENDPOINT.includes('REPLACE');
 
 type Choice = { key: string; options: string[] };
 
@@ -34,7 +43,10 @@ export default function IntakeModal() {
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
+  /* validation messages stay hidden until the visitor actually tries to move
+     on — no scolding them mid-keystroke for an address they're still typing */
+  const [showErrors, setShowErrors] = useState(false);
 
   const [projectType, setProjectType] = useState('');
   const [budget, setBudget] = useState('');
@@ -45,26 +57,33 @@ export default function IntakeModal() {
   const [details, setDetails] = useState('');
   const honeypotRef = useRef<HTMLInputElement>(null);
 
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const TOTAL = 5;
 
   const reset = () => {
     setStep(0);
     setDone(false);
-    setError('');
+    setFailed(false);
+    setShowErrors(false);
     setSubmitting(false);
   };
 
+  // showModal() gives us Esc, the focus trap, initial focus, focus restore on
+  // close and an inert background for free — so none of that is hand-rolled.
+  //
+  // State is set here rather than waiting on the element's `close` event: if
+  // that event is ever missed, React would still believe the modal is open and
+  // it could never be reopened — and this modal is the site's primary CTA, so
+  // that failure is silent and total. The native listener below stays as the
+  // path for Esc, which closes the element without coming through here.
   const close = () => {
+    dialogRef.current?.close();
     setOpen(false);
-    lastFocus.current?.focus?.();
   };
 
   useEffect(() => {
     const onOpen = () => {
-      lastFocus.current = document.activeElement as HTMLElement;
       reset();
       setOpen(true);
     };
@@ -73,62 +92,100 @@ export default function IntakeModal() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'Tab') trapTab(e);
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    const t = setTimeout(() => {
-      const focusable = dialogRef.current?.querySelector<HTMLElement>(
-        'button, [href], input, textarea, select',
-      );
-      focusable?.focus();
-    }, 30);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      clearTimeout(t);
-    };
-  }, [open, step, done]);
+    const d = dialogRef.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
 
-  const trapTab = (e: KeyboardEvent) => {
-    const nodes = dialogRef.current?.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), textarea, select',
-    );
-    if (!nodes || nodes.length === 0) return;
-    const list = Array.from(nodes).filter((n) => n.offsetParent !== null);
-    const first = list[0];
-    const last = list[list.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
+  // `close` does not bubble, so React's synthetic onClose is not dependable
+  // here — a native listener is. Without this, Esc closes the element while
+  // React still thinks it is open, and it never reopens.
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    const onNativeClose = () => setOpen(false);
+    d.addEventListener('close', onNativeClose);
+    return () => d.removeEventListener('close', onNativeClose);
+  }, []);
+
+  // the page behind a modal <dialog> is inert, but it can still scroll
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  // What's blocking this step, in words. Empty string means nothing is.
+  const nameError = name.trim().length > 1 ? '' : 'Enter your name.';
+  const emailError = !email.trim()
+    ? 'Enter your email so I can reply.'
+    : emailOk(email)
+      ? ''
+      : 'That doesn’t look like an email address.';
+  const choiceError =
+    step === 0 && !projectType
+      ? 'Pick a project type to continue.'
+      : step === 1 && !budget
+        ? 'Pick a budget range to continue.'
+        : step === 2 && !timeline
+          ? 'Pick a timeline to continue.'
+          : '';
 
   const canNext = () => {
-    if (step === 0) return !!projectType;
-    if (step === 1) return !!budget;
-    if (step === 2) return !!timeline;
-    if (step === 3) return name.trim().length > 1 && emailOk(email);
+    if (step < 3) return !choiceError;
+    if (step === 3) return !nameError && !emailError;
     return true;
   };
 
+  // Continue is never disabled for validation — a greyed-out button states that
+  // something is wrong without ever saying what. Activating it is what surfaces
+  // the reason, and moves focus to the field that owns it.
   const next = () => {
-    if (!canNext()) return;
+    if (!canNext()) {
+      setShowErrors(true);
+      requestAnimationFrame(() =>
+        dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
+    setShowErrors(false);
     if (step < TOTAL - 1) setStep((s) => s + 1);
     else submit();
   };
-  const back = () => setStep((s) => Math.max(0, s - 1));
+  const back = () => {
+    setShowErrors(false);
+    setStep((s) => Math.max(0, s - 1));
+  };
+
+  /** the answers so far, as an email the visitor can send themselves */
+  const mailtoHref = () => {
+    const body = [
+      `Project type: ${projectType}`,
+      `Budget: ${budget}`,
+      `Timeline: ${timeline}`,
+      `Name: ${name}`,
+      company && `Company: ${company}`,
+      `Email: ${email}`,
+      details && `\n${details}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return `mailto:${RECEIVING_EMAIL}?subject=${encodeURIComponent(
+      `New project inquiry — ${projectType} (${budget})`,
+    )}&body=${encodeURIComponent(body)}`;
+  };
 
   const submit = async () => {
     if (honeypotRef.current?.value) return; // bot
+    // Nowhere to post to. Don't run a fake delay and don't claim it arrived.
+    if (!CONFIGURED) {
+      setFailed(true);
+      return;
+    }
     setSubmitting(true);
-    setError('');
     const payload = {
       projectType,
       budget,
@@ -140,47 +197,63 @@ export default function IntakeModal() {
       _subject: `New project inquiry — ${projectType} (${budget})`,
     };
     try {
-      if (!FORM_ENDPOINT.includes('REPLACE')) {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error('Network');
-      } else {
-        await new Promise((r) => setTimeout(r, 600)); // demo mode
-      }
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('Network');
       setDone(true);
     } catch {
-      setError('Something went wrong. Email me directly at ' + RECEIVING_EMAIL + '.');
+      setFailed(true);
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (!open) return null;
-
   const anim = isReduced() ? {} : { animation: 'intake-in .22s cubic-bezier(.2,.6,.2,1)' };
 
   return (
-    <div
-      style={S.overlay}
+    <dialog
+      ref={dialogRef}
+      className="intake-dialog"
+      aria-labelledby="intake-title"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) close();
+        // the panel fills the dialog box, so a click that lands on the dialog
+        // element itself came from the backdrop
+        if (e.target === dialogRef.current) close();
       }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="intake-title"
-        style={{ ...S.dialog, ...anim }}
-      >
+      <div style={{ ...S.dialog, ...anim }}>
         <button type="button" aria-label="Close" style={S.close} onClick={close}>
           ✕
         </button>
 
-        {done ? (
+        {failed ? (
+          <div style={S.body}>
+            <span className="mono" style={{ color: 'var(--color-danger)' }}>
+              not sent
+            </span>
+            <h2 style={S.title} id="intake-title">
+              This didn’t send.
+            </h2>
+            <p style={S.lead}>
+              {CONFIGURED
+                ? 'The form couldn’t reach me just now — nothing has been delivered.'
+                : 'The form isn’t connected yet, so nothing has been delivered.'}{' '}
+              Your answers aren’t lost: the button below opens them as an email to{' '}
+              {RECEIVING_EMAIL}, ready to send.
+            </p>
+            <div style={S.doneActions}>
+              <a className="btn btn-primary" href={mailtoHref()}>
+                Open in email
+              </a>
+              <a className="btn btn-ghost" href={CAL_URL} target="_blank" rel="noopener">
+                Book a call instead
+              </a>
+            </div>
+          </div>
+        ) : done ? (
           <div style={S.body}>
             <span className="mono">message sent</span>
             <h2 style={S.title} id="intake-title">
@@ -233,7 +306,14 @@ export default function IntakeModal() {
             {step === 3 && (
               <Step title="A little about you." id="intake-title">
                 <div style={S.fields}>
-                  <Field label="Name" value={name} onChange={setName} placeholder="Jane Doe" autoFocus />
+                  <Field
+                    label="Name"
+                    value={name}
+                    onChange={setName}
+                    placeholder="Jane Doe"
+                    autoFocus
+                    error={showErrors ? nameError : ''}
+                  />
                   <Field
                     label="Company / website"
                     value={company}
@@ -246,7 +326,7 @@ export default function IntakeModal() {
                     onChange={setEmail}
                     placeholder="jane@acme.com"
                     type="email"
-                    invalid={email.length > 0 && !emailOk(email)}
+                    error={showErrors ? emailError : ''}
                   />
                 </div>
               </Step>
@@ -272,7 +352,11 @@ export default function IntakeModal() {
               style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }}
             />
 
-            {error && <p style={S.error}>{error}</p>}
+            {showErrors && choiceError && (
+              <p role="alert" style={S.error}>
+                {choiceError}
+              </p>
+            )}
 
             <div style={S.footer}>
               <button
@@ -287,8 +371,8 @@ export default function IntakeModal() {
                 type="button"
                 className="btn btn-primary"
                 onClick={next}
-                disabled={!canNext() || submitting}
-                style={!canNext() || submitting ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+                disabled={submitting}
+                style={submitting ? { opacity: 0.5, cursor: 'progress' } : undefined}
               >
                 {submitting ? 'Sending…' : step === TOTAL - 1 ? 'Send inquiry' : 'Continue'}
               </button>
@@ -297,8 +381,28 @@ export default function IntakeModal() {
         )}
       </div>
 
-      <style>{`@keyframes intake-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}`}</style>
-    </div>
+      <style>{`
+        @keyframes intake-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        /* the dialog box IS the panel slot — the panel div inside fills it, so
+           padding/border stay at zero and backdrop clicks stay unambiguous */
+        .intake-dialog{
+          width:calc(100% - 48px);
+          max-width:560px;
+          max-height:calc(100vh - 48px);
+          margin:auto;
+          padding:0;
+          border:0;
+          background:transparent;
+          overflow:visible;
+        }
+        /* The scrim is deliberately dark in BOTH themes, so it does not read
+           from a mode-flipping token — same reasoning as the ProofRail zoom. */
+        .intake-dialog::backdrop{
+          background:linear-gradient(160deg, rgba(42,51,56,.42) 0%, rgba(71,88,92,.5) 100%);
+          backdrop-filter:blur(3px);
+        }
+      `}</style>
+    </dialog>
   );
 }
 
@@ -358,7 +462,7 @@ function Field({
   placeholder,
   type = 'text',
   autoFocus,
-  invalid,
+  error,
 }: {
   label: string;
   value: string;
@@ -366,8 +470,10 @@ function Field({
   placeholder?: string;
   type?: string;
   autoFocus?: boolean;
-  invalid?: boolean;
+  /** message to show and announce; empty string means valid */
+  error?: string;
 }) {
+  const errorId = `${useId()}-error`;
   return (
     <label style={{ display: 'block' }}>
       <span className="mono" style={{ display: 'block', marginBottom: 7 }}>
@@ -379,30 +485,33 @@ function Field({
         autoFocus={autoFocus}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        style={{ ...S.input, borderColor: invalid ? '#c0564f' : 'var(--color-line-strong)' }}
+        /* the red border was the ONLY signal this field was rejected: nothing
+           for a screen reader, nothing for anyone who can't separate that red
+           from the resting grey. The border now only reinforces the text. */
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        style={{
+          ...S.input,
+          borderColor: error ? 'var(--color-danger)' : 'var(--color-line-strong)',
+        }}
       />
+      {error && (
+        <p id={errorId} role="alert" style={S.fieldError}>
+          {error}
+        </p>
+      )}
     </label>
   );
 }
 
 const S: Record<string, CSSProperties> = {
-  overlay: {
-    position: 'fixed',
-    inset: 0,
-    zIndex: 90,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '24px',
-    background:
-      'linear-gradient(160deg, rgba(42,51,56,.42) 0%, rgba(71,88,92,.5) 100%)',
-    backdropFilter: 'blur(3px)',
-  },
+  // The overlay is gone — <dialog>::backdrop draws the scrim now, and the
+  // top layer replaces the z-index. Sizing lives on .intake-dialog; this is
+  // just the panel that fills it.
   dialog: {
     position: 'relative',
     width: '100%',
-    maxWidth: 560,
-    maxHeight: 'calc(100vh - 48px)',
+    maxHeight: '100%',
     overflowY: 'auto',
     background: 'var(--color-page)',
     border: '1px solid var(--color-line)',
@@ -475,7 +584,8 @@ const S: Record<string, CSSProperties> = {
     fontFamily: 'var(--font-sans)',
     resize: 'vertical',
   },
-  error: { color: '#a3473f', fontSize: 14, marginTop: 14 },
+  error: { color: 'var(--color-danger)', fontSize: 14, marginTop: 14 },
+  fieldError: { color: 'var(--color-danger)', fontSize: 13, marginTop: 6, lineHeight: 1.45 },
   footer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 30 },
   doneActions: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 },
 };

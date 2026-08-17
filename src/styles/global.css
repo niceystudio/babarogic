@@ -13,7 +13,15 @@
   --color-surface-2: #e3dccd;
   --color-ink: #26251f;
   --color-ink-2: #4d4a40;
-  --color-muted: #8a877c;
+  /* 4.61:1 on --color-page. The old #8a877c sat at 3.597:1 — under the 4.5
+     floor for normal text, and it carries a lot of real content (summaries,
+     clients, employers, dates, the activity range). Same hue and the same
+     channel deltas (R−G 3, G−B 11), just walked down until it passes. */
+  --color-muted: #78756a;
+  /* error text — needs to clear 4.5:1 on the page in BOTH themes, so it can't
+     be one literal: #a3473f is 5.95:1 on white but only 3.11:1 on the night
+     page, which is exactly where an error must not go quiet */
+  --color-danger: #a3473f;
   --color-sage: #cbdac4;
   --color-lavender: #d9d2ef;
   --color-peach: #f6d9c4;
@@ -81,6 +89,8 @@ html[data-theme='dark'] {
   --color-line: rgba(236, 231, 219, 0.13);
   --color-line-strong: rgba(236, 231, 219, 0.26);
   --color-ink-strong: #ffffff;
+  /* the light red inverted for the night page — 7.4:1 on --color-page */
+  --color-danger: #e8938a;
 
   --grad-cover: linear-gradient(150deg, #3a3556 0%, #4a3a2c 52%, #3d4a37 100%);
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #4a4183 100%);
@@ -122,8 +132,16 @@ html[data-theme='dark'] {
     border-color: var(--color-line);
   }
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+  }
+  /* The footer index jumps the full length of a very long page, which is the
+     motion reduced-motion users most need out of. Every other animation here
+     already asks first — the pixel field, the contribution wave, the sunset
+     flip, the status pulse, the toggle icon — this was the one that didn't. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     background: var(--color-desk);
@@ -141,7 +159,13 @@ html[data-theme='dark'] {
   }
   h1, h2, h3, h4 {
     font-weight: 500;
-    line-height: 1.05;
+    /* 1.05 is a display value — it belongs to the sizes that actually get it,
+       and every display heading here sets its own (hero 1.04, foot-head 1.12,
+       section-title 1.15, doc-title 1.08). What was left inheriting it was the
+       body-sized headings: .cap-title at 16px and the .prose h2 labels, which
+       collide on their second line. This is the safe default; tight leading is
+       opted into, not out of. */
+    line-height: 1.25;
     letter-spacing: -0.02em;
   }
   a {
@@ -170,7 +194,8 @@ html[data-theme='dark'] {
     padding-inline: var(--wrap-pad);
   }
 
-  /* small uppercase label used for section indexes + meta */
+  /* small uppercase label — section indexes, column headers, field labels.
+     For strings the reader has to actually READ, use .meta instead. */
   .mono {
     font-family: var(--font-sans);
     font-size: 11px;
@@ -178,6 +203,18 @@ html[data-theme='dark'] {
     text-transform: uppercase;
     color: var(--color-muted);
     font-weight: 500;
+  }
+
+  /* content in the same quiet register as .mono, but sentence case at a size
+     you can read. Proper nouns — clients, employers, tools, places — and live
+     data carry meaning in their word shapes; 11px uppercase flattens them into
+     texture and costs the reader the very thing they're scanning for. */
+  .meta {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    letter-spacing: -0.005em;
+    color: var(--color-muted);
+    font-weight: 450;
   }
 
   /* component-like meta tag */

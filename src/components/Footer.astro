@@ -75,7 +75,7 @@ const elsewhere = [
       </nav>
       <div class="foot-col">
         <span class="mono col-label">Stack</span>
-        <p class="stack-list mono">{stack.join('  ')}</p>
+        <p class="stack-list meta">{stack.join(' · ')}</p>
       </div>
     </div>
 
@@ -169,9 +169,10 @@ const elsewhere = [
     font-size: 14px;
   }
   .col-label { margin-bottom: 6px; }
+  /* an interpunct, not wide word-spacing: in sentence case the gap alone can't
+     say whether "Tokens Studio" is one tool or two */
   .stack-list {
-    line-height: 2;
-    word-spacing: 8px;
+    line-height: 1.9;
   }
 
   .foot-bottom {

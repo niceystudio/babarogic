@@ -6,15 +6,10 @@ interface Props {
 }
 const { projects } = Astro.props;
 
-// pastel placeholders for thumbnails until real images land [replace]
-const GRADS = [
-  'linear-gradient(150deg,#cbdac4,#d9d2ef)',
-  'linear-gradient(150deg,#f6d9c4,#f2e6bc)',
-  'linear-gradient(150deg,#d9d2ef,#f6d9c4)',
-  'linear-gradient(150deg,#cbdac4,#f2e6bc)',
-  'linear-gradient(150deg,#e6c9d6,#d9d2ef)',
-];
-
+// Pastel placeholders for thumbnails until real images land [replace].
+// Only the rotation index lives here — the gradients themselves are built from
+// the palette tokens in the stylesheet below, so they follow the theme.
+const GRAD_COUNT = 5;
 ---
 
 <div class="work-list">
@@ -32,7 +27,8 @@ const GRADS = [
           {[0, 1, 2].map((j) => (
             <span
               class="thumb"
-              style={`background:${GRADS[(i + j) % GRADS.length]}; opacity:${1 - j * 0.18}`}
+              data-grad={(i + j) % GRAD_COUNT}
+              style={`opacity:${1 - j * 0.18}`}
             />
           ))}
         </a>
@@ -87,6 +83,25 @@ const GRADS = [
     border: 1px solid var(--color-line);
     transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
   }
+
+  /* Placeholder pastels, mixed from the palette tokens rather than hardcoded.
+     The tokens already carry deep-tint dark values, so these follow the theme
+     on their own — no post-hoc brightness correction needed. */
+  .thumb[data-grad='0'] {
+    background: linear-gradient(150deg, var(--color-sage), var(--color-lavender));
+  }
+  .thumb[data-grad='1'] {
+    background: linear-gradient(150deg, var(--color-peach), var(--color-butter));
+  }
+  .thumb[data-grad='2'] {
+    background: linear-gradient(150deg, var(--color-lavender), var(--color-peach));
+  }
+  .thumb[data-grad='3'] {
+    background: linear-gradient(150deg, var(--color-sage), var(--color-butter));
+  }
+  .thumb[data-grad='4'] {
+    background: linear-gradient(150deg, var(--color-butter), var(--color-lavender));
+  }
   .work-row:hover .thumb {
     transform: translateY(-2px);
   }
@@ -103,11 +118,5 @@ const GRADS = [
     .row-title { grid-area: title; }
     .row-tags { grid-area: tags; justify-self: start; }
     .row-thumbs { display: none; }
-  }
-
-  /* the placeholder pastels are mixed for cream — knock them back after dark
-     so the thumbnails sit in the page instead of glowing out of it */
-  :global(html[data-theme='dark']) .thumb {
-    filter: brightness(0.6) saturate(0.72);
   }
 </style>

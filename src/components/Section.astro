@@ -28,6 +28,13 @@ const { label, title, id } = Astro.props;
   @media (min-width: 768px) {
     .section { padding: 104px 0; }
   }
+  /* The last section runs straight into the footer, which already brings its
+     own --footer-gap. Without this the two stack and the page closes with
+     roughly twice the breathing room it opens with. Beats the rules above on
+     specificity, so it holds at every breakpoint. */
+  .section:last-of-type {
+    padding-bottom: 0;
+  }
 
   .section-grid {
     display: grid;

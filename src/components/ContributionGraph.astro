@@ -1,7 +1,7 @@
 ---
 /**
  * GitHub contribution graph — the site's pixel language applied to real data.
- * A bordered card: "GitHub Activity" header with a window pill + GitHub mark,
+ * An unframed block: "GitHub Activity" header with a window pill + GitHub mark,
  * a fluid cell grid that fills the card edge to edge, and a footer with the
  * visible date range and a Less→More legend. Intensity is an accent ramp
  * mixed into the surface token so both themes work automatically.
@@ -105,11 +105,10 @@ const rangeLabel = `${fmtRange.format(first)} – ${fmtRange.format(last)}, ${la
 </div>
 
 <style>
-  /* the card — squared corners, hairline border: a pixel-block, not a bubble */
+  /* the block — squared corners, no frame: a pixel-block, not a bubble */
   .contrib {
     --g: 3px;
     position: relative;
-    border: 1px solid var(--color-line-strong);
     padding: 20px;
     background: var(--color-page);
   }
