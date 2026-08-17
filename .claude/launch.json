@@ -7,6 +7,13 @@
       "runtimeArgs": [],
       "port": 4323,
       "autoPort": true
+    },
+    {
+      "name": "design-system-storybook",
+      "runtimeExecutable": "C:\\Users\\gbaba\\Documents\\Projects\\babarogic\\.claude\\storybook.cmd",
+      "runtimeArgs": [],
+      "port": 6006,
+      "autoPort": true
     }
   ]
 }
