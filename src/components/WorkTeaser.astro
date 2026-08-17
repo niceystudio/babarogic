@@ -21,17 +21,24 @@ const name = (title: string) => title.split(' — ')[0];
     projects.map((p, i) => (
       <li>
         <a class="teaser-row" href={`/work/${p.id}`}>
-          {p.data.cover && (
-            <span class="teaser-cover">
+          <span class="teaser-cover">
+            {p.data.cover ? (
               <Image src={p.data.cover} alt={name(p.data.title)} width={640} height={400} />
-            </span>
-          )}
+            ) : (
+              /* hero shot pending — hold the slot rather than collapse the row */
+              <span class="teaser-empty grad-cover grid-bg" aria-hidden="true" />
+            )}
+          </span>
           <span class="teaser-text">
             <span class="mono teaser-meta">
-              {p.data.type} · {p.data.year}
+              {p.data.client ? `${p.data.client} · ${p.data.type}` : `${p.data.type} · ${p.data.year}`}
             </span>
-            <span class="teaser-outcome">{p.data.outcome ?? p.data.summary}</span>
-            <span class="teaser-name">{name(p.data.title)}</span>
+            {/* the case-study title IS the hook — lead with it, and let the
+                outcome (where one is confirmed) sit under it as the payoff */}
+            <span class="teaser-outcome">{p.data.client ? p.data.title : (p.data.outcome ?? p.data.summary)}</span>
+            <span class="teaser-name">
+              {p.data.client ? (p.data.outcome ?? p.data.capabilities.join(' · ')) : name(p.data.title)}
+            </span>
           </span>
         </a>
       </li>
@@ -39,7 +46,7 @@ const name = (title: string) => title.split(' — ')[0];
   }
 </ol>
 
-<a class="link teaser-all" href="/work">All work →</a>
+<a class="link teaser-all" href="/work">All work</a>
 
 <style>
   .teaser {
@@ -74,6 +81,12 @@ const name = (title: string) => title.split(' — ')[0];
   }
   .teaser-row:hover .teaser-cover img {
     transform: scale(1.04);
+  }
+  .teaser-empty {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0.55;
   }
   .teaser-text {
     display: grid;

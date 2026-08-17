@@ -1,0 +1,26 @@
+---
+/**
+ * The pill control — one component, all variants. Renders an <a> when `href`
+ * is given, a <button> otherwise; any extra attributes pass through.
+ *
+ * The .btn styles live in global.css (the React intake modal shares them);
+ * this component is the canonical markup wrapper for Astro files.
+ * House rule: no trailing arrows in labels.
+ */
+interface Props {
+  variant?: 'primary' | 'ghost';
+  href?: string;
+  class?: string;
+  [key: string]: any;
+}
+const { variant = 'primary', href, class: className, ...rest } = Astro.props;
+const cls = ['btn', `btn-${variant}`, className].filter(Boolean).join(' ');
+---
+
+{
+  href ? (
+    <a class={cls} href={href} {...rest}><slot /></a>
+  ) : (
+    <button type="button" class={cls} {...rest}><slot /></button>
+  )
+}

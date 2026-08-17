@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProofRail from '../../components/ProofRail.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -17,12 +18,27 @@ const { project, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 
+// The dossier rail — everything a screener needs, always on screen.
 const meta = [
   { k: 'Role', v: data.role },
-  { k: 'Year', v: String(data.year) },
+  { k: 'Engagement', v: data.engagement ?? String(data.year) },
   { k: 'Team', v: data.team },
   { k: 'Platform', v: data.platform },
 ].filter((m) => m.v);
+
+// Capabilities are the case-study slot; `tools` is the older field. Whichever
+// exists gets the same tag row.
+const tagRow = data.capabilities.length
+  ? { k: 'Capabilities', v: data.capabilities }
+  : data.tools.length
+    ? { k: 'Tools', v: data.tools }
+    : null;
+
+// Proof blocks are the case-study slot; a legacy flat gallery folds into the
+// same draggable track so nothing renders as a stacked grid anymore.
+const proofItems = data.proof.length
+  ? data.proof
+  : data.gallery.map((image) => ({ image, caption: '', label: undefined, pending: undefined }));
 
 const workLd = {
   '@context': 'https://schema.org',
@@ -37,129 +53,238 @@ const workLd = {
 
 <BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
-  <article class="case">
-    <div class="wrap">
-      <a href="/#work" class="link back mono">← All work</a>
+  <article class="case wrap">
+    <div class="case-grid">
+      <aside class="rail">
+        <div class="rail-block">
+          <a href="/#work" class="link back mono">← All work</a>
+        </div>
 
-      <header class="case-head">
-        <span class="mono">{data.type}</span>
-        <h1 class="case-title">{data.title}</h1>
-        <p class="case-summary">{data.summary}</p>
-
-        <dl class="meta-bar">
+        <div class="rail-block">
+          <span class="mono">Client</span>
           {
-            meta.map((m) => (
-              <div class="meta-item">
-                <dt class="mono">{m.k}</dt>
-                <dd>{m.v}</dd>
-              </div>
-            ))
-          }
-          {
-            data.tools.length > 0 && (
-              <div class="meta-item meta-tools">
-                <dt class="mono">Tools</dt>
-                <dd class="tool-tags">
-                  {data.tools.map((t) => (
-                    <span class="tag">{t}</span>
-                  ))}
-                </dd>
-              </div>
+            data.client && data.externalLink && (
+              <a class="link rail-client" href={data.externalLink} target="_blank" rel="noopener">
+                {data.client} ↗
+              </a>
             )
           }
-        </dl>
-      </header>
-    </div>
+          {data.client && !data.externalLink && <span class="rail-client">{data.client}</span>}
+          <span class="rail-type">{data.type}</span>
+        </div>
 
-    <div class="wrap">
-      <div class="cover grad-cover grid-bg">
         {
-          data.cover ? (
-            <Image src={data.cover} alt={data.title} width={1600} height={900} class="cover-img" />
-          ) : (
-            <span class="mono cover-note">[ cover image — replace ]</span>
+          meta.map((m) => (
+            <div class="rail-block">
+              <span class="mono">{m.k}</span>
+              <span class="rail-val">{m.v}</span>
+            </div>
+          ))
+        }
+
+        {
+          tagRow && (
+            <div class="rail-block">
+              <span class="mono">{tagRow.k}</span>
+              <div class="rail-tags">
+                {tagRow.v.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </div>
+            </div>
           )
         }
+
+        {
+          data.outcome && (
+            <div class="rail-block">
+              <span class="mono">Outcome</span>
+              <p class="rail-outcome">{data.outcome}</p>
+            </div>
+          )
+        }
+
+        {
+          data.evidence && (
+            <div class="rail-block">
+              <span class="mono">Evidence</span>
+              <blockquote class="rail-quote">
+                <p>
+                  <span class="rail-quote-hl">“{data.evidence.text}”</span>
+                </p>
+                {data.evidence.attribution && <cite class="mono">{data.evidence.attribution}</cite>}
+              </blockquote>
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="doc">
+        <h1 class="doc-title">{data.title}</h1>
+        <p class="doc-summary">{data.summary}</p>
+
+        <div class="cover grad-cover grid-bg">
+          {
+            data.cover ? (
+              <Image src={data.cover} alt={data.title} width={1600} height={900} class="cover-img" />
+            ) : (
+              <span class="mono cover-note">[ cover image — replace ]</span>
+            )
+          }
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {proofItems.length > 0 && <ProofRail items={proofItems} />}
+
+        <a href={`/work/${next.id}`} class="next">
+          <span class="mono">Next project</span>
+          <span class="next-title">{next.data.title}</span>
+        </a>
       </div>
-    </div>
-
-    <div class="wrap">
-      <div class="prose">
-        <Content />
-      </div>
-
-      {
-        data.gallery.length > 0 && (
-          <div class="gallery">
-            {data.gallery.map((img) => (
-              <Image src={img} alt="" width={1400} height={900} class="gallery-img" />
-            ))}
-          </div>
-        )
-      }
-    </div>
-
-    <div class="wrap">
-      <a href={`/work/${next.id}`} class="next">
-        <span class="mono">Next project</span>
-        <span class="next-title">{next.data.title} →</span>
-      </a>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .case { padding-top: 48px; }
-  .back { display: inline-block; margin-bottom: 40px; color: var(--color-muted); }
-
-  .case-head { max-width: 760px; }
-  .case-title {
-    font-size: clamp(24px, 3.4vw, 32px);
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-    margin: 14px 0 0;
-  }
-  .case-summary {
-    font-size: 16px;
-    color: var(--color-ink-2);
-    line-height: 1.6;
-    margin: 18px 0 0;
-    max-width: 56ch;
+  .case {
+    padding-top: 48px;
+    padding-bottom: 32px;
   }
 
-  .meta-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px 40px;
-    margin: 40px 0 0;
-    padding: 24px 0;
-    border-top: 1px solid var(--color-line);
+  .case-grid {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 40px clamp(40px, 6vw, 88px);
+    align-items: start;
+  }
+
+  /* ---- the dossier rail ---- */
+  .rail {
+    position: sticky;
+    top: 32px;
+    display: grid;
+  }
+  .rail-block {
+    display: grid;
+    gap: 8px;
+    padding: 18px 0;
     border-bottom: 1px solid var(--color-line);
   }
-  .meta-item dt { margin-bottom: 8px; }
-  .meta-item dd { font-size: 15px; color: var(--color-ink); }
-  .tool-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .meta-tools { flex-basis: 100%; }
+  .rail-block:first-child {
+    padding-top: 0;
+  }
+  .rail-block:last-child {
+    border-bottom: 0;
+  }
+  .back {
+    justify-self: start;
+    color: var(--color-muted);
+  }
+  .rail-client {
+    justify-self: start;
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+  a.rail-client:hover {
+    color: var(--color-accent);
+  }
+  .rail-type {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+  .rail-val {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .rail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .rail-outcome {
+    font-size: 17px;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  /* card slot 6 — an attributed quote or a real number, never a filler line.
+     Set as marker-highlighted text (the site's selection sage), not a
+     border-left blockquote: evidence reads as a line someone marked. */
+  .rail-quote {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .rail-quote p {
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .rail-quote-hl {
+    background: color-mix(in srgb, var(--color-sage) 60%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 2px 5px;
+    margin-left: -5px;
+  }
+  .rail-quote cite {
+    font-style: normal;
+  }
+
+  /* ---- the document column ---- */
+  .doc {
+    min-width: 0;
+  }
+  .doc-title {
+    font-size: clamp(26px, 3.6vw, 40px);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+    max-width: 22ch;
+    margin: 0;
+  }
+  .doc-summary {
+    font-size: 16px;
+    color: var(--color-ink-2);
+    line-height: 1.65;
+    margin: 20px 0 0;
+    max-width: 58ch;
+  }
 
   .cover {
     position: relative;
     aspect-ratio: 16 / 9;
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
-    margin: 44px 0;
+    margin: 36px 0 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .cover-img { width: 100%; height: 100%; object-fit: cover; }
-  .cover-note { color: color-mix(in srgb, var(--color-page) 80%, transparent); }
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-note {
+    color: color-mix(in srgb, var(--color-page) 80%, transparent);
+  }
 
   .prose {
-    max-width: 680px;
-    margin: 0 auto;
-    font-size: 16px;
-    line-height: 1.75;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
+    font-size: 15.5px;
+    line-height: 1.7;
     color: var(--color-ink);
+    max-width: 62ch;
   }
   .prose :global(h2) {
     font-size: 12px;
@@ -170,9 +295,19 @@ const workLd = {
     font-weight: 500;
     margin: 40px 0 12px;
   }
-  .prose :global(p) { margin: 0 0 18px; }
-  .prose :global(ul) { margin: 0 0 18px; padding-left: 18px; }
-  .prose :global(li) { margin: 0 0 10px; }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(p) {
+    margin: 0 0 16px;
+  }
+  .prose :global(ul) {
+    margin: 0 0 16px;
+    padding-left: 18px;
+  }
+  .prose :global(li) {
+    margin: 0 0 10px;
+  }
   .prose :global(blockquote) {
     border-left: 2px solid var(--color-sage);
     padding-left: 18px;
@@ -180,28 +315,46 @@ const workLd = {
     font-style: italic;
     margin: 24px 0;
   }
-  .prose :global(strong) { font-weight: 500; }
-
-  .gallery {
-    max-width: 920px;
-    margin: 48px auto 0;
-    display: grid;
-    gap: 20px;
+  .prose :global(strong) {
+    font-weight: 500;
   }
-  .gallery-img { width: 100%; border-radius: 12px; border: 1px solid var(--color-line); }
 
   .next {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 80px 0 0;
-    padding: 36px 0;
+    display: grid;
+    gap: 6px;
+    margin: 56px 0 0;
+    padding: 28px 0 36px;
     border-top: 1px solid var(--color-line);
   }
   .next-title {
-    font-size: clamp(18px, 2.4vw, 22px);
+    font-size: clamp(17px, 2.2vw, 21px);
     letter-spacing: -0.015em;
     transition: color 0.2s ease;
   }
-  .next:hover .next-title { color: var(--color-accent); }
+  .next:hover .next-title {
+    color: var(--color-accent);
+  }
+
+  /* ---- collapse: rail folds above the document ---- */
+  @media (max-width: 900px) {
+    .case-grid {
+      grid-template-columns: 1fr;
+    }
+    .rail {
+      position: static;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 32px;
+    }
+    .rail-block:first-child {
+      grid-column: 1 / -1;
+    }
+    .rail-block:last-child {
+      border-bottom: 1px solid var(--color-line);
+    }
+  }
+  @media (max-width: 560px) {
+    .rail {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

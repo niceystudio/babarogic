@@ -1,0 +1,48 @@
+---
+title: "Design handoff breaks the moment the recipient is an AI, not a person"
+summary: "An engineering team moving to AI coding agents can't rely on a human catching what the agent misreads. Every gap between a Figma file and shipped code becomes a correction pass, and correction passes don't scale."
+outcome: "AI-ready token and component model validated at pilot scale"
+client: "Clerky"
+role: "Design Systems Engineer"
+engagement: "March 2026 — now"
+externalLink: "https://clerky.com"
+year: 2026
+type: "Legal tech"
+capabilities:
+  - "Design system architecture"
+  - "AI-ready documentation"
+  - "Figma to code handoff"
+proof:
+  - label: "CSS slot bug"
+    pending: "proof-01-css-slot.jpg"
+    caption: "A component was inferring a CSS slot it should have declared. Caught in review, the fix went into the architecture, not a patch on top of it."
+  - label: "Pilot build"
+    pending: "proof-02-pilot.jpg"
+    caption: "The token and component model shipped through a real build pipeline and held up at pilot scale on the Documents App."
+  - label: "Defect gate"
+    pending: "proof-03-defect-classification.jpg"
+    caption: "Set the defect classification system, T1 blocking, T2 architectural, T3 minor, with zero T1 defects as the hard gate for the whole system."
+order: 2
+draft: false
+---
+
+## What I did
+
+Architected a three-tier token system (primitives, semantic, component) covering color, border
+radius, spacing, and responsiveness, mapped to the existing Figma color scale.
+
+Built the component library in Figma, binding each component to the semantic token layer as it
+was created.
+
+Wrote AI-context documentation for every component and token so coding agents parse structure
+and intent instead of inferring it.
+
+Defined a fixed text size scale for the team's Tailwind CSS v4 implementation, replacing the
+full default Tailwind type scale.
+
+Authored the defect classification system (T1/T2/T3) and the zero-T1 pass gate that the pilot
+is measured against.
+
+## Outcome
+
+Validated the AI-ready token and component model at pilot scale on the Documents App.

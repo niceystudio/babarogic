@@ -1,0 +1,325 @@
+---
+/**
+ * Pixelated 3D sphere — the footer's cut of the hero's pixel field, wrapped
+ * around a slowly spinning globe. Same vanilla-canvas language: coarse
+ * screen-fixed cells, drifting value-noise (here a seamless longitude-wrapped
+ * texture rotating beneath the cells), the moodboard palette, and the same
+ * dominant-island swell — riding the surface so it turns with the sphere.
+ *
+ * Interactive: click anywhere in the panel to send a ripple sweeping across
+ * the ball. Auto ripples fire on an interval. Pauses offscreen; static under
+ * prefers-reduced-motion.
+ */
+---
+
+<div class="pixel-sphere" aria-hidden="true">
+  <canvas data-pixel-sphere></canvas>
+</div>
+
+<style>
+  .pixel-sphere {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* clicks are read on the host panel */
+  }
+  .pixel-sphere canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const CELL = 8;
+  const FPS_IDLE = 12;
+  const FPS_ACTIVE = 30;
+  const NOISE_COLS = 12; // longitude nodes — wraps seamlessly around the ball
+  const NOISE_ROWS = 6; // latitude nodes, pole to pole
+  const DRIFT_SPEED = 2; // multiplier on the texture's temporal drift
+
+  const SPIN = (Math.PI * 2) / 44; // rad/sec — one revolution ≈ 44s
+  const TILT = -0.42; // rad — axial tilt so the spin reads in 3D
+  const EDGE_FADE = 0.16; // fraction of the radius over which the rim fades out
+
+  // Auto ripples — first fires shortly after load, then on a fixed interval
+  const AUTO_RIPPLE_FIRST = 5000;
+  const AUTO_RIPPLE_EVERY = 10500;
+
+  // Dominant island — a boost zone pinned to the surface (it rotates with the
+  // sphere); swells in, peaks, shrinks away, then reappears somewhere else
+  const BOOST_CYCLE = 14; // sec per lifecycle
+  const BOOST_ANG = 1.0; // rad — angular radius of the zone
+  const BOOST_GAIN = 0.42;
+
+  // Ripple — screen-space rings, tuned down for the smaller panel
+  const RIPPLE_SPEED = 520; // px/sec
+  const RIPPLE_WIDTH = 90; // px
+  const RIPPLE_LIFE = 1.35; // sec
+  const RIPPLE_GAIN = 0.5;
+  const MAX_RIPPLES = 6;
+
+  // light from the top-left-front — shifts lit cells up the palette and
+  // shades the limb so the ball reads as a ball
+  const LIGHT = (() => {
+    const [x, y, z] = [-0.45, -0.55, 0.7];
+    const m = Math.hypot(x, y, z);
+    return [x / m, y / m, z / m];
+  })();
+
+  // same stops as PixelField — soft pastels on cream / deep tints after dark
+  const STOPS_LIGHT: [number, number, number, number][] = [
+    [243, 240, 233, 0],
+    [203, 218, 196, 0.4], // sage
+    [217, 210, 239, 0.5], // lavender
+    [246, 217, 196, 0.52], // peach
+    [242, 230, 188, 0.46], // butter
+    [216, 198, 224, 0.5], // soft mauve
+  ];
+  const STOPS_DARK: [number, number, number, number][] = [
+    [20, 20, 16, 0],
+    [78, 101, 71, 0.34], // sage
+    [88, 80, 132, 0.44], // lavender
+    [126, 88, 64, 0.4], // peach
+    [120, 104, 58, 0.36], // butter
+    [104, 74, 110, 0.42], // soft mauve
+  ];
+
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const clamp1 = (v: number) => Math.min(1, Math.max(-1, v));
+
+  function colorAt(v: number, S: [number, number, number, number][]): string {
+    const pos = Math.min(0.9999, Math.max(0, v)) * (S.length - 1);
+    const i = Math.floor(pos);
+    const t = pos - i;
+    const a = S[i];
+    const b = S[i + 1];
+    const mix = (x: number, y: number) => x + (y - x) * t;
+    return `rgba(${mix(a[0], b[0]) | 0},${mix(a[1], b[1]) | 0},${mix(a[2], b[2]) | 0},${mix(a[3], b[3]).toFixed(3)})`;
+  }
+
+  type Ripple = { x: number; y: number; t0: number };
+
+  function setup(canvas: HTMLCanvasElement) {
+    if (canvas.dataset.ready) return;
+    canvas.dataset.ready = '1';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const host = canvas.closest<HTMLElement>('.foot-visual') ?? canvas.parentElement!;
+
+    // per-node random phase/speed — the texture drifts like the hero field
+    const phase: number[] = [];
+    const speed: number[] = [];
+    const bias: number[] = [];
+    for (let i = 0; i < NOISE_COLS * NOISE_ROWS; i++) {
+      phase.push(Math.random() * Math.PI * 2);
+      speed.push(0.15 + Math.random() * 0.25);
+      bias.push(Math.random() * 0.5);
+    }
+
+    const node = (cx: number, cy: number, t: number) => {
+      const i = cy * NOISE_COLS + cx;
+      return bias[i] + 0.5 * (0.5 + 0.5 * Math.sin(t * DRIFT_SPEED * speed[i] + phase[i]));
+    };
+
+    // u wraps (longitude), v is clamped (pole to pole)
+    const sample = (u: number, v: number, t: number) => {
+      const gx = u * NOISE_COLS;
+      const gy = v * (NOISE_ROWS - 1);
+      const x0 = Math.floor(gx) % NOISE_COLS;
+      const x1 = (x0 + 1) % NOISE_COLS;
+      const y0 = Math.min(Math.floor(gy), NOISE_ROWS - 1);
+      const y1 = Math.min(y0 + 1, NOISE_ROWS - 1);
+      const tx = smooth(gx - Math.floor(gx));
+      const ty = smooth(gy - y0);
+      const top = node(x0, y0, t) + (node(x1, y0, t) - node(x0, y0, t)) * tx;
+      const bot = node(x0, y1, t) + (node(x1, y1, t) - node(x0, y1, t)) * tx;
+      return top + (bot - top) * ty;
+    };
+
+    const ripples: Ripple[] = [];
+
+    const waveAt = (px: number, py: number, t: number) => {
+      let w = 0;
+      for (const r of ripples) {
+        const e = t - r.t0;
+        if (e < 0 || e > RIPPLE_LIFE) continue;
+        const radius = e * RIPPLE_SPEED;
+        const band = Math.abs(Math.hypot(px - r.x, py - r.y) - radius);
+        if (band < RIPPLE_WIDTH) {
+          const shape = Math.cos((band / RIPPLE_WIDTH) * (Math.PI / 2));
+          w += shape * (1 - e / RIPPLE_LIFE);
+        }
+      }
+      return w;
+    };
+
+    host.addEventListener('pointerdown', (e) => {
+      const pe = e as PointerEvent;
+      if (!pe.isPrimary || pe.button !== 0) return;
+      const rect = canvas.getBoundingClientRect();
+      ripples.push({ x: pe.clientX - rect.left, y: pe.clientY - rect.top, t0: performance.now() / 1000 });
+      if (ripples.length > MAX_RIPPLES) ripples.shift();
+    });
+
+    // sphere geometry — recomputed on resize
+    let cx0 = 0;
+    let cy0 = 0;
+    let R = 1;
+    let cols = 0;
+    let rows = 0;
+
+    const cosT = Math.cos(TILT);
+    const sinT = Math.sin(TILT);
+
+    // dominant-island boost zone — a surface point, repositioned each cycle
+    let boostCycle = -1;
+    let bx = 0;
+    let by = 0;
+    let bz = 1;
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const half = CELL / 2;
+      const live = ripples.length > 0;
+      const dark = isDark();
+      const S = dark ? STOPS_DARK : STOPS_LIGHT;
+
+      const cycle = Math.floor(t / BOOST_CYCLE);
+      if (cycle !== boostCycle) {
+        boostCycle = cycle;
+        const lon = Math.random() * Math.PI * 2;
+        const lat = (Math.random() - 0.5) * Math.PI * 0.8; // keep off the poles
+        bx = Math.cos(lat) * Math.sin(lon);
+        by = Math.sin(lat);
+        bz = Math.cos(lat) * Math.cos(lon);
+      }
+      const swell = Math.sin(Math.PI * ((t % BOOST_CYCLE) / BOOST_CYCLE)) ** 2;
+
+      const cosS = Math.cos(t * SPIN);
+      const sinS = Math.sin(t * SPIN);
+
+      for (let cy = 0; cy < rows; cy++) {
+        for (let cx = 0; cx < cols; cx++) {
+          const px = cx * CELL + half;
+          const py = cy * CELL + half;
+          const nx = (px - cx0) / R;
+          const ny = (py - cy0) / R;
+          const rr = nx * nx + ny * ny;
+          if (rr > 1) continue; // outside the ball — panel stays bare
+          const nz = Math.sqrt(1 - rr);
+
+          // soften the silhouette: cells fade out across the outer rim band
+          // instead of cutting off in hard pixel steps
+          const m = Math.sqrt(rr);
+          ctx.globalAlpha = m > 1 - EDGE_FADE ? smooth((1 - m) / EDGE_FADE) : 1;
+
+          // lighting in view space
+          const lam = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+
+          // tilt (around x), then spin (around y) → texture-space direction
+          const ty2 = ny * cosT - nz * sinT;
+          const tz2 = ny * sinT + nz * cosT;
+          const qx = nx * cosS + tz2 * sinS;
+          const qz = -nx * sinS + tz2 * cosS;
+          const qy = ty2;
+
+          const u = Math.atan2(qx, qz) / (Math.PI * 2) + 0.5;
+          const vv = 0.5 + Math.asin(clamp1(qy)) / Math.PI;
+
+          let v = sample(u, vv, t);
+
+          // dominant island — angular falloff around the surface point
+          const ang = Math.acos(clamp1(qx * bx + qy * by + qz * bz));
+          if (ang < BOOST_ANG) v += BOOST_GAIN * swell * smooth(1 - ang / BOOST_ANG);
+
+          if (live) v += waveAt(px, py, t) * RIPPLE_GAIN;
+
+          // light shifts lit cells up the palette, like the ripple crest does.
+          // centred so the face of the ball (lam ≈ 0.7) nets the hero field's
+          // -0.18 — both share the same colour distribution, keeping the
+          // field's airy light cells; the limb falls darker from there
+          v += lam * 0.25 - 0.365;
+
+          // full-size cells — the ball is one continuous surface, no grid gaps
+          ctx.fillStyle = colorAt(v, S);
+          ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
+
+          // form shading on top: a warm taupe toward the limb by day — kept
+          // faint and warm so low-value cells read cream, not grey — and a
+          // faint cream lift on the lit face after dark (black would vanish)
+          if (dark) {
+            const a = 0.03 + lam ** 1.5 * 0.11;
+            ctx.fillStyle = `rgba(236,231,219,${a.toFixed(3)})`;
+          } else {
+            const a = 0.02 + (1 - lam) ** 1.5 * 0.13;
+            ctx.fillStyle = `rgba(112,102,82,${a.toFixed(3)})`;
+          }
+          ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      cols = Math.ceil(rect.width / CELL);
+      rows = Math.ceil(rect.height / CELL);
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      cx0 = rect.width / 2;
+      cy0 = rect.height / 2;
+      R = Math.min(rect.width, rect.height) / 2 - CELL;
+      draw(performance.now() / 1000);
+    };
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+
+    const onTheme = () => {
+      if (!canvas.isConnected) return window.removeEventListener('themechange', onTheme);
+      draw(performance.now() / 1000);
+    };
+    window.addEventListener('themechange', onTheme);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    let visible = true;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+
+    // self-emitting ripples — from a random point on the ball
+    const emitAuto = () => {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.sqrt(Math.random()) * R;
+      ripples.push({
+        x: cx0 + Math.cos(ang) * rad,
+        y: cy0 + Math.sin(ang) * rad,
+        t0: performance.now() / 1000,
+      });
+      if (ripples.length > MAX_RIPPLES) ripples.shift();
+    };
+    setTimeout(() => {
+      emitAuto();
+      setInterval(emitAuto, AUTO_RIPPLE_EVERY);
+    }, AUTO_RIPPLE_FIRST);
+
+    let last = 0;
+    const loop = (ms: number) => {
+      requestAnimationFrame(loop);
+      if (!visible) return;
+      const t = ms / 1000;
+      while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
+      const fps = ripples.length ? FPS_ACTIVE : FPS_IDLE;
+      if (ms - last < 1000 / fps) return;
+      last = ms;
+      draw(t);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLCanvasElement>('[data-pixel-sphere]').forEach(setup);
+  });
+</script>
