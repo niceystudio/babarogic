@@ -1,0 +1,80 @@
+/* ------------------------------------------------------------------ *
+ * Shared primitives — the small cross-component classes lifted out of
+ * the source app's global.css @layer components block.
+ *
+ * These are the pieces more than one component leans on (.mono labels,
+ * the grid/gradient fills, the animated link underline). Everything here
+ * reads from tokens/ — no raw values.
+ * ------------------------------------------------------------------ */
+
+/* small uppercase label used for section indexes + meta */
+.mono {
+  font-family: var(--font-sans);
+  font-size: var(--fontsize-11px);
+  letter-spacing: var(--spacing-0-08em);
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+/* component-like meta tag */
+.tag {
+  font-family: var(--font-sans);
+  font-size: var(--fontsize-12px);
+  letter-spacing: 0.01em;
+  font-weight: 450;
+  color: var(--color-ink-2);
+  border: var(--spacing-1px) solid var(--color-line);
+  border-radius: var(--radius-6px);
+  padding: 3px var(--spacing-8px);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  white-space: nowrap;
+}
+
+/* subtle systematic grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: var(--grid-unit) var(--grid-unit);
+}
+
+/* greydient utilities */
+.grad-cover { background: var(--grad-cover); }
+.grad-soft { background: var(--grad-soft); }
+.grad-accent { background: var(--grad-accent); }
+
+/* animated link underline */
+.link {
+  position: relative;
+  color: var(--color-ink);
+}
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: var(--spacing-1px);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.link:hover::after { transform: scaleX(1); }
+
+/* editorial label dot */
+.dot {
+  width: var(--spacing-7px);
+  height: var(--spacing-7px);
+  border-radius: 50%;
+  background: var(--color-accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* the editorial content column */
+.wrap {
+  width: 100%;
+  padding-inline: var(--wrap-pad);
+}

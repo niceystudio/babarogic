@@ -1,0 +1,618 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-17T13:12:16.042Z",
+  "outDir": "C:/Users/gbaba/Documents/Projects/babarogic/design-system",
+  "targets": [
+    {
+      "root": "C:/Users/gbaba/Documents/Projects/babarogic",
+      "packageName": "babarogic",
+      "frameworks": [
+        "astro",
+        "react"
+      ],
+      "stylingMethods": [
+        "tailwind-v4",
+        "vanilla-css"
+      ],
+      "componentLibraries": [],
+      "styleSources": [
+        {
+          "file": "src/styles/global.css",
+          "kind": "css",
+          "note": "defines 51 custom properties"
+        }
+      ],
+      "icons": [
+        {
+          "name": "ContributionGraph",
+          "file": "src/components/ContributionGraph.astro",
+          "source": "inline-svg"
+        },
+        {
+          "name": "ProofRail",
+          "file": "src/components/ProofRail.astro",
+          "source": "inline-svg"
+        },
+        {
+          "name": "ThemeToggle",
+          "file": "src/components/ThemeToggle.astro",
+          "source": "inline-svg"
+        }
+      ],
+      "typography": [
+        {
+          "selector": ".gc-title",
+          "properties": {
+            "font-size": "12px",
+            "font-weight": "500",
+            "letter-spacing": "0.08em",
+            "text-transform": "uppercase"
+          },
+          "source": "src/components/ContributionGraph.astro:17"
+        },
+        {
+          "selector": ".zoom-caption",
+          "properties": {
+            "font-size": "14px",
+            "line-height": "1.55"
+          },
+          "source": "src/components/ProofRail.astro:244"
+        },
+        {
+          "selector": ".section-title",
+          "properties": {
+            "font-size": "clamp(20px, 2.4vw, 26px)",
+            "letter-spacing": "-0.02em",
+            "line-height": "1.15"
+          },
+          "source": "src/components/Section.astro:22"
+        },
+        {
+          "selector": ".row-title",
+          "properties": {
+            "font-size": "15px",
+            "font-weight": "500",
+            "letter-spacing": "-0.01em"
+          },
+          "source": "src/components/WorkList.astro:21"
+        },
+        {
+          "selector": ".cap-title",
+          "properties": {
+            "font-size": "16px",
+            "letter-spacing": "-0.01em"
+          },
+          "source": "src/pages/index.astro:174"
+        },
+        {
+          "selector": ".work-title",
+          "properties": {
+            "font-size": "clamp(22px, 3vw, 28px)",
+            "letter-spacing": "-0.02em"
+          },
+          "source": "src/pages/work/index.astro:5"
+        },
+        {
+          "selector": ".doc-title",
+          "properties": {
+            "font-size": "clamp(26px, 3.6vw, 40px)",
+            "letter-spacing": "-0.025em",
+            "line-height": "1.08"
+          },
+          "source": "src/pages/work/[...slug].astro:94"
+        },
+        {
+          "selector": ".prose",
+          "properties": {
+            "font-size": "15.5px",
+            "line-height": "1.7"
+          },
+          "source": "src/pages/work/[...slug].astro:128"
+        },
+        {
+          "selector": ".prose :global(h2)",
+          "properties": {
+            "font-size": "12px",
+            "font-family": "var(--font-sans)",
+            "text-transform": "uppercase",
+            "letter-spacing": "0.08em",
+            "font-weight": "500"
+          },
+          "source": "src/pages/work/[...slug].astro:138"
+        },
+        {
+          "selector": ".prose :global(blockquote)",
+          "properties": {
+            "font-style": "italic"
+          },
+          "source": "src/pages/work/[...slug].astro:160"
+        },
+        {
+          "selector": ".prose :global(strong)",
+          "properties": {
+            "font-weight": "500"
+          },
+          "source": "src/pages/work/[...slug].astro:167"
+        },
+        {
+          "selector": ".next-title",
+          "properties": {
+            "font-size": "clamp(17px, 2.2vw, 21px)",
+            "letter-spacing": "-0.015em"
+          },
+          "source": "src/pages/work/[...slug].astro:178"
+        },
+        {
+          "selector": "h1, h2, h3, h4",
+          "properties": {
+            "font-weight": "500",
+            "line-height": "1.05",
+            "letter-spacing": "-0.02em"
+          },
+          "source": "src/styles/global.css:141"
+        }
+      ],
+      "stats": {
+        "filesScanned": 34,
+        "filesSkipped": 5,
+        "durationMs": 18
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "file": "src/components/Button.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "variant",
+          "required": false,
+          "type": "'primary' | 'ghost'",
+          "defaultValue": "'primary'"
+        },
+        {
+          "name": "href",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "class",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "usage": {
+        "importCount": 4,
+        "tagCount": 6,
+        "files": [
+          "src/components/Footer.astro",
+          "src/components/Header.astro",
+          "src/pages/index.astro",
+          "src/pages/present/index.astro"
+        ]
+      },
+      "observedProps": {
+        "onclick": [
+          "window.dispatchEvent(new Event('open-intake'))"
+        ],
+        "variant": [
+          "ghost"
+        ],
+        "target": [
+          "_blank"
+        ],
+        "rel": [
+          "noopener"
+        ]
+      }
+    },
+    {
+      "name": "BaseLayout",
+      "file": "src/layouts/BaseLayout.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "title",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Goran Babarogić — Product Designer, 0→1 & Design Systems'"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Product designer specializing in 0→1 products and design systems. I help founders take products from zero to launch — and teams turn UI chaos into systems that ship faster.'"
+        },
+        {
+          "name": "image",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'/og/default.svg'"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "'website' | 'article'",
+          "defaultValue": "'website'"
+        },
+        {
+          "name": "overlayHeader",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showHeader",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "true"
+        }
+      ],
+      "usage": {
+        "importCount": 3,
+        "tagCount": 3,
+        "files": [
+          "src/pages/index.astro",
+          "src/pages/work/index.astro",
+          "src/pages/work/[...slug].astro"
+        ]
+      },
+      "observedProps": {
+        "showHeader": [
+          "false"
+        ],
+        "title": [
+          "Work — Goran Babarogić"
+        ],
+        "description": [
+          "Selected product design and design systems work — 0→1 products, systems, and redesigns."
+        ],
+        "type": [
+          "article"
+        ]
+      }
+    },
+    {
+      "name": "Section",
+      "file": "src/components/Section.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 4,
+        "files": [
+          "src/pages/index.astro"
+        ]
+      },
+      "observedProps": {
+        "id": [
+          "activity",
+          "capabilities",
+          "experience",
+          "work"
+        ],
+        "label": [
+          "activity",
+          "capabilities",
+          "experience",
+          "work"
+        ],
+        "title": [
+          "Selected work",
+          "What I can help with",
+          "Where I've worked"
+        ]
+      }
+    },
+    {
+      "name": "ThemeToggle",
+      "file": "src/components/ThemeToggle.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [],
+      "usage": {
+        "importCount": 2,
+        "tagCount": 2,
+        "files": [
+          "src/components/Header.astro",
+          "src/pages/index.astro"
+        ]
+      }
+    },
+    {
+      "name": "ContributionGraph",
+      "file": "src/components/ContributionGraph.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/pages/index.astro"
+        ]
+      }
+    },
+    {
+      "name": "Footer",
+      "file": "src/components/Footer.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/layouts/BaseLayout.astro"
+        ]
+      }
+    },
+    {
+      "name": "Header",
+      "file": "src/components/Header.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "overlay",
+          "required": false,
+          "type": "boolean",
+          "defaultValue": "false"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/layouts/BaseLayout.astro"
+        ]
+      },
+      "observedProps": {}
+    },
+    {
+      "name": "IntakeModal",
+      "file": "src/components/IntakeModal.tsx",
+      "targetIndex": 0,
+      "framework": "react",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/layouts/BaseLayout.astro"
+        ]
+      },
+      "observedProps": {
+        "only": [
+          "react"
+        ]
+      }
+    },
+    {
+      "name": "PixelField",
+      "file": "src/components/PixelField.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "noiseCols",
+          "required": false,
+          "type": "number",
+          "defaultValue": "10"
+        },
+        {
+          "name": "noiseRows",
+          "required": false,
+          "type": "number",
+          "defaultValue": "5"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/pages/index.astro"
+        ]
+      }
+    },
+    {
+      "name": "PixelSphere",
+      "file": "src/components/PixelSphere.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/components/Footer.astro"
+        ]
+      }
+    },
+    {
+      "name": "ProofRail",
+      "file": "src/components/ProofRail.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "items",
+          "required": true,
+          "type": "ProofItem[]"
+        },
+        {
+          "name": "label",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'proof'"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "type": "string",
+          "defaultValue": "'Proof'"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/pages/work/[...slug].astro"
+        ]
+      },
+      "observedProps": {}
+    },
+    {
+      "name": "WorkList",
+      "file": "src/components/WorkList.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "projects",
+          "required": true,
+          "type": "CollectionEntry<'projects'>[]"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/pages/work/index.astro"
+        ]
+      },
+      "observedProps": {}
+    },
+    {
+      "name": "WorkTeaser",
+      "file": "src/components/WorkTeaser.astro",
+      "targetIndex": 0,
+      "framework": "astro",
+      "classification": "bespoke",
+      "exportKind": "default",
+      "props": [
+        {
+          "name": "projects",
+          "required": true,
+          "type": "CollectionEntry<'projects'>[]"
+        }
+      ],
+      "usage": {
+        "importCount": 1,
+        "tagCount": 1,
+        "files": [
+          "src/pages/index.astro"
+        ]
+      },
+      "observedProps": {}
+    }
+  ],
+  "duplicateGroups": [],
+  "architecture": {
+    "levels": {
+      "Button": "atom",
+      "BaseLayout": "template",
+      "Section": "organism",
+      "ThemeToggle": "atom",
+      "ContributionGraph": "unclassified",
+      "Footer": "organism",
+      "Header": "organism",
+      "IntakeModal": "molecule",
+      "PixelField": "molecule",
+      "PixelSphere": "unclassified",
+      "ProofRail": "organism",
+      "WorkList": "organism",
+      "WorkTeaser": "unclassified"
+    },
+    "specializations": [
+      {
+        "component": "ThemeToggle",
+        "genericOf": "Toggle",
+        "qualifier": "theme",
+        "suggestion": "\"ThemeToggle\" is a theme USAGE of a generic Toggle — in a general-purpose system it becomes a Toggle variant/recipe, not a component of its own."
+      },
+      {
+        "component": "IntakeModal",
+        "genericOf": "Modal",
+        "qualifier": "intake",
+        "suggestion": "\"IntakeModal\" is a intake USAGE of a generic Modal — in a general-purpose system it becomes a Modal variant/recipe, not a component of its own."
+      },
+      {
+        "component": "PixelField",
+        "genericOf": "Field",
+        "qualifier": "pixel",
+        "suggestion": "\"PixelField\" is a pixel USAGE of a generic Field — in a general-purpose system it becomes a Field variant/recipe, not a component of its own."
+      },
+      {
+        "component": "ProofRail",
+        "genericOf": "Rail",
+        "qualifier": "proof",
+        "suggestion": "\"ProofRail\" is a proof USAGE of a generic Rail — in a general-purpose system it becomes a Rail variant/recipe, not a component of its own."
+      },
+      {
+        "component": "WorkList",
+        "genericOf": "List",
+        "qualifier": "work",
+        "suggestion": "\"WorkList\" is a work USAGE of a generic List — in a general-purpose system it becomes a List variant/recipe, not a component of its own."
+      }
+    ],
+    "missingPrimitives": [
+      "Field",
+      "List",
+      "Modal",
+      "Rail",
+      "Toggle"
+    ],
+    "summary": {
+      "atom": 2,
+      "template": 1,
+      "organism": 5,
+      "unclassified": 3,
+      "molecule": 2
+    }
+  }
+}

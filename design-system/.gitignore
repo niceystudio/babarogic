@@ -1,0 +1,4 @@
+# storybook build output
+storybook-static/
+# logs
+*.log

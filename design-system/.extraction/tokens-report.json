@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-17T13:12:21.747Z",
+  "counts": {
+    "fontFamily": 1,
+    "color": 18,
+    "shadow": 1,
+    "dimension": 44,
+    "string": 4
+  },
+  "warnings": [
+    "Promoted 38 inferred dimension value(s) (frequency >= 3). Review names before shipping.",
+    "Promoted 1 inferred color value(s) (frequency >= 3). Review names before shipping.",
+    "Name conflict: \"color/ink\" is both a token and a group (needed by \"color/ink/2\"). Kept both — the leaf token \"color/ink\" was emitted under \"color/ink/@\" and round-trips back to its original name.",
+    "Name conflict: \"color/line\" is both a token and a group (needed by \"color/line/strong\"). Kept both — the leaf token \"color/line\" was emitted under \"color/line/@\" and round-trips back to its original name.",
+    "Name conflict: \"color/surface\" is both a token and a group (needed by \"color/surface/2\"). Kept both — the leaf token \"color/surface\" was emitted under \"color/surface/@\" and round-trips back to its original name.",
+    "Name conflict: \"color/accent\" is both a token and a group (needed by \"color/accent/hover\"). Kept both — the leaf token \"color/accent\" was emitted under \"color/accent/@\" and round-trips back to its original name."
+  ],
+  "belowThreshold": [
+    {
+      "value": "space:5px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:88px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:-0.025em",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "#0c0b08",
+      "type": "color",
+      "frequency": 2
+    },
+    {
+      "value": "space:150px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:38px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:15px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:-14px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:104px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:13px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "#faf8f2",
+      "type": "color",
+      "frequency": 2
+    },
+    {
+      "value": "space:96px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:26px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "space:3px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:28px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:76px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:22px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:21px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "font:17px",
+      "type": "dimension",
+      "frequency": 2
+    },
+    {
+      "value": "#1d1c16",
+      "type": "color",
+      "frequency": 2
+    },
+    {
+      "value": "#3d4a37",
+      "type": "color",
+      "frequency": 2
+    },
+    {
+      "value": "#3a3556",
+      "type": "color",
+      "frequency": 2
+    },
+    {
+      "value": "#4a3a2c",
+      "type": "color",
+      "frequency": 2
+    }
+  ],
+  "filesWritten": [
+    "C:\\Users\\gbaba\\Documents\\Projects\\babarogic\\design-system\\tokens\\tokens.json",
+    "C:\\Users\\gbaba\\Documents\\Projects\\babarogic\\design-system\\tokens\\tokens.css",
+    "C:\\Users\\gbaba\\Documents\\Projects\\babarogic\\design-system\\tokens\\theme.css"
+  ]
+}
