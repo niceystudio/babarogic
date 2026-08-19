@@ -47,6 +47,8 @@ export default function IntakeModal() {
   /* validation messages stay hidden until the visitor actually tries to move
      on — no scolding them mid-keystroke for an address they're still typing */
   const [showErrors, setShowErrors] = useState(false);
+  /** bumped on each refused attempt, to drive focus to what's blocking */
+  const [blockedAt, setBlockedAt] = useState(0);
 
   const [projectType, setProjectType] = useState('');
   const [budget, setBudget] = useState('');
@@ -66,6 +68,7 @@ export default function IntakeModal() {
     setDone(false);
     setFailed(false);
     setShowErrors(false);
+    setBlockedAt(0);
     setSubmitting(false);
   };
 
@@ -118,6 +121,32 @@ export default function IntakeModal() {
     };
   }, [open]);
 
+  // Where focus goes whenever the visible content changes.
+  //
+  // Two problems, one mechanism. showModal()'s focusing steps land on the first
+  // focusable element — the close button — so the modal opened by offering the
+  // way out. And submitting unmounts the form along with whatever had focus,
+  // dropping it to the body where the result is never announced.
+  //
+  // React's autoFocus can't fix the first: it calls .focus() during mount,
+  // before the effect that calls showModal(), so showModal simply moves focus
+  // again afterwards. This effect runs after it and wins. Exactly one element
+  // is marked at a time — a step's first control, or a result heading.
+  useEffect(() => {
+    if (!open) return;
+    dialogRef.current?.querySelector<HTMLElement>('[data-initial-focus]')?.focus();
+  }, [open, step, done, failed]);
+
+  // A refused attempt sends focus to the first field holding it up. This has to
+  // be an effect: the aria-invalid attributes it looks for are set by the very
+  // render this attempt triggers, so anything scheduled inside the handler —
+  // requestAnimationFrame included — can fire before React has committed them
+  // and find nothing.
+  useEffect(() => {
+    if (!blockedAt) return;
+    dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [blockedAt]);
+
   // What's blocking this step, in words. Empty string means nothing is.
   const nameError = name.trim().length > 1 ? '' : 'Enter your name.';
   const emailError = !email.trim()
@@ -146,9 +175,9 @@ export default function IntakeModal() {
   const next = () => {
     if (!canNext()) {
       setShowErrors(true);
-      requestAnimationFrame(() =>
-        dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
+      // counter, not a boolean: showErrors is already true on a second failed
+      // attempt, so an effect keyed on it alone would not re-run
+      setBlockedAt((n) => n + 1);
       return;
     }
     setShowErrors(false);
@@ -234,7 +263,7 @@ export default function IntakeModal() {
             <span className="mono" style={{ color: 'var(--color-danger)' }}>
               not sent
             </span>
-            <h2 style={S.title} id="intake-title">
+            <h2 style={S.title} id="intake-title" tabIndex={-1} data-initial-focus="">
               This didn’t send.
             </h2>
             <p style={S.lead}>
@@ -256,7 +285,7 @@ export default function IntakeModal() {
         ) : done ? (
           <div style={S.body}>
             <span className="mono">message sent</span>
-            <h2 style={S.title} id="intake-title">
+            <h2 style={S.title} id="intake-title" tabIndex={-1} data-initial-focus="">
               Thanks, {name.split(' ')[0] || 'there'}.
             </h2>
             <p style={S.lead}>
@@ -278,7 +307,18 @@ export default function IntakeModal() {
             </div>
           </div>
         ) : (
-          <div style={S.body}>
+          /* A real <form>, so Enter submits the step from any field the way
+             every other form on the web does. noValidate because the step's
+             own messages are the single source of truth — native validation
+             bubbles would talk over them and say something different. */
+          <form
+            style={S.body}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              next();
+            }}
+          >
             <div style={S.progressRow}>
               <span className="mono">
                 {String(step + 1).padStart(2, '0')} / {String(TOTAL).padStart(2, '0')}
@@ -290,17 +330,37 @@ export default function IntakeModal() {
 
             {step === 0 && (
               <Step title="What kind of project is it?" id="intake-title">
-                <Cards options={PROJECT_TYPES} value={projectType} onChange={setProjectType} />
+                <Cards
+                  options={PROJECT_TYPES}
+                  value={projectType}
+                  onChange={setProjectType}
+                  labelledBy="intake-title"
+                  onAdvance={next}
+                />
               </Step>
             )}
             {step === 1 && (
               <Step title="What’s the budget range?" id="intake-title">
-                <Cards options={BUDGETS} value={budget} onChange={setBudget} cols={2} />
+                <Cards
+                  options={BUDGETS}
+                  value={budget}
+                  onChange={setBudget}
+                  cols={2}
+                  labelledBy="intake-title"
+                  onAdvance={next}
+                />
               </Step>
             )}
             {step === 2 && (
               <Step title="What’s your timeline?" id="intake-title">
-                <Cards options={TIMELINES} value={timeline} onChange={setTimeline} cols={2} />
+                <Cards
+                  options={TIMELINES}
+                  value={timeline}
+                  onChange={setTimeline}
+                  cols={2}
+                  labelledBy="intake-title"
+                  onAdvance={next}
+                />
               </Step>
             )}
             {step === 3 && (
@@ -311,7 +371,9 @@ export default function IntakeModal() {
                     value={name}
                     onChange={setName}
                     placeholder="Jane Doe"
-                    autoFocus
+                    name="name"
+                    autoComplete="name"
+                    initialFocus
                     error={showErrors ? nameError : ''}
                   />
                   <Field
@@ -319,6 +381,8 @@ export default function IntakeModal() {
                     value={company}
                     onChange={setCompany}
                     placeholder="acme.com (optional)"
+                    name="company"
+                    autoComplete="organization"
                   />
                   <Field
                     label="Email"
@@ -326,6 +390,8 @@ export default function IntakeModal() {
                     onChange={setEmail}
                     placeholder="jane@acme.com"
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     error={showErrors ? emailError : ''}
                   />
                 </div>
@@ -339,6 +405,8 @@ export default function IntakeModal() {
                   placeholder="A sentence or two about the product, the problem, links… (optional)"
                   style={S.textarea}
                   rows={5}
+                  name="details"
+                  data-initial-focus=""
                 />
               </Step>
             )}
@@ -368,16 +436,15 @@ export default function IntakeModal() {
                 Back
               </button>
               <button
-                type="button"
+                type="submit"
                 className="btn btn-primary"
-                onClick={next}
                 disabled={submitting}
                 style={submitting ? { opacity: 0.5, cursor: 'progress' } : undefined}
               >
                 {submitting ? 'Sending…' : step === TOTAL - 1 ? 'Send inquiry' : 'Continue'}
               </button>
             </div>
-          </div>
+          </form>
         )}
       </div>
 
@@ -417,27 +484,77 @@ function Step({ title, id, children }: { title: string; id: string; children: Re
   );
 }
 
+/**
+ * One choice out of several — a radio group, not a row of toggles.
+ *
+ * These were `aria-pressed` buttons, which announce as independent toggles:
+ * nothing said the choice was exclusive or that one was required, and every
+ * option cost its own Tab. As a radiogroup the set is one stop, arrow keys
+ * move between options, and the group is announced with its count.
+ */
 function Cards({
   options,
   value,
   onChange,
   cols = 1,
+  labelledBy,
+  onAdvance,
 }: {
   options: string[];
   value: string;
   onChange: (v: string) => void;
   cols?: number;
+  /** id of the step heading that names this group */
+  labelledBy?: string;
+  /** Enter on an option moves on, matching Enter anywhere else in the form */
+  onAdvance?: () => void;
 }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // roving tabindex: the group is a single tab stop, resting on the current
+  // choice (or the first option before anything is chosen)
+  const activeIndex = Math.max(0, options.indexOf(value));
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onAdvance?.();
+      return;
+    }
+    const dir =
+      e.key === 'ArrowDown' || e.key === 'ArrowRight'
+        ? 1
+        : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+          ? -1
+          : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const i = (activeIndex + dir + options.length) % options.length;
+    onChange(options[i]);
+    refs.current[i]?.focus();
+  };
+
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 10 }}>
-      {options.map((opt) => {
+    <div
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      onKeyDown={onKeyDown}
+      style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 10 }}
+    >
+      {options.map((opt, i) => {
         const active = value === opt;
         return (
           <button
             key={opt}
             type="button"
+            role="radio"
+            aria-checked={active}
+            tabIndex={i === activeIndex ? 0 : -1}
+            /* opening focus lands on the choice, not on the way out */
+            data-initial-focus={i === activeIndex ? '' : undefined}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
             onClick={() => onChange(opt)}
-            aria-pressed={active}
             style={{
               ...S.card,
               borderColor: active ? 'var(--color-accent)' : 'var(--color-line-strong)',
@@ -461,17 +578,23 @@ function Field({
   onChange,
   placeholder,
   type = 'text',
-  autoFocus,
+  initialFocus,
   error,
+  name,
+  autoComplete,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
-  autoFocus?: boolean;
+  /** marks this as the control focus lands on for its step */
+  initialFocus?: boolean;
   /** message to show and announce; empty string means valid */
   error?: string;
+  /** submitted key, and what the browser should offer to fill */
+  name?: string;
+  autoComplete?: string;
 }) {
   const errorId = `${useId()}-error`;
   return (
@@ -482,8 +605,13 @@ function Field({
       <input
         type={type}
         value={value}
-        autoFocus={autoFocus}
+        data-initial-focus={initialFocus ? '' : undefined}
         placeholder={placeholder}
+        /* without these the browser and password managers can't fill anything,
+           so a phone visitor types every character of what they already have
+           saved — the quiet reason mobile forms get abandoned */
+        name={name}
+        autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
         /* the red border was the ONLY signal this field was rejected: nothing
            for a screen reader, nothing for anyone who can't separate that red
