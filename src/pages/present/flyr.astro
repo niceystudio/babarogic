@@ -53,6 +53,9 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
           <h1 class="big">{flyr.title}</h1>
           <p class="lede">{flyr.lede}</p>
 
+          <div class="tools">
+            {flyr.tags.map((t) => <span class="tag">{t}</span>)}
+          </div>
           <dl class="meta-row">
             {
               metaRow.map((m) => (
@@ -63,9 +66,6 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               ))
             }
           </dl>
-          <div class="tools">
-            {flyr.tags.map((t) => <span class="tag">{t}</span>)}
-          </div>
           <span class="mono slide-index">{idx(1)}</span>
         </section>
 
