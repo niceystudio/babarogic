@@ -20,6 +20,14 @@ export const flyr = {
   /** Shown on the title slide under the "prepared for" kicker. */
   role: 'Senior Product Designer',
 
+  /**
+   * Where the back control leaves to. It only applies when the deck was opened
+   * cold (pasted link, new tab) — arriving from somewhere on the site, the
+   * control walks the history back instead, so it returns you to the row you
+   * clicked rather than dumping you at a fixed page.
+   */
+  back: { href: '/work', label: 'Work' },
+
   meta: {
     client: 'FLYR Hospitality',
     role: 'Senior Product Designer',

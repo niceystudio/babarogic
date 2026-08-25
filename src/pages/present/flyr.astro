@@ -16,6 +16,8 @@ import '@fontsource-variable/geist';
 import '../../styles/global.css';
 import { Image } from 'astro:assets';
 import { flyr } from '../../deck/flyr';
+import { CAL_URL, EMAIL } from '../../consts';
+import Button from '../../components/Button.astro';
 
 import quotation from '../../assets/deck/flyr/quotation.png';
 import collaboration from '../../assets/deck/flyr/collaboration.png';
@@ -44,6 +46,11 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
   </head>
   <body class="deck-body">
     <div class="progress"><span class="progress-bar" data-bar></span></div>
+
+    <a class="back" href={flyr.back.href} data-back>
+      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <span>{flyr.back.label}</span>
+    </a>
 
     <main class="deck" id="deck">
       <div class="track" data-track>
@@ -195,15 +202,23 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <span class="name">Goran Babarogić</span>
             <span class="meta">{flyr.role} · babarogic.com</span>
           </div>
+          <div class="contact-row">
+            <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+            <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
+          </div>
           <span class="mono slide-index">{idx(8)}</span>
         </section>
       </div>
 
       <!-- Presenter chrome -->
       <div class="hud">
-        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">←</button>
+        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+        </button>
         <span class="mono counter" data-counter>01 / 08</span>
-        <button type="button" class="hud-btn" data-next aria-label="Next slide">→</button>
+        <button type="button" class="hud-btn" data-next aria-label="Next slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+        </button>
       </div>
       <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
     </main>
@@ -250,6 +265,35 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         color: var(--color-accent);
         letter-spacing: 0.12em;
       }
+
+      /* the way out — fixed opposite the slide index, quiet until wanted */
+      .back {
+        position: fixed;
+        /* level with .slide-index on the opposite corner */
+        top: clamp(28px, 4vw, 44px);
+        left: clamp(28px, 5.5vw, 96px);
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 450;
+        letter-spacing: -0.005em;
+        color: var(--color-muted);
+        transition: color 0.15s ease;
+      }
+      .back:hover { color: var(--color-ink); }
+      .back-arrow {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
+      }
+      .back:hover .back-arrow { transform: translateX(-3px); }
       .slide-index {
         position: absolute;
         top: clamp(28px, 4vw, 44px);
@@ -473,6 +517,14 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         font-weight: 500;
         letter-spacing: -0.01em;
       }
+      .contact-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .contact-row :global(.btn) { font-size: 14px; padding: 11px 18px; }
+
       /* ---- progress + presenter chrome ---- */
       .progress {
         position: fixed;
@@ -513,11 +565,20 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         background: transparent;
         color: var(--color-ink);
         cursor: pointer;
-        font-size: 15px;
+        padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .hud-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .hud-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
       .hud-btn:disabled { opacity: 0.3; cursor: default; }
@@ -581,6 +642,17 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
 
       nextBtn.addEventListener('click', () => go(i + 1));
       prevBtn.addEventListener('click', () => go(i - 1));
+
+      /* Back means "back" when there is somewhere on the site to go back TO —
+         otherwise the href stands, so a pasted link never dead-ends. */
+      const back = document.querySelector<HTMLAnchorElement>('[data-back]')!;
+      back.addEventListener('click', (e) => {
+        const from = document.referrer;
+        if (from && new URL(from).origin === location.origin && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      });
 
       window.addEventListener('keydown', (e) => {
         switch (e.key) {

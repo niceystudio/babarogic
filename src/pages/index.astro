@@ -10,7 +10,7 @@ import ContributionGraph from '../components/ContributionGraph.astro';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 4);
+  .slice(0, 5);
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const experience = [

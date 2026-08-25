@@ -20,7 +20,7 @@ const name = (title: string) => title.split(' — ')[0];
   {
     projects.map((p, i) => (
       <li>
-        <a class="teaser-row" href={`/work/${p.id}`}>
+        <a class="teaser-row" href={p.data.deck ?? `/work/${p.id}`}>
           <span class="teaser-cover">
             {p.data.cover ? (
               <Image src={p.data.cover} alt={name(p.data.title)} width={640} height={400} />
@@ -32,6 +32,9 @@ const name = (title: string) => title.split(' — ')[0];
           <span class="teaser-text">
             <span class="mono teaser-meta">
               {p.data.client ? `${p.data.client} · ${p.data.type}` : `${p.data.type} · ${p.data.year}`}
+              {/* this row leaves for a deck, not a case page — say so before
+                  the click rather than after it */}
+              {p.data.deck && <span class="teaser-deck">Presentation</span>}
             </span>
             {/* the case-study title IS the hook — lead with it, and let the
                 outcome (where one is confirmed) sit under it as the payoff */}
@@ -91,6 +94,14 @@ const name = (title: string) => title.split(' — ')[0];
   .teaser-text {
     display: grid;
     gap: 10px;
+  }
+  /* marks a row that opens a deck instead of a case page */
+  .teaser-deck {
+    color: var(--color-accent);
+  }
+  .teaser-deck::before {
+    content: " · ";
+    color: var(--color-muted);
   }
   .teaser-outcome {
     font-size: clamp(16px, 1.9vw, 19px);
