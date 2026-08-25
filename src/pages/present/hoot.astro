@@ -1,0 +1,1095 @@
+---
+/* ------------------------------------------------------------------ *
+ * /present/hoot — the HOOT case study, as a deck.
+ *
+ * Sibling of /present/flyr: same track, same keys (→ / ← / Space, F for
+ * fullscreen), same swipe, same nine-frame discipline. It has to work in
+ * two modes — driven live in the room, and clicked through alone by
+ * someone who was sent the link — so every frame stands without narration.
+ *
+ * Cut from a 17-slide source deck down to 9. The spine is three trade-offs;
+ * the process, collaboration and scope-cut frames were argument-free and
+ * did not survive the cut. Content lives in src/deck/hoot.ts.
+ *
+ * noindex, and /present is filtered out of the sitemap in astro.config.
+ * ------------------------------------------------------------------ */
+import '@fontsource-variable/geist';
+import '../../styles/global.css';
+import { Image } from 'astro:assets';
+import { hoot } from '../../deck/hoot';
+import { CAL_URL, EMAIL } from '../../consts';
+import Button from '../../components/Button.astro';
+
+/* The working artefacts, straight out of the Portfolio Figma. Local, so these
+   three go through the build optimiser and survive a bad conference network —
+   unlike the Contra-hosted shots below. */
+import journeyMia from '../../assets/deck/hoot/journey-mia.webp';
+import emptyStates from '../../assets/deck/hoot/empty-states.webp';
+import canopyFlow from '../../assets/deck/hoot/canopy-flow.webp';
+
+/* The rest are still hosted on Contra — plain <img> instead of astro:assets,
+   since a remote source cannot go through the build-time optimizer without a
+   fetch. That makes seven of the ten images depend on a third-party CDN being
+   up mid-presentation. Move them into src/assets/deck/hoot/ and switch to
+   <Image>, as above, to close that off. */
+const shots = {
+  personas: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/ewhcg2dsyk95yh3u0joi.webp',
+  system: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/pvot5cqlqzntmtcqn9vg.webp',
+  nest: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/taya2b4gm1z1psvc0zcb.webp',
+  signup: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/kavgyy3iysq1eeuoab9r.webp',
+  map: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/zns2celwocp47dxmgcxx.webp',
+  concepts: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/k72koac1b7hrfq9ebqfc.webp',
+  shipped: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/uslerrwpurnlcs2yednt.webp',
+};
+
+const alts = {
+  personas:
+    'Four HOOT personas laid out as journey maps across discover, adapt, daily use and level up, each with an emotional curve beneath it.',
+  system:
+    'The HOOT reward model diagrammed: how a verified check-in converts into Wingspan, Eggs and Feathers.',
+  nest: 'A HOOT Nest profile showing the owner’s Wingspan level, earned Feathers and the places they have actually visited.',
+  signup:
+    'The HOOT sign-up flow across three screens: social login, a generated handle offered in place of the real name, then Feather selection.',
+  map: 'The HOOT map with a Canopy open: boundary on the map, live member count and a short vibe summary of who is inside.',
+  concepts: 'Four in-app concept cards teaching Canopy, Feathers, Echo and Conversation.',
+  shipped: 'Shipped HOOT screens across map, Canopy, Deals and profile.',
+};
+
+const metaRow = [
+  { k: 'Client', v: hoot.meta.client },
+  { k: 'Role', v: hoot.meta.role },
+  { k: 'Engagement', v: hoot.meta.engagement },
+  { k: 'Platform', v: hoot.meta.platform },
+];
+
+const [identity, coldStart] = hoot.tradeoffs;
+
+const TOTAL = 10;
+const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>HOOT — Goran Babarogić</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://media.contra.com" crossorigin />
+  </head>
+  <body class="deck-body">
+    <div class="progress"><span class="progress-bar" data-bar></span></div>
+
+    <a class="back" href={hoot.back.href} data-back>
+      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <span>{hoot.back.label}</span>
+    </a>
+
+    <main class="deck" id="deck">
+      <div class="track" data-track>
+        <!-- 01 / Title -->
+        <section class="slide slide-title" aria-label={`Slide 1 of ${TOTAL}: title`}>
+          <span class="mono kicker">Case study · {hoot.meta.client} · prepared for {hoot.client}</span>
+          <h1 class="big">{hoot.title}</h1>
+          <p class="lede">{hoot.lede}</p>
+
+          <div class="tools">
+            {hoot.tags.map((t) => <span class="tag">{t}</span>)}
+          </div>
+          <dl class="meta-row">
+            {
+              metaRow.map((m) => (
+                <div class="meta-item">
+                  <dt class="mono">{m.k}</dt>
+                  <dd>{m.v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <span class="mono slide-index" aria-hidden="true">{idx(1)}</span>
+        </section>
+
+        <!-- 02 / Context -->
+        <section class="slide" aria-label={`Slide 2 of ${TOTAL}: context`}>
+          <span class="mono kicker">Context</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{hoot.context.head}</h2>
+              <ul class="points">
+                {hoot.context.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+            <figure class="shot">
+              <img src={shots.personas} alt={alts.personas} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.context.caption}</figcaption>
+            </figure>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(2)}</span>
+        </section>
+
+        <!-- 03 / Role -->
+        <section class="slide" aria-label={`Slide 3 of ${TOTAL}: my role`}>
+          <span class="mono kicker">My role</span>
+          <h2 class="head">{hoot.role_slide.head}</h2>
+          <div class="two-col">
+            <ol class="steps">
+              {
+                hoot.role_slide.steps.map((s, i) => (
+                  <li>
+                    <span class="mono step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{s}</span>
+                  </li>
+                ))
+              }
+            </ol>
+            <div class="decision">
+              <span class="mono">The real constraint</span>
+              <p>{hoot.role_slide.constraint}</p>
+            </div>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(3)}</span>
+        </section>
+
+        <!-- 04 / What research changed -->
+        <section class="slide slide--dense" aria-label={`Slide 4 of ${TOTAL}: what research changed`}>
+          <span class="mono kicker">What research changed</span>
+          <h2 class="head">{hoot.research.head}</h2>
+          <p class="lede">{hoot.research.lede}</p>
+          <ul class="primitives primitives--three">
+            {
+              hoot.research.moments.map((m) => (
+                <li class={m.key ? 'primitive primitive--key' : 'primitive'}>
+                  <span class="mono primitive-kind">{m.kind}</span>
+                  <span class="primitive-name">{m.name}</span>
+                  <span class="primitive-note">{m.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <figure class="shot shot--wide">
+            <Image
+              src={journeyMia}
+              alt="Mia's customer journey map: four phases across the top, an emotional curve dipping before the first Echo, and a behaviour row scoring motivation, prompt and ability at every step."
+              widths={[900, 1400, 2095]}
+              sizes="(max-width: 900px) 88vw, 78vw"
+              loading="eager"
+            />
+            <figcaption>{hoot.research.caption}</figcaption>
+          </figure>
+          <span class="mono slide-index" aria-hidden="true">{idx(4)}</span>
+        </section>
+
+        <!-- 05 / The system -->
+        <section class="slide" aria-label={`Slide 5 of ${TOTAL}: the trust system`}>
+          <span class="mono kicker">System before UI</span>
+          <h2 class="head">{hoot.system.head}</h2>
+          <p class="lede">{hoot.system.lede}</p>
+          <ul class="primitives">
+            {
+              hoot.system.primitives.map((p) => (
+                <li class="primitive">
+                  <span class="mono primitive-kind">{p.kind}</span>
+                  <span class="primitive-name">{p.name}</span>
+                  <span class="primitive-note">{p.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="two-col--pair pair-shots">
+            <figure class="shot">
+              <img src={shots.system} alt={alts.system} width="1600" height="1200" decoding="async" />
+            </figure>
+            <figure class="shot">
+              <img src={shots.nest} alt={alts.nest} width="1600" height="1200" decoding="async" />
+            </figure>
+          </div>
+          <p class="footnote meta">{hoot.system.caption}</p>
+          <span class="mono slide-index" aria-hidden="true">{idx(5)}</span>
+        </section>
+
+        <!-- 05 / Trade-off 01 · Identity -->
+        <section class="slide" aria-label={`Slide 6 of ${TOTAL}: trade-off, identity`}>
+          <span class="mono kicker">{identity.kicker}</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{identity.head}</h2>
+              <p class="lede">{identity.lede}</p>
+              <div class="compare">
+                <div class="opt">
+                  <span class="mono opt-badge">Rejected</span>
+                  <h3 class="opt-title">{identity.rejected.title}</h3>
+                  <p class="opt-note">{identity.rejected.note}</p>
+                </div>
+                <div class="opt opt--chosen">
+                  <span class="mono opt-badge">Chosen</span>
+                  <h3 class="opt-title">{identity.chosen.title}</h3>
+                  <p class="opt-note">{identity.chosen.note}</p>
+                </div>
+              </div>
+            </div>
+            <figure class="shot">
+              <img src={shots.signup} alt={alts.signup} width="1600" height="1200" decoding="async" />
+              <figcaption>{identity.caption}</figcaption>
+            </figure>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(6)}</span>
+        </section>
+
+        <!-- 06 / Trade-off 02 · Cold start -->
+        <section class="slide slide--dense" aria-label={`Slide 7 of ${TOTAL}: trade-off, cold start`}>
+          <span class="mono kicker">{coldStart.kicker}</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{coldStart.head}</h2>
+              <p class="lede">{coldStart.lede}</p>
+              <div class="compare">
+                <div class="opt">
+                  <span class="mono opt-badge">Rejected</span>
+                  <h3 class="opt-title">{coldStart.rejected.title}</h3>
+                  <p class="opt-note">{coldStart.rejected.note}</p>
+                </div>
+                <div class="opt opt--chosen">
+                  <span class="mono opt-badge">Chosen</span>
+                  <h3 class="opt-title">{coldStart.chosen.title}</h3>
+                  <p class="opt-note">{coldStart.chosen.note}</p>
+                </div>
+              </div>
+            </div>
+            <figure class="shot shot--tall">
+              <Image
+                src={emptyStates}
+                alt="The HOOT homepage designed in both states: a column of empty modules reading “No HootMates yet”, “Nothing live within 2 mi”, “No paths active right now”, beside the same modules populated with Canopies, Paths and Deals."
+                widths={[720, 1100, 2210]}
+                sizes="(max-width: 900px) 88vw, 42vw"
+              loading="eager"
+              />
+              <figcaption>{coldStart.caption}</figcaption>
+            </figure>
+          </div>
+          <div class="decision">
+            <span class="mono">A small finding, a large effect</span>
+            <p>{coldStart.effect}</p>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(7)}</span>
+        </section>
+
+        <!-- 07 / Trade-off 03 · Language -->
+        <section class="slide slide--dense" aria-label={`Slide 8 of ${TOTAL}: trade-off, design system`}>
+          <span class="mono kicker">{hoot.language.kicker}</span>
+          <h2 class="head">{hoot.language.head}</h2>
+          <p class="lede">{hoot.language.lede}</p>
+          <div class="two-col two-col--media">
+            <ul class="deliverables deliverables--stack">
+              {
+                hoot.language.deliverables.map((d) => (
+                  <li class="deliverable">
+                    <span class="deliverable-title">{d.title}</span>
+                    <span class="deliverable-note">{d.note}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <figure class="shot shot--tall">
+              <Image
+                src={canopyFlow}
+                alt="The Canopy journey mapped as a working flow diagram — screens, decision points and branches — overlaid with handwritten red queries, including whether a feature should be called a Conversation or a Thread."
+                widths={[720, 1100, 2210]}
+                sizes="(max-width: 900px) 88vw, 40vw"
+              loading="eager"
+              />
+              <figcaption>{hoot.language.caption}</figcaption>
+            </figure>
+          </div>
+          <div class="decision">
+            <span class="mono">The trade-off</span>
+            <p>{hoot.language.effect}</p>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(8)}</span>
+        </section>
+
+        <!-- 08 / Outcome -->
+        <section class="slide" aria-label={`Slide 9 of ${TOTAL}: outcome`}>
+          <span class="mono kicker">Outcome</span>
+          <h2 class="head">{hoot.outcome.head}</h2>
+          <div class="stats">
+            {
+              hoot.outcome.stats.map((s) => (
+                <div class="stat">
+                  <span class="stat-num">{s.value}</span>
+                  <span class="stat-label">{s.label}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="two-col--pair pair-shots">
+            <figure class="shot">
+              <img src={shots.concepts} alt={alts.concepts} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.outcome.captions[0]}</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src={shots.shipped} alt={alts.shipped} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.outcome.captions[1]}</figcaption>
+            </figure>
+          </div>
+          <p class="footnote meta">{hoot.outcome.footnote}</p>
+          <a class="store-link" href={hoot.store.href} target="_blank" rel="noopener">
+            <span>{hoot.store.label}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" /></svg>
+          </a>
+          <span class="mono slide-index" aria-hidden="true">{idx(9)}</span>
+        </section>
+
+        <!-- 09 / Close -->
+        <section class="slide" aria-label={`Slide 10 of ${TOTAL}: close`}>
+          <span class="mono kicker">What this proves for {hoot.client}</span>
+          <blockquote class="statement">{hoot.closing}</blockquote>
+          <div class="sign-off">
+            <span class="name">Goran Babarogić</span>
+            <span class="meta">{hoot.role} · babarogic.com</span>
+          </div>
+          <div class="contact-row">
+            <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+            <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(10)}</span>
+        </section>
+      </div>
+
+      <!-- Presenter chrome -->
+      <div class="hud">
+        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+        </button>
+        <span class="mono counter" data-counter>01 / 09</span>
+        <button type="button" class="hud-btn" data-next aria-label="Next slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+        </button>
+      </div>
+      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+      <span class="sr-live" aria-live="polite" data-live></span>
+    </main>
+
+    <style>
+      .deck-body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--color-page);
+      }
+      .deck {
+        position: relative;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+      .track {
+        display: flex;
+        height: 100%;
+        width: 100%;
+        transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+        will-change: transform;
+      }
+      .slide {
+        position: relative;
+        flex: 0 0 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        /* the bottom pad clears the HUD so a tall slide never scrolls its last
+           line under the pill */
+        padding: clamp(48px, 6vw, 88px) clamp(28px, 5.5vw, 96px) clamp(96px, 10vh, 128px);
+        box-sizing: border-box;
+        /* dense frames (the system, the outcome) on a short laptop screen would
+           otherwise clip — let the slide itself scroll rather than the deck */
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .kicker {
+        color: var(--color-accent);
+        letter-spacing: 0.12em;
+      }
+      /* the research frame carries a heading, a lede, three moments AND a wide
+         artefact — it needs a slightly tighter rhythm to clear a 900px laptop */
+      .slide--dense { gap: 14px; }
+      /* .slide is a flex column, so by default a too-tall frame SQUASHES its
+         children instead of scrolling — blocks then paint over each other and
+         scrollHeight still reports a clean fit. Never shrink: a frame that does
+         not fit must say so by scrolling. */
+      .slide > * { flex-shrink: 0; }
+
+      /* the way out — fixed opposite the slide index, quiet until wanted */
+      .back {
+        position: fixed;
+        top: clamp(28px, 4vw, 44px);
+        left: clamp(28px, 5.5vw, 96px);
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 450;
+        letter-spacing: -0.005em;
+        color: var(--color-muted);
+        transition: color 0.15s ease;
+      }
+      .back:hover { color: var(--color-ink); }
+      .back-arrow {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
+      }
+      .back:hover .back-arrow { transform: translateX(-3px); }
+      .slide-index {
+        position: absolute;
+        top: clamp(28px, 4vw, 44px);
+        right: clamp(28px, 5.5vw, 96px);
+        color: var(--color-muted);
+      }
+
+      /* ---- type ---- */
+      .big {
+        font-size: clamp(30px, 4vw, 60px);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        font-weight: 500;
+        max-width: 18ch;
+        margin: 0;
+      }
+      .head {
+        font-size: clamp(24px, 2.6vw, 38px);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        font-weight: 500;
+        max-width: 22ch;
+        margin: 0;
+      }
+      .lede {
+        font-size: clamp(16px, 1.5vw, 20px);
+        line-height: 1.55;
+        color: var(--color-ink-2);
+        max-width: 54ch;
+        margin: 0;
+      }
+      .statement {
+        font-size: clamp(26px, 3.6vw, 54px);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        font-weight: 500;
+        max-width: 24ch;
+        margin: 0;
+        border: 0;
+        padding: 0;
+      }
+
+      /* ---- title slide ---- */
+      .slide-title { gap: 22px; }
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px clamp(28px, 4vw, 56px);
+        margin: 12px 0 0;
+        padding-top: 24px;
+        border-top: 1px solid var(--color-line);
+      }
+      .meta-item { margin: 0; }
+      .meta-item dt { margin-bottom: 5px; }
+      .meta-item dd {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 450;
+        letter-spacing: -0.01em;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* ---- two-column bodies ---- */
+      .two-col {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: clamp(28px, 4vw, 64px);
+        align-items: start;
+        min-height: 0;
+      }
+      /* the screenshot IS the argument on these frames, so the media column
+         takes the larger share — at parity the product UI reads as a thumbnail */
+      .two-col--media {
+        align-items: center;
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+      .two-col--pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(20px, 2.4vw, 32px);
+        align-items: start;
+        min-height: 0;
+      }
+      /* a list that is itself a column starts level with the heading beside it */
+      .two-col > .points { margin-top: 0; }
+      /* The text side of a split is its own stack. Without this the heading and
+         its lede butt together — every type element in here carries margin: 0,
+         so the only thing that can space them is the column's own gap. */
+      .two-col > div,
+      .two-col--media > div {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .two-col > div > .points { margin-top: 2px; }
+
+      /* ---- lists ---- */
+      .points {
+        list-style: none;
+        margin: 16px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-width: 52ch;
+      }
+      .points li {
+        position: relative;
+        padding-left: 26px;
+        font-size: clamp(15px, 1.35vw, 18px);
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+      .points li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.6em;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-accent);
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 46ch;
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 10px;
+        font-size: clamp(15px, 1.35vw, 18px);
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+      .step-num {
+        color: var(--color-accent);
+        padding-top: 0.35em;
+      }
+
+      /* ---- the four trust primitives ----
+         The system frame is the one place a 4-up is right: these are peers,
+         not a sequence, and the point is that they read as one set.
+         Grouped the way the site groups everything else — a hairline over the
+         column, a mono label, then the content. No card, no fill: the rule
+         does the grouping and the whitespace does the rest. */
+      .primitives {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(20px, 2.4vw, 38px);
+      }
+      .primitive {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 14px;
+        border-top: 1px solid var(--color-line);
+      }
+      /* the research frame reuses the same row, three up instead of four */
+      .primitives--three { grid-template-columns: repeat(3, 1fr); }
+      /* the pit is the one that decided the rest — accent rule, same as .opt--chosen */
+      .primitive--key { border-top-color: var(--color-accent); }
+      .primitive-kind { color: var(--color-accent); }
+      .primitive-name {
+        font-size: clamp(16px, 1.5vw, 19px);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      .primitive-note {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--color-ink-2);
+      }
+
+      /* ---- rejected / chosen ----
+         Both options carry a word, not just a colour — the accent edge is
+         reinforcement for the sighted reader, never the only signal. */
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(20px, 2.4vw, 38px);
+        margin-top: 4px;
+      }
+      .opt {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding-top: 14px;
+        border-top: 1px solid var(--color-line);
+      }
+      /* what was chosen is marked by its rule and its label, not by a fill */
+      .opt--chosen { border-top-color: var(--color-accent); }
+      .opt-badge { color: var(--color-muted); }
+      .opt--chosen .opt-badge { color: var(--color-accent); }
+      .opt-title {
+        margin: 0;
+        font-size: clamp(15px, 1.4vw, 18px);
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      .opt-note {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+
+      /* ---- the three language deliverables ---- */
+      .deliverables {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(20px, 2.4vw, 38px);
+        max-width: 1000px;
+      }
+      /* beside a tall artefact the three run down the column instead of across */
+      .deliverables--stack {
+        grid-template-columns: 1fr;
+        gap: clamp(14px, 1.6vw, 20px);
+        max-width: 46ch;
+      }
+      .deliverable {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding-top: 14px;
+        border-top: 1px solid var(--color-line);
+      }
+      .deliverable-title {
+        font-size: clamp(15px, 1.4vw, 18px);
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      .deliverable-note {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--color-ink-2);
+      }
+
+      /* ---- screenshots ---- */
+      .shot {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      /* Every HOOT board is 4:3, and these columns are wide — sizing the box to
+         the column and fitting the image inside it hangs a beige bar off each
+         side. Let the image set its own width instead, so the hairline border
+         hugs the artwork and the frame reads as one object. */
+      .shot img {
+        display: block;
+        /* .shot is a flex column, so the default `stretch` was forcing the
+           image to the full column width while max-height clamped its height —
+           every board came out squashed. `start` lets width stay auto, so the
+           image keeps its own 4:3 and the border hugs it. */
+        align-self: start;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 58vh;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
+      }
+      .pair-shots .shot img { max-height: 30vh; }
+      /* a landscape artefact that IS the frame's argument — let it run wide and
+         take the height it needs to stay readable. Heights are tuned so these
+         two frames still fit a 900px-tall laptop without scrolling. */
+      .shot--wide img { max-height: 38vh; max-width: min(100%, 1180px); }
+      /* a near-square artefact in a side column would otherwise eat the frame */
+      .shot--tall img { max-height: 35vh; }
+      .shot figcaption {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--color-muted);
+        max-width: 46ch;
+      }
+
+      /* ---- decision callout ----
+         Same label-then-content pattern as everything above, with the rule in
+         accent because this is the frame's emphasis. A tinted, left-barred box
+         is not a thing this site does. */
+      .decision {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 15px;
+        border-top: 1px solid var(--color-accent);
+        max-width: 70ch;
+      }
+      .decision .mono { color: var(--color-accent); }
+      .decision p {
+        margin: 0;
+        font-size: clamp(15px, 1.4vw, 18px);
+        line-height: 1.55;
+        color: var(--color-ink-2);
+      }
+      /* as a grid column it fills the column rather than stopping at 70ch */
+      .two-col > .decision { max-width: none; }
+
+      /* ---- outcome stats ---- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(20px, 2.4vw, 40px);
+        max-width: 1000px;
+      }
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 15px;
+        border-top: 1px solid var(--color-line);
+      }
+      .stat-num {
+        font-size: clamp(32px, 3.4vw, 48px);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-weight: 500;
+        color: var(--color-accent);
+      }
+      .stat-label {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--color-ink-2);
+      }
+      .footnote {
+        margin: 0;
+        max-width: 74ch;
+        line-height: 1.5;
+      }
+
+      /* The frame claims it shipped; this is the receipt. Underlined rather
+         than coloured so it reads as a link on a projector too. */
+      .store-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        align-self: start;
+        font-size: 14px;
+        font-weight: 450;
+        letter-spacing: -0.005em;
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+        text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+        transition: text-decoration-color 0.15s ease;
+      }
+      .store-link:hover { text-decoration-color: var(--color-accent); }
+      .store-link svg {
+        width: 12px;
+        height: 12px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ---- close ---- */
+      .sign-off {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-top: 20px;
+        padding-top: 22px;
+        border-top: 1px solid var(--color-line);
+        max-width: 46ch;
+      }
+      .sign-off .name {
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .contact-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .contact-row :global(.btn) { font-size: 14px; padding: 11px 18px; }
+
+      /* ---- progress + presenter chrome ---- */
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--color-line);
+        z-index: 10;
+      }
+      .progress-bar {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--color-accent);
+        transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .hud {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 10px;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--color-page) 78%, transparent);
+        backdrop-filter: blur(6px);
+        z-index: 10;
+      }
+      .hud-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--color-line-strong);
+        background: transparent;
+        color: var(--color-ink);
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .hud-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .hud-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+      .hud-btn:disabled { opacity: 0.3; cursor: default; }
+      .counter { min-width: 56px; text-align: center; color: var(--color-ink-2); }
+
+      .hint {
+        position: fixed;
+        bottom: 32px;
+        right: 28px;
+        color: var(--color-muted);
+        opacity: 0.7;
+        transition: opacity 0.4s ease;
+        z-index: 10;
+      }
+      .hint.faded { opacity: 0; }
+
+      /* announced, never drawn — the counter is visual, this is its spoken twin */
+      .sr-live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ---- short ----
+         Images are capped in vh so they shrink with the viewport, but the copy
+         does not — on a 800px-tall laptop the frames run over by 15–35px. Pull
+         the chrome in rather than shrinking the artefacts any further. */
+      @media (max-height: 860px) and (min-width: 901px) {
+        .slide {
+          padding-top: clamp(32px, 4.2vw, 60px);
+          padding-bottom: 84px;
+          gap: 14px;
+        }
+        .slide--dense { gap: 11px; }
+        .shot img { max-height: 46vh; }
+        .shot--wide img { max-height: 34vh; }
+        .shot--tall img { max-height: 30vh; }
+        .pair-shots .shot img { max-height: 26vh; }
+        /* beside a shrunken artefact the stacked column becomes the tall one */
+        .deliverables--stack { gap: 11px; }
+        .deliverable,
+        .primitive { padding-top: 10px; }
+      }
+
+      /* ---- narrow ---- */
+      @media (max-width: 1100px) {
+        .primitives { grid-template-columns: 1fr 1fr; }
+        .primitives--three { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 900px) {
+        .two-col,
+        .two-col--media,
+        .two-col--pair,
+        .compare,
+        .deliverables { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: 1fr; gap: 10px; }
+        .stat { flex-direction: row; align-items: baseline; gap: 14px; padding: 16px 18px; }
+        .stat-num { font-size: 32px; }
+        .shot img { max-height: 34vh; }
+        .pair-shots .shot img { max-height: 24vh; }
+        .slide { justify-content: flex-start; gap: 16px; }
+        .hint { display: none; }
+      }
+      @media (max-width: 560px) {
+        .primitives { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track,
+        .progress-bar,
+        .back-arrow { transition: none; }
+      }
+    </style>
+
+    <script>
+      const track = document.querySelector<HTMLElement>('[data-track]')!;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const counter = document.querySelector<HTMLElement>('[data-counter]')!;
+      const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+      const hint = document.querySelector<HTMLElement>('[data-hint]')!;
+      const live = document.querySelector<HTMLElement>('[data-live]')!;
+      const prevBtn = document.querySelector<HTMLButtonElement>('[data-prev]')!;
+      const nextBtn = document.querySelector<HTMLButtonElement>('[data-next]')!;
+      const total = slides.length;
+      let i = 0;
+
+      const pad = (n: number) => String(n).padStart(2, '0');
+
+      function render() {
+        track.style.transform = `translateX(-${i * 100}%)`;
+        counter.textContent = `${pad(i + 1)} / ${pad(total)}`;
+        bar.style.width = `${((i + 1) / total) * 100}%`;
+        prevBtn.disabled = i === 0;
+        nextBtn.disabled = i === total - 1;
+        /* Off-screen slides are still in the DOM and still reachable by
+           keyboard and screen reader, which turns one frame into nine. inert
+           takes them out of both trees; the on-screen one comes back in. */
+        slides.forEach((s, n) => s.toggleAttribute('inert', n !== i));
+        // a slide left mid-scroll should come back from the top next time
+        slides[i].scrollTop = 0;
+        if (i > 0) hint.classList.add('faded');
+      }
+      const go = (n: number) => {
+        const next = Math.max(0, Math.min(total - 1, n));
+        if (next === i) return;
+        i = next;
+        render();
+        live.textContent = `Slide ${i + 1} of ${total}: ${slides[i].querySelector('h1, h2, blockquote')?.textContent ?? ''}`;
+      };
+
+      nextBtn.addEventListener('click', () => go(i + 1));
+      prevBtn.addEventListener('click', () => go(i - 1));
+
+      /* Back means "back" when there is somewhere on the site to go back TO —
+         otherwise the href stands, so a pasted link never dead-ends. */
+      const back = document.querySelector<HTMLAnchorElement>('[data-back]')!;
+      back.addEventListener('click', (e) => {
+        const from = document.referrer;
+        if (from && new URL(from).origin === location.origin && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            go(i + 1);
+            break;
+          case 'ArrowLeft':
+          case 'PageUp':
+            e.preventDefault();
+            go(i - 1);
+            break;
+          case 'Home':
+            go(0);
+            break;
+          case 'End':
+            go(total - 1);
+            break;
+          case 'f':
+          case 'F':
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
+            break;
+        }
+      });
+
+      /* Swipe — the link gets sent to people who will open it on a phone, and
+         there is no keyboard there. Horizontal intent only, so a slide that
+         scrolls vertically still scrolls. */
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      track.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+        },
+        { passive: true },
+      );
+      track.addEventListener(
+        'touchend',
+        (e) => {
+          if (!tracking) return;
+          tracking = false;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+          go(dx < 0 ? i + 1 : i - 1);
+        },
+        { passive: true },
+      );
+
+      render();
+    </script>
+  </body>
+</html>
