@@ -14,9 +14,11 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft))
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const experience = [
-  { role: 'Senior Product Designer', org: 'Independent / nicey.studio', span: '2022 — Present' },
-  { role: 'Product Designer', org: '[Company]', span: '2020 — 2022' },
-  { role: 'UI / Product Designer', org: '[Agency]', span: '2018 — 2020' },
+  { role: 'Co-Founder', org: 'Nicey', span: '2016 — Present' },
+  { role: 'Design Systems Engineer', org: 'Clerky', span: '2026 — Present' },
+  { role: 'Product Designer, Design Systems Engineer', org: 'QBench', span: '2025 — Present' },
+  { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — 2026' },
+  { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
 ---
 
