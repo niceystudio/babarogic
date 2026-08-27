@@ -1,6 +1,5 @@
 ---
 import Button from './Button.astro';
-import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   /** Float the bar over the content below (homepage hero) instead of sitting
@@ -16,7 +15,6 @@ const { overlay = false } = Astro.props;
       Goran Babarogić
     </a>
     <div class="bar-end">
-      <ThemeToggle />
       <Button onclick="window.dispatchEvent(new Event('open-intake'))">
         Start a project
       </Button>

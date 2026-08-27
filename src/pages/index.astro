@@ -4,7 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 
@@ -32,10 +31,10 @@ const experience = [
 
     <div class="wrap hero-content">
       <div class="hero-lead">
-        <span class="hero-name">Goran Babarogić</span>
-        <h1 class="hero-head">
+        <h1 class="hero-name">Goran Babarogić — Product Designer &amp; Design Systems Engineer</h1>
+        <h2 class="hero-head">
           Designing 0→1 products and the systems that scale them.
-        </h1>
+        </h2>
       </div>
       <p class="hero-sub">
         Partnering with founders and product teams to take products from zero to launch.
@@ -48,10 +47,10 @@ const experience = [
           <p class="foot-status" data-status-root>
             <span class="status-dot" aria-hidden="true"></span>
             <span class="meta foot-status-text">
-              <span data-local-time>--:--</span> Novi Sad · <span data-availability>8:00–21:00</span>
+              <span data-local-time>--:--</span> Novi Sad<span class="status-sep"> · </span><span
+                data-availability>8:00–21:00</span>
             </span>
           </p>
-          <ThemeToggle />
         </span>
       </div>
     </div>
@@ -168,8 +167,13 @@ const experience = [
      leads from the left edge, and the byline + sub copy sit in the narrow
      column on the right. Same two track widths, reversed. */
   .hero-content {
+    /* The right column here is running copy, not one of the editorial grid's
+       labels, so it widens past --label-col when there's room and hands the
+       space back as the sheet tightens — by 880px it is the plain 200px
+       label column again, which is what the narrow range was tuned around. */
+    --hero-sub-col: clamp(var(--label-col), 33.3vw - 93px, 260px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--label-col);
+    grid-template-columns: minmax(0, 1fr) var(--hero-sub-col);
     column-gap: var(--label-gap);
     align-items: start;
     padding-top: 48px;
@@ -185,14 +189,21 @@ const experience = [
        — the two line-heights (1.04 vs 1.6) put the baseline at a different
        offset from the box bottom at every step of the clamp. */
     align-self: last baseline;
+    /* the heading sizes off this column's own width — see .hero-head */
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: start;
     gap: 14px;
   }
   .hero-name {
+    /* the page's h1 — carries the name and the role for search, but stays the
+       small label it looks like. Everything the h1/h2 base rule would impose
+       (500 weight, 1.25 leading, -0.02em tracking) is restated here at the
+       label's own values, so the tag change is invisible on screen. */
     font-size: 14px;
     font-weight: 550;
+    line-height: 1.6;
     letter-spacing: -0.01em;
   }
   .hero-sub {
@@ -202,16 +213,24 @@ const experience = [
     font-size: 14px;
     line-height: 1.6;
     color: var(--color-ink-2);
-    max-width: 24ch;
+    /* even lines rather than a full measure and a one-word last line — same
+       treatment the heading gets, and the reason the column can be sized for
+       the block instead of for where the text happens to break */
+    text-wrap: balance;
+    /* above the column's own width, so --hero-sub-col is what sets the
+       measure; this only guards the single-column range below 820px */
+    max-width: 30ch;
   }
   .hero-head {
-    /* exactly two lines across the desktop range (empirically fit). The sheet
-       caps at --sheet-max, so above ~1060px the heading column is a fixed
-       670px and 52px is the largest size that still breaks in two; below that
-       the column tracks the viewport, hence the vw slope. The 34px floor is
+    /* exactly two lines across the desktop range. What decides that is this
+       column's width, not the viewport's — the two stopped being in step once
+       --hero-sub-col started flexing — so the size is a share of the column
+       itself (cqw against .hero-lead). 7.8cqw is the largest share that still
+       breaks in two: 52px at the old 670px column, ~48px at the 611px one it
+       gets when the sub column is at full width. The 34px floor is still
        reached right as the grid collapses at 820px, so mobile is free to wrap
        to as many lines as it needs. */
-    font-size: clamp(34px, 7.3vw - 26px, 52px);
+    font-size: clamp(34px, 7.8cqw, 52px);
     line-height: 1.04;
     letter-spacing: -0.035em;
     /* even out the two lines rather than leaving a long/short pair */
@@ -257,33 +276,88 @@ const experience = [
   @media (prefers-reduced-motion: reduce) {
     .foot-status.is-available .status-dot { animation: none; }
   }
-  /* time + place and the theme switch travel together on the right */
+  /* time + place, in the same column as the sub copy above. The row is
+     space-between, so pinning this box to the sub column's width puts its
+     right edge on the sheet edge and its left edge exactly where .hero-sub
+     starts — the two read as one column without .hero-foot having to repeat
+     the grid (it stays a flex row, which is what the ≤640 wrap needs). */
   .foot-meta {
     display: inline-flex;
     align-items: center;
+    width: var(--hero-sub-col);
+    /* the status line is one line, always. Where the column is at its 200px
+       floor it is ~1px too narrow for it, and the column is not the thing to
+       widen — the sub copy is tuned to it. So the block keeps its own text as
+       a floor and gives up the last pixel of alignment there rather than
+       wrapping "Available now" onto a second line. */
+    min-width: max-content;
     gap: 16px;
   }
 
   @media (max-width: 820px) {
+    /* One screen, whatever the device. Stacked, the copy is tall enough that a
+       band sized off the viewport (52vh) pushed the CTA under the fold on most
+       phones. So the hero becomes the viewport box — minus the sheet's gap and
+       hairline above it — and the band takes what the copy leaves rather than
+       a share of its own. The pixel field has a ResizeObserver on the canvas,
+       so any height it lands on is fine. svh, not vh: vh on iOS Safari is the
+       tall viewport with the browser UI retracted, which is exactly the case
+       where the bottom of the hero would be behind the toolbar. */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - var(--sheet-gap) - 1px);
+      min-height: calc(100svh - var(--sheet-gap) - 1px);
+    }
+    .hero-band {
+      flex: 1 0 auto;
+      /* the floor wins on short viewports — better a hero that runs a little
+         past the fold than a band squashed to a stripe */
+      height: 140px;
+    }
     .hero-content {
       grid-template-columns: 1fr;
       row-gap: 18px;
       padding-top: 40px;
     }
     .hero-sub { max-width: 34ch; }
+    /* one column now — nothing above to line up with, so the status block
+       goes back to hugging its text */
+    .foot-meta { width: auto; }
     .hero-foot { margin-top: 56px; }
   }
   @media (max-width: 640px) {
-    /* CTA keeps the top line; time, place and the switch wrap to their own
-       row beneath it, spread to the full width */
+    /* CTA and the status stay on one row here too — the row just tightens.
+       Phone width can't hold the button and the status on a single line, so
+       the status is the one that gives: it drops its max-content floor and
+       wraps to two lines against the right edge, which reads as a block
+       beside the button rather than a second row under it. */
     .hero-foot {
-      flex-wrap: wrap;
-      row-gap: 14px;
+      gap: 16px;
+    }
+    .hero-foot > .btn {
+      flex: none;
     }
     .foot-meta {
-      order: 2;
-      flex-basis: 100%;
-      justify-content: space-between;
+      min-width: 0;
+      justify-content: flex-end;
+    }
+    /* One line is the requirement, and the widest availability string ("Back
+       Monday at 8:00") is 46px past what a 375px phone leaves beside the CTA.
+       So the phone keeps the half that is always the same width — the clock
+       and the place — and lets the dot carry the state it is already there to
+       carry: green and pulsing when open, muted when not. Clipped rather than
+       display:none, so the words are still read out. */
+    .status-sep,
+    .foot-status [data-availability] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   /* Capabilities */

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { EMAIL } from '../consts';
 
 /**
  * Multi-step client intake modal.
@@ -14,7 +15,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
  * the words they already typed still reach someone.
  */
 const FORM_ENDPOINT = 'https://formspree.io/f/REPLACE_ME';
-const RECEIVING_EMAIL = 'goran@nicey.studio';
+const RECEIVING_EMAIL = EMAIL;
 const CAL_URL = 'https://cal.com/babarogic';
 
 /** false while FORM_ENDPOINT is still the placeholder */

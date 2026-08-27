@@ -4,31 +4,28 @@ import { TZ_COORDS } from './tz-coords';
  * Daylight-driven theming.
  *
  * The site is light while the sun is up where the visitor is, and dark from
- * 30 minutes before sunset until sunrise. A manual override ('light' / 'dark')
- * is remembered in localStorage; 'auto' hands control back to the sky.
+ * 30 minutes before sunset until sunrise. The sky is the only input — there is
+ * no manual override and nothing is remembered between visits.
  *
  * This has to run BEFORE first paint (otherwise the page flashes cream at
  * night), so it ships as an inline blocking <script> in the document head
  * rather than a bundled module. Everything it needs — the zone table and the
- * solar maths — lives inside the one function below, and it publishes a small
- * API on `window.__theme` for the toggle in the header to drive.
+ * solar maths — lives inside the one function below, and it publishes what
+ * it decided on `window.__theme` for anything that wants to read along.
  *
  * Written as a real function and serialised with `.toString()` so it stays
  * type-checked and lint-visible instead of being a string blob.
  */
 
-export type ThemeMode = 'auto' | 'light' | 'dark';
 export type Resolved = 'light' | 'dark';
 
 export interface ThemeInfo {
-  /** What the user asked for. */
-  mode: ThemeMode;
   /** What is actually painted right now. */
   resolved: Resolved;
   /** Local sunrise / sunset today, ms epoch — null inside the polar circles. */
   sunrise: number | null;
   sunset: number | null;
-  /** When auto flips to dark: 30 min before sunset. */
+  /** When the site flips to dark: 30 min before sunset. */
   duskAt: number | null;
   /** Next automatic flip, ms epoch. */
   nextChangeAt: number | null;
@@ -42,8 +39,6 @@ declare global {
   interface Window {
     __theme?: {
       get(): ThemeInfo;
-      set(mode: ThemeMode): void;
-      cycle(): ThemeMode;
     };
   }
 }
@@ -58,27 +53,16 @@ function themeBoot(table: string, duskLead: number, themeColor: Record<string, s
   // re-runs it, keep the first instance and its timer.
   if (window.__theme) return;
 
-  const KEY = 'theme-mode';
   const root = document.documentElement;
   const DAY = 86400000;
 
-  const read = (): string => {
-    try {
-      const v = localStorage.getItem(KEY);
-      return v === 'light' || v === 'dark' ? v : 'auto';
-    } catch {
-      return 'auto';
-    }
-  };
-
-  const write = (mode: string) => {
-    try {
-      if (mode === 'auto') localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, mode);
-    } catch {
-      /* private mode — the choice just won't survive a reload */
-    }
-  };
+  // Visitors who pinned light or dark back when a toggle existed would stay
+  // pinned forever with no way to undo it. Clear the stale key on sight.
+  try {
+    localStorage.removeItem('theme-mode');
+  } catch {
+    /* private mode — nothing was stored to begin with */
+  }
 
   /** Where the visitor is, near enough: IANA zone → lat/lon. */
   const locate = () => {
@@ -180,22 +164,20 @@ function themeBoot(table: string, duskLead: number, themeColor: Record<string, s
     });
   };
 
-  let info: Record<string, unknown> = { mode: 'auto', resolved: 'light' };
+  let info: Record<string, unknown> = { resolved: 'light' };
   let timer = 0;
 
   const apply = () => {
-    const mode = read();
     const now = Date.now();
     const sky = daylight(now);
-    const resolved = mode === 'auto' ? (sky.resolved as string) : mode;
+    const resolved = sky.resolved as string;
 
     root.dataset.theme = resolved;
     root.style.colorScheme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', themeColor[resolved]);
 
-    info = Object.assign({ mode: mode, resolved: resolved }, sky);
-    if (mode !== 'auto') info.nextChangeAt = null;
+    info = Object.assign({}, sky);
 
     // Re-check at the next flip, but never sleep longer than 15 minutes so a
     // laptop waking from suspend corrects itself quickly.
@@ -206,24 +188,11 @@ function themeBoot(table: string, duskLead: number, themeColor: Record<string, s
     try {
       window.dispatchEvent(new CustomEvent('themechange', { detail: info }));
     } catch {
-      /* no CustomEvent — the toggle just won't live-update */
+      /* no CustomEvent — the canvases just won't repaint on the flip */
     }
   };
 
-  window.__theme = {
-    get: () => info as never,
-    set: (mode: string) => {
-      write(mode);
-      apply();
-    },
-    cycle: () => {
-      const order = ['auto', 'light', 'dark'];
-      const next = order[(order.indexOf(read()) + 1) % order.length];
-      write(next);
-      apply();
-      return next as never;
-    },
-  } as never;
+  window.__theme = { get: () => info as never } as never;
 
   apply();
   document.addEventListener('visibilitychange', () => {

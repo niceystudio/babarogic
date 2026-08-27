@@ -1,7 +1,8 @@
 ---
-import { CAL_URL, GITHUB_USER } from '../consts';
+import { CAL_URL, EMAIL, GITHUB_USER } from '../consts';
 import Button from './Button.astro';
 import PixelSphere from './PixelSphere.astro';
+import ToptalBadge from './ToptalBadge.astro';
 
 const year = new Date().getFullYear();
 const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
@@ -12,11 +13,10 @@ const indexLinks = [
   { label: 'Activity', href: '/#activity' },
 ];
 const elsewhere = [
-  { label: 'Email', href: 'mailto:goran@nicey.studio' },
-  { label: 'LinkedIn', href: 'https://linkedin.com/in/babarogic' },
+  { label: 'Email', href: `mailto:${EMAIL}` },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/babarogic/' },
   { label: 'GitHub', href: `https://github.com/${GITHUB_USER}` },
-  { label: 'X', href: 'https://x.com/' },
-  { label: 'Contra', href: 'https://contra.com/' },
+  { label: 'Contra', href: 'https://contra.com/babarogic' },
 ];
 ---
 
@@ -76,6 +76,10 @@ const elsewhere = [
       <div class="foot-col">
         <span class="mono col-label">Stack</span>
         <p class="stack-list meta">{stack.join(' · ')}</p>
+      </div>
+      <div class="foot-col foot-badge">
+        <span class="mono col-label">Vetted</span>
+        <ToptalBadge />
       </div>
     </div>
 
@@ -155,7 +159,7 @@ const elsewhere = [
 
   .foot-cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     gap: 32px;
     margin-top: 72px;
     padding-top: 28px;
@@ -175,6 +179,15 @@ const elsewhere = [
     line-height: 1.9;
   }
 
+  /* the badge sits in the colophon row as a fourth, credential column — its
+     drop shadow needs room below, so the row's bottom margin absorbs it */
+  .foot-badge {
+    gap: 14px;
+    /* the badge throws a 28/50 blue shadow; without this the haze would wash
+       across the hairline rule under the colophon row */
+    padding-bottom: 44px;
+  }
+
   .foot-bottom {
     display: flex;
     justify-content: space-between;
@@ -188,6 +201,10 @@ const elsewhere = [
     .foot-grid { grid-template-columns: 1fr; }
     .foot-visual { min-height: 280px; }
     .foot-persons { padding-top: 36px; }
+  }
+  @media (max-width: 960px) {
+    .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .foot-badge { grid-column: 1 / -1; margin-top: 24px; }
   }
   @media (max-width: 720px) {
     .foot-cols { grid-template-columns: 1fr 1fr; }
