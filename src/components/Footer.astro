@@ -159,7 +159,7 @@ const elsewhere = [
 
   .foot-cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 32px;
     margin-top: 72px;
     padding-top: 28px;
@@ -183,9 +183,9 @@ const elsewhere = [
      drop shadow needs room below, so the row's bottom margin absorbs it */
   .foot-badge {
     gap: 14px;
-    /* the badge throws a 28/50 blue shadow; without this the haze would wash
-       across the hairline rule under the colophon row */
-    padding-bottom: 44px;
+    /* the badge throws a blue shadow that scales with it; without this the
+       haze would wash across the hairline rule under the colophon row */
+    padding-bottom: 28px;
   }
 
   .foot-bottom {
@@ -202,7 +202,9 @@ const elsewhere = [
     .foot-visual { min-height: 280px; }
     .foot-persons { padding-top: 36px; }
   }
-  @media (max-width: 960px) {
+  /* A quarter of the row stops being wider than the badge itself at about
+     876px; drop the badge to its own row before it can spill into the gap. */
+  @media (max-width: 900px) {
     .foot-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .foot-badge { grid-column: 1 / -1; margin-top: 24px; }
   }
