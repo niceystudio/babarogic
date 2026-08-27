@@ -12,6 +12,10 @@
  * Interactive: click anywhere in the host to send a ripple — an expanding ring
  * that lifts the cells into brighter colour as it passes. Auto ripples fire on
  * an interval. Pauses offscreen; static under prefers-reduced-motion.
+ *
+ * Deliberately self-contained: the production hero carries its own copy of
+ * the field math. The /playground tool runs on src/lib/pixel-field.ts — keep
+ * the two in sync by hand when the brand pattern itself changes.
  */
 interface Props {
   /** density of the value-noise lattice — match roughly to the host's aspect */

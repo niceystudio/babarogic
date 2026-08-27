@@ -12,8 +12,9 @@ export default defineConfig({
   integrations: [
     react(),
     mdx(),
-    // Keep the private presenter deck out of the public sitemap.
-    sitemap({ filter: (page) => !page.includes('/present') }),
+    // Keep the private presenter deck and the studio-only playground out of
+    // the public sitemap.
+    sitemap({ filter: (page) => !page.includes('/present') && !page.includes('/playground') }),
   ],
   vite: {
     plugins: [tailwindcss()],

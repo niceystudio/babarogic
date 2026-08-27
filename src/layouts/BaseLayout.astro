@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import IntakeModal from '../components/IntakeModal.tsx';
 import { THEME_BOOT } from '../lib/theme-boot';
+import { EMAIL } from '../consts';
 import { Agentation } from 'agentation';
 
 const isDev = import.meta.env.DEV;
@@ -20,6 +21,10 @@ interface Props {
   /** Hide the top nav entirely (homepage — the hero band runs to the very top
       and the primary CTA lives in the hero instead). */
   showHeader?: boolean;
+  /** Hide the footer (about + contact) — studio tool pages like /playground. */
+  showFooter?: boolean;
+  /** Widen the sheet — workspace pages that need room (the playground). */
+  wide?: boolean;
 }
 
 const {
@@ -29,6 +34,8 @@ const {
   type = 'website',
   overlayHeader = false,
   showHeader = true,
+  showFooter = true,
+  wide = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -41,7 +48,7 @@ const personLd = {
   jobTitle: 'Product Designer',
   description: 'Product designer specializing in 0→1 products and design systems.',
   url: Astro.site?.href,
-  email: 'goran@nicey.studio',
+  email: EMAIL,
   sameAs: ['https://linkedin.com/in/babarogic'],
 };
 ---
@@ -72,6 +79,17 @@ const personLd = {
 
     <meta name="theme-color" content="#faf8f2" />
 
+    {/* Proxima Nova, for the Toptal badge in the footer only. Loaded via the
+        print-media swap so a third-party stylesheet never blocks first paint. */}
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://use.typekit.net/kmj5qkr.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript><link rel="stylesheet" href="https://use.typekit.net/kmj5qkr.css" /></noscript>
+
     {/* Resolves light/dark from the visitor's local sunset before first paint. */}
     <script is:inline set:html={THEME_BOOT} />
 
@@ -81,12 +99,12 @@ const personLd = {
   </head>
   <body>
     <a href="#main" class="sr-only">Skip to content</a>
-    <div class="sheet">
+    <div class:list={['sheet', { 'sheet--wide': wide }]}>
       {showHeader && <Header overlay={overlayHeader} />}
       <main id="main">
         <slot />
       </main>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
 
     <IntakeModal client:only="react" />
@@ -94,6 +112,9 @@ const personLd = {
     {isDev && <Agentation client:only="react" />}
 
     <style is:global>
+      .sheet--wide {
+        --sheet-max: 1560px;
+      }
       .sr-only {
         position: absolute;
         width: 1px;

@@ -3,10 +3,22 @@
   "configurations": [
     {
       "name": "babarogic-dev",
-      "runtimeExecutable": "C:\\Users\\gbaba\\Documents\\Projects\\babarogic\\.claude\\dev-server.cmd",
+      "runtimeExecutable": "C:/Users/babar/Documents/Projects/babarogic/.claude/dev-server.cmd",
       "runtimeArgs": [],
       "port": 4323,
       "autoPort": true
+    },
+    {
+      "name": "babarogic-preview",
+      "runtimeExecutable": "C:/Users/babar/Documents/Projects/babarogic/.claude/preview-server.cmd",
+      "runtimeArgs": [],
+      "port": 4324
+    },
+    {
+      "name": "pixel-video-render",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/Users/babar/AppData/Local/Temp/claude/C--Users-babar-Documents-Projects-babarogic/790f777a-378f-46e1-9f77-b85d28eb9b7b/scratchpad/pixel-video/server.js"],
+      "port": 5177
     }
   ]
 }
