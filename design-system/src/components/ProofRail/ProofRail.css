@@ -1,0 +1,345 @@
+/* Ported from ProofRail.astro.
+   Sits inside the document column with the same section chrome as the rest of
+   the case page — mono label row, hairline top rule. */
+
+.rail-section {
+  --slide-w: 88%;
+  --slide-gap: var(--spacing-14px);
+  /* TOKEN GAP: the lightbox scrim is intentionally dark in BOTH themes, so it
+     cannot read from --color-desk (which is near-white in light mode). The
+     source app hardcoded #0c0b08 — the dark-mode desk value — for the same
+     reason. Wants a semantic `color/scrim` token that does not flip by mode. */
+  --zoom-scrim: #0c0b08;
+  margin: var(--spacing-48px) 0 0;
+  padding: var(--spacing-24px) 0 0;
+  border-top: var(--spacing-1px) solid var(--color-line);
+}
+
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-24px);
+  margin-bottom: var(--spacing-16px);
+}
+
+.rail-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-10px);
+  flex-shrink: 0;
+}
+.rail-count {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--spacing-4px);
+}
+.rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-34px);
+  height: var(--spacing-34px);
+  padding: 0;
+  background: transparent;
+  border: var(--spacing-1px) solid var(--color-line-strong);
+  border-radius: var(--radius-999px);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.rail-btn svg {
+  width: var(--fontsize-14px);
+  height: var(--fontsize-14px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail-btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.rail-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* the track — the next slide peeks at the edge so it reads as scrollable */
+.rail {
+  display: flex;
+  gap: var(--slide-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail:focus-visible {
+  outline-offset: -2px;
+}
+/* snapping is turned off mid-drag so the track tracks the pointer 1:1, then
+   turned back on so the release settles on a slide */
+.rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--slide-w);
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: var(--spacing-1px) solid var(--color-line);
+  border-radius: var(--radius-12px);
+  overflow: hidden;
+  background: var(--color-surface);
+  scroll-snap-align: start;
+  cursor: zoom-in;
+  transition: border-color 0.2s ease;
+}
+/* the last slide can never reach the start edge, so let it snap to the end
+   one — otherwise mandatory snapping refuses to scroll all the way over */
+.slide:last-child {
+  scroll-snap-align: end;
+}
+.slide:hover {
+  border-color: var(--color-line-strong);
+}
+.slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.slide:hover .slide-img {
+  transform: scale(1.02);
+}
+.slide-pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.slide-pending .mono {
+  color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+/* the "01" chip — same squared pixel language as the hero pillars */
+.slide-index {
+  position: absolute;
+  left: var(--spacing-12px);
+  top: var(--spacing-12px);
+  padding: var(--spacing-4px) var(--spacing-7px);
+  background: var(--color-page);
+  color: var(--color-ink-2);
+  border: var(--spacing-1px) solid var(--color-line-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the grouped caption index — one block of text instead of a caption per
+   slide; the active row follows the scroll */
+.cap-list {
+  display: grid;
+  margin-top: var(--spacing-16px);
+  border-top: var(--spacing-1px) solid var(--color-line);
+}
+.cap-row {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: var(--spacing-16px);
+  align-items: baseline;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: var(--spacing-1px) solid var(--color-line);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  transition: color 0.15s ease;
+}
+.cap-list.has-labels .cap-row {
+  grid-template-columns: 26px 110px 1fr;
+}
+.cap-num,
+.cap-label {
+  color: inherit;
+}
+.cap-num {
+  font-variant-numeric: tabular-nums;
+}
+.cap-text {
+  max-width: 58ch;
+}
+.cap-row:hover {
+  color: var(--color-ink-2);
+}
+.cap-row.is-active {
+  color: var(--color-ink-2);
+}
+.cap-row.is-active .cap-num,
+.cap-row.is-active .cap-label {
+  color: var(--color-ink);
+}
+
+@media (max-width: 640px) {
+  .rail-section {
+    --slide-gap: var(--spacing-10px);
+  }
+  .cap-list.has-labels .cap-row {
+    grid-template-columns: 26px 1fr;
+  }
+  .cap-list.has-labels .cap-label {
+    display: none;
+  }
+}
+
+/* ---- lightbox ---- */
+.zoom {
+  width: min(1200px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: var(--spacing-1px) solid var(--color-line-strong);
+  border-radius: 14px;
+  background: var(--color-page);
+  color: var(--color-ink);
+  overflow: visible;
+}
+/* re-declared here as well: ::backdrop only inherits from its originating
+   element in newer engines, and a modal <dialog> is top-layer either way */
+.zoom {
+  --zoom-scrim: #0c0b08;
+}
+.zoom::backdrop {
+  background: color-mix(in srgb, var(--zoom-scrim, #0c0b08) 72%, transparent);
+  backdrop-filter: blur(2px);
+}
+.zoom[open] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-8px);
+  padding: var(--fontsize-14px);
+}
+
+.zoom-figure {
+  min-width: 0;
+  margin: 0;
+}
+.zoom-img {
+  width: 100%;
+  max-height: calc(100vh - 150px);
+  object-fit: contain;
+  border-radius: var(--radius-8px);
+  background: var(--color-surface);
+  cursor: zoom-out;
+}
+.zoom-pending {
+  aspect-ratio: 16 / 10;
+  max-height: calc(100vh - 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-8px);
+}
+.zoom-caption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-12px);
+  margin-top: var(--spacing-12px);
+  padding: 0 var(--spacing-2px);
+  font-size: var(--fontsize-14px);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+.zoom-caption .mono {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-arrow,
+.zoom-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--color-page);
+  border: var(--spacing-1px) solid var(--color-line-strong);
+  border-radius: var(--radius-999px);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.zoom-arrow svg,
+.zoom-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zoom-arrow {
+  width: 38px;
+  height: 38px;
+}
+.zoom-arrow svg {
+  width: 15px;
+  height: 15px;
+}
+.zoom-arrow:hover:not(:disabled),
+.zoom-close:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.zoom-arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.zoom-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: var(--spacing-32px);
+  height: var(--spacing-32px);
+  z-index: 1;
+}
+.zoom-close svg {
+  width: var(--spacing-12px);
+  height: var(--spacing-12px);
+}
+
+@media (max-width: 640px) {
+  .zoom[open] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--spacing-12px);
+  }
+  /* on small screens the arrows sit under the image instead of beside it */
+  .zoom-arrow {
+    display: none;
+  }
+  .zoom-close {
+    top: var(--spacing-6px);
+    right: var(--spacing-6px);
+    background: color-mix(in srgb, var(--color-page) 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-img,
+  .slide:hover .slide-img {
+    transition: none;
+    transform: none;
+  }
+}

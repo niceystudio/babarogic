@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "updatedAt": "2026-08-17T13:19:40.675Z",
+  "components": {
+    "Button": {
+      "status": "ported",
+      "notes": "Renders <a> when href is set, <button> otherwise. .btn styles lifted out of global.css into Button.css and tokenized. Variants primary/ghost plus the real external-link call site.",
+      "storyFile": "src/components/Button/Button.stories.tsx",
+      "updatedAt": "2026-08-17T13:19:14.304Z"
+    },
+    "BaseLayout": {
+      "status": "skipped",
+      "notes": "App shell template, not a design-system component: owns <head>, meta/SEO, the inline theme-boot script and the .sheet wrapper. Belongs to the Astro app. The .sheet surface itself is a candidate to extract later as a Surface primitive.",
+      "updatedAt": "2026-08-17T13:19:26.248Z"
+    },
+    "Section": {
+      "status": "ported",
+      "notes": "Editorial section shell: sticky mono label rail + content column. Uses --label-col/--label-gap tokens. Astro slot became children.",
+      "storyFile": "src/components/Section/Section.stories.tsx",
+      "updatedAt": "2026-08-17T13:19:14.430Z"
+    },
+    "ThemeToggle": {
+      "status": "ported",
+      "notes": "Three-state cycle auto/light/dark ported to React state. The app's daylight maths (theme-boot.ts, window.__theme) is deliberately NOT ported - autoResolvesTo prop stands in. Source app hides the button until html[data-theme] proves JS ran; the port is always visible. Architecture note flags this as a Toggle specialization.",
+      "storyFile": "src/components/ThemeToggle/ThemeToggle.stories.tsx",
+      "updatedAt": "2026-08-17T13:19:16.827Z"
+    },
+    "ContributionGraph": {
+      "status": "pending",
+      "notes": "Fetches the GitHub contribution graph from the jogruber proxy API at runtime. Needs its data lifted to a prop (with a fixture) before it can live in a workshop - otherwise every story hits the network. Good candidate for a generic Heatmap primitive.",
+      "updatedAt": "2026-08-17T13:19:33.082Z"
+    },
+    "Footer": {
+      "status": "pending",
+      "notes": "Site chrome composing Button. Same reasoning as Header - port after the primitives settle.",
+      "updatedAt": "2026-08-17T13:19:28.949Z"
+    },
+    "Header": {
+      "status": "pending",
+      "notes": "Site chrome that composes Button + ThemeToggle. Deliberately deferred until those two primitives settle, so it is assembled from the design system rather than re-implemented alongside it.",
+      "updatedAt": "2026-08-17T13:19:28.364Z"
+    },
+    "IntakeModal": {
+      "status": "pending",
+      "notes": "Already React, so the cheapest remaining port. Held back deliberately: the architecture pass flags it as an intake USAGE of a generic Modal. Build Modal as the primitive first, then re-express intake as a recipe on it - porting it as-is would bake the UI-kit smell into the system.",
+      "updatedAt": "2026-08-17T13:19:35.320Z"
+    },
+    "PixelField": {
+      "status": "pending",
+      "notes": "Decorative generative art (animated pixel field), not general-purpose UI. Low design-system value - port only if the site's visual signature needs to be reusable. Note the name is not a form Field despite the architecture pass reading it that way.",
+      "updatedAt": "2026-08-17T13:19:40.427Z"
+    },
+    "PixelSphere": {
+      "status": "pending",
+      "notes": "Decorative generative art, same reasoning as PixelField. Not a design-system primitive.",
+      "updatedAt": "2026-08-17T13:19:40.675Z"
+    },
+    "ProofRail": {
+      "status": "ported",
+      "notes": "Drag/snap carousel + lightbox. Inline <script> rewritten as React state/refs, keeping the pending-index guard, the drag threshold and the end-snap behaviour. Decoupled from astro:assets - plain src/zoomSrc strings instead of ImageMetadata + build-time getImage. TOKEN GAP: the lightbox scrim must stay dark in BOTH modes, so it cannot read --color-desk; kept as a local --zoom-scrim until a semantic color/scrim token exists. Architecture note flags this as a Rail specialization.",
+      "storyFile": "src/components/ProofRail/ProofRail.stories.tsx",
+      "updatedAt": "2026-08-17T13:19:24.133Z"
+    },
+    "WorkList": {
+      "status": "pending",
+      "notes": "Content-collection driven like WorkTeaser, so the same decoupling applies. Architecture pass flags it as a List specialization - decide with the user whether WorkList and WorkTeaser collapse into one List primitive with two densities.",
+      "updatedAt": "2026-08-17T13:19:37.440Z"
+    },
+    "WorkTeaser": {
+      "status": "ported",
+      "notes": "Decoupled from astro:content - CollectionEntry replaced with a plain WorkTeaserProject type. Both copy branches (client-backed vs self-directed) and the pending-cover placeholder covered by stories.",
+      "storyFile": "src/components/WorkTeaser/WorkTeaser.stories.tsx",
+      "updatedAt": "2026-08-17T13:19:18.522Z"
+    }
+  }
+}

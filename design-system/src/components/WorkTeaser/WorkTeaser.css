@@ -1,0 +1,95 @@
+/* Ported from WorkTeaser.astro — the homepage "trailer" list. */
+
+.teaser {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.teaser-row {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-24px);
+  padding: var(--spacing-22px);
+  margin-inline: -22px;
+  border-radius: var(--radius-12px);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease;
+}
+.teaser-row:hover {
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+}
+
+.teaser-cover {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-8px);
+  overflow: hidden;
+  border: var(--spacing-1px) solid var(--color-line);
+  background: var(--color-surface);
+}
+.teaser-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.teaser-row:hover .teaser-cover img {
+  transform: scale(1.04);
+}
+
+/* hero shot pending — hold the slot rather than collapse the row */
+.teaser-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+
+.teaser-text {
+  display: grid;
+  gap: var(--spacing-10px);
+}
+
+.teaser-outcome {
+  font-size: clamp(var(--fontsize-16px), 1.9vw, 19px);
+  line-height: 1.35;
+  letter-spacing: var(--spacing-neg-0-015em);
+  font-weight: 500;
+  max-width: 40ch;
+  color: var(--color-ink);
+}
+
+.teaser-name {
+  font-size: 13px;
+  color: var(--color-muted);
+  letter-spacing: var(--spacing-neg-0-01em);
+}
+
+.teaser-all {
+  display: inline-block;
+  margin-top: var(--spacing-24px);
+  font-size: var(--fontsize-14px);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .teaser-row {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-14px);
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teaser-row,
+  .teaser-cover img {
+    transition: none;
+  }
+  .teaser-row:hover .teaser-cover img {
+    transform: none;
+  }
+}

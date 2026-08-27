@@ -1,0 +1,72 @@
+/* Ported from ThemeToggle.astro.
+   In the source app the button is display:none until html[data-theme] proves
+   the boot script ran (progressive enhancement). In the workshop React owns
+   the state, so it is always visible — the visual states are identical. */
+
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-34px);
+  height: var(--spacing-34px);
+  padding: 0;
+  border: var(--spacing-1px) solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.theme-toggle:hover {
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.theme-toggle .icon {
+  display: block;
+  width: var(--spacing-16px);
+  height: var(--spacing-16px);
+  position: relative;
+}
+.theme-toggle .icon svg {
+  position: absolute;
+  inset: 0;
+  width: var(--spacing-16px);
+  height: var(--spacing-16px);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* the sun is the resting state; the moon takes over after dusk */
+.theme-toggle .i-moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.7);
+}
+.theme-toggle[data-resolved='dark'] .i-sun {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.7);
+}
+.theme-toggle[data-resolved='dark'] .i-moon {
+  opacity: 1;
+  transform: none;
+}
+
+/* the small dot under the icon means the sky is still driving */
+.theme-toggle[data-mode='auto']::after {
+  content: '';
+  position: absolute;
+  bottom: var(--spacing-4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .icon svg {
+    transition: none;
+  }
+}

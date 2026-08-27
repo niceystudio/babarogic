@@ -1,0 +1,53 @@
+/* The editorial section shell: a sticky mono label in the left rail, content
+   in the wide column, hairline rule on top. Ported from Section.astro. */
+
+.section {
+  padding: var(--spacing-72px) 0;
+  border-top: var(--spacing-1px) solid var(--color-line);
+}
+@media (min-width: 768px) {
+  .section {
+    padding: 104px 0;
+  }
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: var(--label-col) minmax(0, 1fr);
+  gap: var(--spacing-36px) var(--label-gap);
+  align-items: start;
+}
+
+.section-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-7px);
+  position: sticky;
+  top: 104px;
+}
+
+.section-title {
+  font-size: clamp(20px, 2.4vw, var(--fontsize-26px));
+  letter-spacing: var(--spacing-neg-0-02em);
+  line-height: 1.15;
+  max-width: 24ch;
+  margin-bottom: var(--spacing-28px);
+  font-weight: 500;
+}
+
+/* .section-content — content owns its own inner layout */
+
+@media (max-width: 820px) {
+  .section-grid {
+    /* minmax(0, …) so wide content (e.g. the contribution graph) scrolls
+       inside its own box instead of stretching the page */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-22px);
+  }
+  .section-aside {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-10px);
+    position: static;
+  }
+}
