@@ -1,0 +1,383 @@
+---
+/* ------------------------------------------------------------------ *
+ * /present/hoot — the HOOT case study, as a deck.
+ *
+ * Sibling of /present/flyr: same track, same keys (→ / ← / Space, F for
+ * fullscreen), same swipe, same nine-frame discipline. It has to work in
+ * two modes — driven live in the room, and clicked through alone by
+ * someone who was sent the link — so every frame stands without narration.
+ *
+ * Cut from a 17-slide source deck down to 9. The spine is three trade-offs;
+ * the process, collaboration and scope-cut frames were argument-free and
+ * did not survive the cut. Content lives in src/deck/hoot.ts.
+ *
+ * noindex, and /present is filtered out of the sitemap in astro.config.
+ * ------------------------------------------------------------------ */
+import '@fontsource-variable/geist';
+import '../../styles/global.css';
+import { Image } from 'astro:assets';
+import { hoot } from '../../deck/hoot';
+import { CAL_URL, EMAIL } from '../../consts';
+import Button from '../../components/Button.astro';
+
+/* The working artefacts, straight out of the Portfolio Figma. Local, so these
+   three go through the build optimiser and survive a bad conference network —
+   unlike the Contra-hosted shots below. */
+import journeyMia from '../../assets/deck/hoot/journey-mia.webp';
+import emptyStates from '../../assets/deck/hoot/empty-states.webp';
+import canopyFlow from '../../assets/deck/hoot/canopy-flow.webp';
+
+/* The rest are still hosted on Contra — plain <img> instead of astro:assets,
+   since a remote source cannot go through the build-time optimizer without a
+   fetch. That makes seven of the ten images depend on a third-party CDN being
+   up mid-presentation. Move them into src/assets/deck/hoot/ and switch to
+   <Image>, as above, to close that off. */
+const shots = {
+  personas: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/ewhcg2dsyk95yh3u0joi.webp',
+  system: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/pvot5cqlqzntmtcqn9vg.webp',
+  nest: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/taya2b4gm1z1psvc0zcb.webp',
+  signup: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/kavgyy3iysq1eeuoab9r.webp',
+  map: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/zns2celwocp47dxmgcxx.webp',
+  concepts: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/k72koac1b7hrfq9ebqfc.webp',
+  shipped: 'https://media.contra.com/image/upload/fl_progressive/q_auto:best/uslerrwpurnlcs2yednt.webp',
+};
+
+const alts = {
+  personas:
+    'Four HOOT personas laid out as journey maps across discover, adapt, daily use and level up, each with an emotional curve beneath it.',
+  system:
+    'The HOOT reward model diagrammed: how a verified check-in converts into Wingspan, Eggs and Feathers.',
+  nest: 'A HOOT Nest profile showing the owner’s Wingspan level, earned Feathers and the places they have actually visited.',
+  signup:
+    'The HOOT sign-up flow across three screens: social login, a generated handle offered in place of the real name, then Feather selection.',
+  map: 'The HOOT map with a Canopy open: boundary on the map, live member count and a short vibe summary of who is inside.',
+  concepts: 'Four in-app concept cards teaching Canopy, Feathers, Echo and Conversation.',
+  shipped: 'Shipped HOOT screens across map, Canopy, Deals and profile.',
+};
+
+const metaRow = [
+  { k: 'Client', v: hoot.meta.client },
+  { k: 'Role', v: hoot.meta.role },
+  { k: 'Engagement', v: hoot.meta.engagement },
+  { k: 'Platform', v: hoot.meta.platform },
+];
+
+const [identity, coldStart] = hoot.tradeoffs;
+
+const TOTAL = 10;
+const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>HOOT — Goran Babarogić</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://media.contra.com" crossorigin />
+  </head>
+  <body class="deck-body">
+    <div class="progress"><span class="progress-bar" data-bar></span></div>
+
+    <a class="back" href={hoot.back.href} data-back>
+      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <span>{hoot.back.label}</span>
+    </a>
+
+    <main class="deck" id="deck">
+      <div class="track" data-track>
+        <!-- 01 / Title -->
+        <section class="slide slide-title" aria-label={`Slide 1 of ${TOTAL}: title`}>
+          <span class="mono kicker">Case study · {hoot.meta.client} · prepared for {hoot.client}</span>
+          <h1 class="big">{hoot.title}</h1>
+          <p class="lede">{hoot.lede}</p>
+
+          <div class="tools">
+            {hoot.tags.map((t) => <span class="tag">{t}</span>)}
+          </div>
+          <dl class="meta-row">
+            {
+              metaRow.map((m) => (
+                <div class="meta-item">
+                  <dt class="mono">{m.k}</dt>
+                  <dd>{m.v}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <span class="mono slide-index" aria-hidden="true">{idx(1)}</span>
+        </section>
+
+        <!-- 02 / Context -->
+        <section class="slide" aria-label={`Slide 2 of ${TOTAL}: context`}>
+          <span class="mono kicker">Context</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{hoot.context.head}</h2>
+              <ul class="points">
+                {hoot.context.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+            <figure class="shot">
+              <img src={shots.personas} alt={alts.personas} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.context.caption}</figcaption>
+            </figure>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(2)}</span>
+        </section>
+
+        <!-- 03 / Role -->
+        <section class="slide" aria-label={`Slide 3 of ${TOTAL}: my role`}>
+          <span class="mono kicker">My role</span>
+          <h2 class="head">{hoot.role_slide.head}</h2>
+          <div class="two-col">
+            <ol class="steps">
+              {
+                hoot.role_slide.steps.map((s, i) => (
+                  <li>
+                    <span class="mono step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{s}</span>
+                  </li>
+                ))
+              }
+            </ol>
+            <div class="decision">
+              <span class="mono">The real constraint</span>
+              <p>{hoot.role_slide.constraint}</p>
+            </div>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(3)}</span>
+        </section>
+
+        <!-- 04 / What research changed -->
+        <section class="slide slide--dense" aria-label={`Slide 4 of ${TOTAL}: what research changed`}>
+          <span class="mono kicker">What research changed</span>
+          <h2 class="head">{hoot.research.head}</h2>
+          <p class="lede">{hoot.research.lede}</p>
+          <ul class="primitives primitives--three">
+            {
+              hoot.research.moments.map((m) => (
+                <li class={m.key ? 'primitive primitive--key' : 'primitive'}>
+                  <span class="mono primitive-kind">{m.kind}</span>
+                  <span class="primitive-name">{m.name}</span>
+                  <span class="primitive-note">{m.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <figure class="shot shot--wide">
+            <Image
+              src={journeyMia}
+              alt="Mia's customer journey map: four phases across the top, an emotional curve dipping before the first Echo, and a behaviour row scoring motivation, prompt and ability at every step."
+              widths={[900, 1400, 2095]}
+              sizes="(max-width: 900px) 88vw, 78vw"
+              loading="eager"
+            />
+            <figcaption>{hoot.research.caption}</figcaption>
+          </figure>
+          <span class="mono slide-index" aria-hidden="true">{idx(4)}</span>
+        </section>
+
+        <!-- 05 / The system -->
+        <section class="slide" aria-label={`Slide 5 of ${TOTAL}: the trust system`}>
+          <span class="mono kicker">System before UI</span>
+          <h2 class="head">{hoot.system.head}</h2>
+          <p class="lede">{hoot.system.lede}</p>
+          <ul class="primitives">
+            {
+              hoot.system.primitives.map((p) => (
+                <li class="primitive">
+                  <span class="mono primitive-kind">{p.kind}</span>
+                  <span class="primitive-name">{p.name}</span>
+                  <span class="primitive-note">{p.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="two-col--pair pair-shots">
+            <figure class="shot">
+              <img src={shots.system} alt={alts.system} width="1600" height="1200" decoding="async" />
+            </figure>
+            <figure class="shot">
+              <img src={shots.nest} alt={alts.nest} width="1600" height="1200" decoding="async" />
+            </figure>
+          </div>
+          <p class="footnote meta">{hoot.system.caption}</p>
+          <span class="mono slide-index" aria-hidden="true">{idx(5)}</span>
+        </section>
+
+        <!-- 05 / Trade-off 01 · Identity -->
+        <section class="slide" aria-label={`Slide 6 of ${TOTAL}: trade-off, identity`}>
+          <span class="mono kicker">{identity.kicker}</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{identity.head}</h2>
+              <p class="lede">{identity.lede}</p>
+              <div class="compare">
+                <div class="opt">
+                  <span class="mono opt-badge">Rejected</span>
+                  <h3 class="opt-title">{identity.rejected.title}</h3>
+                  <p class="opt-note">{identity.rejected.note}</p>
+                </div>
+                <div class="opt opt--chosen">
+                  <span class="mono opt-badge">Chosen</span>
+                  <h3 class="opt-title">{identity.chosen.title}</h3>
+                  <p class="opt-note">{identity.chosen.note}</p>
+                </div>
+              </div>
+            </div>
+            <figure class="shot">
+              <img src={shots.signup} alt={alts.signup} width="1600" height="1200" decoding="async" />
+              <figcaption>{identity.caption}</figcaption>
+            </figure>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(6)}</span>
+        </section>
+
+        <!-- 06 / Trade-off 02 · Cold start -->
+        <section class="slide slide--dense" aria-label={`Slide 7 of ${TOTAL}: trade-off, cold start`}>
+          <span class="mono kicker">{coldStart.kicker}</span>
+          <div class="two-col two-col--media">
+            <div>
+              <h2 class="head">{coldStart.head}</h2>
+              <p class="lede">{coldStart.lede}</p>
+              <div class="compare">
+                <div class="opt">
+                  <span class="mono opt-badge">Rejected</span>
+                  <h3 class="opt-title">{coldStart.rejected.title}</h3>
+                  <p class="opt-note">{coldStart.rejected.note}</p>
+                </div>
+                <div class="opt opt--chosen">
+                  <span class="mono opt-badge">Chosen</span>
+                  <h3 class="opt-title">{coldStart.chosen.title}</h3>
+                  <p class="opt-note">{coldStart.chosen.note}</p>
+                </div>
+              </div>
+            </div>
+            <figure class="shot shot--tall">
+              <Image
+                src={emptyStates}
+                alt="The HOOT homepage designed in both states: a column of empty modules reading “No HootMates yet”, “Nothing live within 2 mi”, “No paths active right now”, beside the same modules populated with Canopies, Paths and Deals."
+                widths={[720, 1100, 2210]}
+                sizes="(max-width: 900px) 88vw, 42vw"
+              loading="eager"
+              />
+              <figcaption>{coldStart.caption}</figcaption>
+            </figure>
+          </div>
+          <div class="decision">
+            <span class="mono">A small finding, a large effect</span>
+            <p>{coldStart.effect}</p>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(7)}</span>
+        </section>
+
+        <!-- 07 / Trade-off 03 · Language -->
+        <section class="slide slide--dense" aria-label={`Slide 8 of ${TOTAL}: trade-off, design system`}>
+          <span class="mono kicker">{hoot.language.kicker}</span>
+          <h2 class="head">{hoot.language.head}</h2>
+          <p class="lede">{hoot.language.lede}</p>
+          <div class="two-col two-col--media">
+            <ul class="deliverables deliverables--stack">
+              {
+                hoot.language.deliverables.map((d) => (
+                  <li class="deliverable">
+                    <span class="deliverable-title">{d.title}</span>
+                    <span class="deliverable-note">{d.note}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <figure class="shot shot--tall">
+              <Image
+                src={canopyFlow}
+                alt="The Canopy journey mapped as a working flow diagram — screens, decision points and branches — overlaid with handwritten red queries, including whether a feature should be called a Conversation or a Thread."
+                widths={[720, 1100, 2210]}
+                sizes="(max-width: 900px) 88vw, 40vw"
+              loading="eager"
+              />
+              <figcaption>{hoot.language.caption}</figcaption>
+            </figure>
+          </div>
+          <div class="decision">
+            <span class="mono">The trade-off</span>
+            <p>{hoot.language.effect}</p>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(8)}</span>
+        </section>
+
+        <!-- 08 / Outcome -->
+        <section class="slide" aria-label={`Slide 9 of ${TOTAL}: outcome`}>
+          <span class="mono kicker">Outcome</span>
+          <h2 class="head">{hoot.outcome.head}</h2>
+          <div class="stats">
+            {
+              hoot.outcome.stats.map((s) => (
+                <div class="stat">
+                  <span class="stat-num">{s.value}</span>
+                  <span class="stat-label">{s.label}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="two-col--pair pair-shots">
+            <figure class="shot">
+              <img src={shots.concepts} alt={alts.concepts} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.outcome.captions[0]}</figcaption>
+            </figure>
+            <figure class="shot">
+              <img src={shots.shipped} alt={alts.shipped} width="1600" height="1200" decoding="async" />
+              <figcaption>{hoot.outcome.captions[1]}</figcaption>
+            </figure>
+          </div>
+          <p class="footnote meta">{hoot.outcome.footnote}</p>
+          <a class="store-link" href={hoot.store.href} target="_blank" rel="noopener">
+            <span>{hoot.store.label}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" /></svg>
+          </a>
+          <span class="mono slide-index" aria-hidden="true">{idx(9)}</span>
+        </section>
+
+        <!-- 09 / Close -->
+        <section class="slide" aria-label={`Slide 10 of ${TOTAL}: close`}>
+          <span class="mono kicker">What this proves for {hoot.client}</span>
+          <blockquote class="statement">{hoot.closing}</blockquote>
+          <div class="sign-off">
+            <span class="name">Goran Babarogić</span>
+            <span class="meta">{hoot.role} · babarogic.com</span>
+          </div>
+          <div class="contact-row">
+            <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+            <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
+          </div>
+          <span class="mono slide-index" aria-hidden="true">{idx(10)}</span>
+        </section>
+      </div>
+
+      <!-- Presenter chrome -->
+      <div class="hud">
+        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+        </button>
+        <span class="mono counter" data-counter>01 / 09</span>
+        <button type="button" class="hud-btn" data-next aria-label="Next slide">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+        </button>
+      </div>
+      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+      <span class="sr-live" aria-live="polite" data-live></span>
+    </main>
+
+    <style>
+      /* The deck shell lives in src/styles/deck.css so /present/hoot and
+         /present/hoot-2 cannot drift apart. Frame-specific rules only here. */
+      @import "../../styles/deck.css";
+    </style>
+
+    <script>
+      import "../../scripts/deck";
+    </script>
+  </body>
+</html>
