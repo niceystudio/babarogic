@@ -28,6 +28,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="lab-grid">
       <form class="panel" id="controls">
         <fieldset>
+          <legend class="mono">PRESETS</legend>
+          <label>Preset
+            <select name="preset">
+              <option value="">—</option>
+              <optgroup label="Brand" id="preset-builtins"></optgroup>
+              <optgroup label="Saved" id="preset-saved"></optgroup>
+            </select>
+          </label>
+          <span class="row">
+            <input type="text" name="presetName" placeholder="Preset name" />
+            <button type="button" id="save-preset">Save</button>
+          </span>
+          <div class="row">
+            <button type="button" id="delete-preset">Delete saved</button>
+            <button type="button" id="reset-defaults">Reset all</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend class="mono">PATTERN</legend>
           <label>Mode
             <select name="mode">
@@ -116,6 +135,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <button type="button" id="png2">PNG 2×</button>
           </div>
           <div class="row">
+            <button type="button" id="copy-svg">Copy SVG</button>
+            <button type="button" id="dl-svg">SVG file</button>
+          </div>
+          <p class="hint">SVG pastes into Figma as editable cells — add text there.</p>
+          <div class="row">
             <button type="button" id="copy-json">Copy params</button>
             <button type="button" id="load-json">Load params</button>
           </div>
@@ -180,6 +204,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .panel button:hover { background: var(--color-surface); }
   .row { display: flex; gap: 8px; }
+  .hint { font-size: 12px; color: var(--color-muted); margin: 0; line-height: 1.4; }
   .row > * { flex: 1; }
   .row > #dice { flex: 0 0 auto; }
   [data-only] { display: none; }
@@ -295,6 +320,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       title: 'Designing 0→1 products and the systems that scale them.',
     };
 
+    // ---- persistence & presets ----
+    const KEY_LAST = 'field:last';
+    const KEY_PRESETS = 'field:presets';
+    const DEFAULTS: Params = JSON.parse(JSON.stringify(p));
+    try {
+      const saved = localStorage.getItem(KEY_LAST);
+      if (saved) Object.assign(p, JSON.parse(saved));
+    } catch {}
+    const saveLast = () => {
+      try { localStorage.setItem(KEY_LAST, JSON.stringify(p)); } catch {}
+    };
+    const loadSaved = (): Record<string, Partial<Params>> => {
+      try { return JSON.parse(localStorage.getItem(KEY_PRESETS) || '{}'); } catch { return {}; }
+    };
+
+    // Validated brand recipes from the cover set. Applied over current state,
+    // so text and anything a patch doesn't mention carries through.
+    const BUILTINS: { id: string; name: string; patch: Partial<Params> }[] = [
+      { id: 'cover-drift-light', name: 'Cover · drift light', patch: { mode: 'drift', theme: 'light', bg: '#f3f0e9', w: 1600, h: 1200, seed: 101, cell: 36, gap: 1, shift: 0.18, featherOn: true } },
+      { id: 'cover-drift-dark', name: 'Cover · drift dark', patch: { mode: 'drift', theme: 'glow', bg: '#1e1d18', w: 1600, h: 1200, seed: 467, cell: 36, gap: 1, shift: 0.18, featherOn: true } },
+      { id: 'cover-rings-light', name: 'Cover · rings light', patch: { mode: 'rings', theme: 'light', bg: '#f3f0e9', w: 1600, h: 1200, seed: 701, cell: 36, gap: 1, shift: 0.18, epicenter: { x: 0.62, y: 0.42 }, wavelength: 95, decay: 950 } },
+      { id: 'cover-rings-dark', name: 'Cover · rings dark', patch: { mode: 'rings', theme: 'glow', bg: '#1e1d18', w: 1600, h: 1200, seed: 733, cell: 36, gap: 1, shift: 0.18, epicenter: { x: 0.4, y: 0.55 }, wavelength: 95, decay: 780 } },
+      { id: 'cover-drops-light', name: 'Cover · drops light', patch: { mode: 'drops', theme: 'light', bg: '#f3f0e9', w: 1600, h: 1200, seed: 811, cell: 36, gap: 1, shift: 0.18, dropCount: 6, dropMax: 0.27, extraDrops: [] } },
+      { id: 'cover-drops-dark', name: 'Cover · drops dark', patch: { mode: 'drops', theme: 'glow', bg: '#1e1d18', w: 1600, h: 1200, seed: 853, cell: 36, gap: 1, shift: 0.18, dropCount: 6, dropMax: 0.27, extraDrops: [] } },
+      { id: 'linkedin-cover', name: 'LinkedIn cover', patch: { mode: 'drift', theme: 'light', bg: '#f3f0e9', w: 1584, h: 396, seed: 211, cell: 22, gap: 1, shift: 0.18 } },
+      { id: 'linkedin-post', name: 'LinkedIn post', patch: { mode: 'drift', theme: 'light', bg: '#f3f0e9', w: 1200, h: 1200, seed: 229, cell: 28, gap: 1, shift: 0.18 } },
+      { id: 'site-dark', name: 'Site dark drift', patch: { mode: 'drift', theme: 'dark', bg: '#141410', w: 1600, h: 1200, seed: 101, cell: 36, gap: 1, shift: 0.18 } },
+    ];
+
     let field: DriftField;
     const ripples: Ripple[] = [];
     const rebuildField = () => {
@@ -322,20 +376,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     const gains = (mode: 'rings' | 'drops') => MODE_GAIN[mode][p.theme === 'light' ? 'light' : 'dark'];
 
-    // One renderer for preview and export: `scale` multiplies resolution,
-    // all layout math stays in logical (1x) units.
-    function render(ctx: CanvasRenderingContext2D, scale: number, t: number) {
+    // Shared cell iterator — the single source of the per-cell math, consumed
+    // by the canvas renderer AND the SVG exporter so the two can never drift.
+    function forEachCell(
+      t: number,
+      emit: (x: number, y: number, size: number, c: [number, number, number, number], a: number) => void,
+    ) {
       const { w: W, h: H } = p;
       const pal = PALETTES[p.theme];
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.fillStyle = p.bg;
-      ctx.fillRect(0, 0, W, H);
-
       const CELL = p.cell;
       const cols = Math.ceil(W / CELL);
       const rows = Math.ceil(H / CELL);
       const drops = p.mode === 'drops' ? seededDrops() : [];
       const live = p.mode === 'drift' && p.animate && ripples.length > 0;
+      const size = Math.max(2, CELL - p.gap);
 
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
@@ -367,14 +421,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           const c = colorAt(pal.stops, v - p.shift);
           const a = Math.min(1, c[3] * alphaBoost) * (p.featherOn ? feather(px / W, py / H, COVER_FEATHER) : 1);
           if (a < 0.02) continue;
-          ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
-          const size = Math.max(2, CELL - p.gap);
-          ctx.fillRect(cx * CELL, cy * CELL, size, size);
+          emit(cx * CELL, cy * CELL, size, c, a);
         }
       }
+    }
 
-      if (p.textOn) drawText(ctx, W, H, pal);
+    // One renderer for preview and export: `scale` multiplies resolution,
+    // all layout math stays in logical (1x) units.
+    function render(ctx: CanvasRenderingContext2D, scale: number, t: number) {
+      const { w: W, h: H } = p;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, W, H);
+      forEachCell(t, (x, y, size, c, a) => {
+        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+        ctx.fillRect(x, y, size, size);
+      });
+      if (p.textOn) drawText(ctx, W, H, PALETTES[p.theme]);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    // Field as an SVG — every cell a real <rect>, editable after pasting into
+    // Figma. Text is intentionally left out: add it in Figma where it stays
+    // a text layer.
+    function svgString(): string {
+      const parts: string[] = [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${p.w}" height="${p.h}" viewBox="0 0 ${p.w} ${p.h}">`,
+        `<rect width="${p.w}" height="${p.h}" fill="${p.bg}"/>`,
+        `<g>`,
+      ];
+      forEachCell(0, (x, y, size, c, a) => {
+        parts.push(
+          `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="rgb(${c[0]},${c[1]},${c[2]})" fill-opacity="${a.toFixed(3)}"/>`,
+        );
+      });
+      parts.push('</g></svg>');
+      return parts.join('\n');
     }
 
     // Perceived lightness of the current background — text flips ink color
@@ -467,10 +549,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       });
       setRunning(p.mode === 'drift' && p.animate);
       if (!running) draw(0);
+      saveLast();
     };
 
     // ---- controls ----
     const f = form.elements as any;
+
+    // Push params → form (presets, JSON load, first paint after restore).
+    const syncForm = () => {
+      f.mode.value = p.mode;
+      f.theme.value = p.theme;
+      f.bg.value = p.bg ?? PALETTES[p.theme].bg;
+      f.format.value = `${p.w}x${p.h}`;
+      f.seed.value = String(p.seed);
+      f.cell.value = String(p.cell);
+      f.gap.value = String(p.gap ?? 1);
+      f.shift.value = String(p.shift);
+      f.featherOn.checked = p.featherOn;
+      f.animate.checked = p.animate;
+      f.wavelength.value = String(p.wavelength);
+      f.decay.value = String(p.decay);
+      f.dropCount.value = String(p.dropCount);
+      f.dropMax.value = String(p.dropMax);
+      f.textOn.checked = p.textOn;
+      f.label.value = p.label;
+      f.title.value = p.title;
+      form.querySelectorAll('input[type=range]').forEach((r) => {
+        const out = r.closest('label')?.querySelector('output');
+        if (out) out.textContent = (r as HTMLInputElement).value;
+      });
+    };
+
     form.addEventListener('input', () => {
       p.mode = f.mode.value;
       if (f.theme.value !== p.theme) {
@@ -514,6 +623,68 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     document.getElementById('clear-drops')!.addEventListener('click', () => {
       p.extraDrops = [];
       draw(0);
+      saveLast();
+    });
+
+    // ---- presets ----
+    const builtinGroup = document.getElementById('preset-builtins')!;
+    const savedGroup = document.getElementById('preset-saved')!;
+    const refreshPresetOptions = () => {
+      builtinGroup.innerHTML = BUILTINS.map((b) => `<option value="b:${b.id}">${b.name}</option>`).join('');
+      savedGroup.innerHTML = Object.keys(loadSaved())
+        .map((n) => `<option value="s:${encodeURIComponent(n)}">${n}</option>`)
+        .join('');
+    };
+    refreshPresetOptions();
+
+    const applyPatch = (patch: Partial<Params>) => {
+      Object.assign(p, JSON.parse(JSON.stringify(patch)));
+      syncForm();
+      update(true);
+    };
+    (f.preset as HTMLSelectElement).addEventListener('change', () => {
+      const v = f.preset.value as string;
+      if (!v) return;
+      if (v.startsWith('b:')) {
+        const b = BUILTINS.find((x) => 'b:' + x.id === v);
+        if (b) applyPatch(b.patch);
+      } else {
+        const s = loadSaved()[decodeURIComponent(v.slice(2))];
+        if (s) applyPatch(s);
+      }
+    });
+    document.getElementById('save-preset')!.addEventListener('click', () => {
+      const name = (f.presetName.value as string).trim();
+      if (!name) {
+        note.textContent = 'Give the preset a name first.';
+        return;
+      }
+      const all = loadSaved();
+      all[name] = JSON.parse(JSON.stringify(p));
+      try { localStorage.setItem(KEY_PRESETS, JSON.stringify(all)); } catch {}
+      refreshPresetOptions();
+      f.preset.value = 's:' + encodeURIComponent(name);
+      note.textContent = `Saved preset "${name}".`;
+    });
+    document.getElementById('delete-preset')!.addEventListener('click', () => {
+      const v = f.preset.value as string;
+      if (!v.startsWith('s:')) {
+        note.textContent = 'Select a saved preset to delete.';
+        return;
+      }
+      const name = decodeURIComponent(v.slice(2));
+      const all = loadSaved();
+      delete all[name];
+      try { localStorage.setItem(KEY_PRESETS, JSON.stringify(all)); } catch {}
+      refreshPresetOptions();
+      f.preset.value = '';
+      note.textContent = `Deleted "${name}".`;
+    });
+    document.getElementById('reset-defaults')!.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY_LAST); } catch {}
+      applyPatch(DEFAULTS);
+      f.preset.value = '';
+      note.textContent = 'Back to defaults.';
     });
 
     canvas.addEventListener('pointerdown', (e) => {
@@ -526,9 +697,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       } else if (p.mode === 'rings') {
         p.epicenter = { x: x / p.w, y: y / p.h };
         draw(0);
+        saveLast();
       } else if (p.mode === 'drops') {
         p.extraDrops.push({ x: x / p.w, y: y / p.h, r: 0.12 * p.w });
         draw(0);
+        saveLast();
       }
     });
 
@@ -550,42 +723,47 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     document.getElementById('png1')!.addEventListener('click', () => exportPng(1));
     document.getElementById('png2')!.addEventListener('click', () => exportPng(2));
 
+    document.getElementById('copy-svg')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(svgString());
+        note.textContent = 'SVG copied — paste directly into Figma.';
+      } catch {
+        note.textContent = 'Clipboard blocked — use "SVG file" instead.';
+      }
+    });
+    document.getElementById('dl-svg')!.addEventListener('click', () => {
+      const blob = new Blob([svgString()], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `field-${p.mode}-${p.theme}-${p.w}x${p.h}-s${p.seed}.svg`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
     document.getElementById('copy-json')!.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(JSON.stringify(p, null, 2));
-      note.textContent = 'Params copied to clipboard.';
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(p, null, 2));
+        note.textContent = 'Params copied to clipboard.';
+      } catch {
+        note.textContent = 'Clipboard blocked by the browser.';
+      }
     });
     document.getElementById('load-json')!.addEventListener('click', () => {
       const raw = prompt('Paste params JSON:');
       if (!raw) return;
       try {
-        Object.assign(p, JSON.parse(raw));
-        f.mode.value = p.mode;
-        f.theme.value = p.theme;
-        f.bg.value = p.bg ?? PALETTES[p.theme].bg;
-        f.format.value = `${p.w}x${p.h}`;
-        f.seed.value = String(p.seed);
-        f.cell.value = String(p.cell);
-        f.gap.value = String(p.gap ?? 1);
-        f.shift.value = String(p.shift);
-        f.featherOn.checked = p.featherOn;
-        f.animate.checked = p.animate;
-        f.wavelength.value = String(p.wavelength);
-        f.decay.value = String(p.decay);
-        f.dropCount.value = String(p.dropCount);
-        f.dropMax.value = String(p.dropMax);
-        f.textOn.checked = p.textOn;
-        f.label.value = p.label;
-        f.title.value = p.title;
-        update(true);
+        applyPatch(JSON.parse(raw));
       } catch {
         note.textContent = 'Could not parse that JSON.';
       }
     });
 
-    // first paint after fonts so canvas text uses Geist
+    // first paint after fonts so canvas text uses Geist; the form reflects
+    // whatever state was restored from the last session
+    syncForm();
     applySize();
     update(true);
-    document.fonts?.ready.then(() => draw(0));
+    document.fonts?.ready.then(() => { if (!running) draw(0); });
   }
 
   document.addEventListener('astro:page-load', setup);
