@@ -1,0 +1,61 @@
+---
+/**
+ * Nicey's footer. The ask lives in the accent block above it on the page, so
+ * this is only the index: one quiet row of links on ink.
+ */
+import { NICEY_EMAIL } from '../../consts';
+
+const year = new Date().getFullYear();
+const links = [
+  { label: NICEY_EMAIL, href: `mailto:${NICEY_EMAIL}` },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/nicey-studio/' },
+  { label: 'Contra', href: 'https://contra.com/nicey' },
+  { label: 'babarogic.com', href: 'https://babarogic.com' },
+];
+---
+
+<footer class="ny-foot">
+  <div class="ny-foot-in">
+    <span class="mono ny-foot-brand">Nicey · Novi Sad · Remote</span>
+    <nav class="ny-foot-links" aria-label="Elsewhere">
+      {links.map((l) => (
+        <a class="ny-foot-link" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+          {l.label}
+        </a>
+      ))}
+    </nav>
+    <span class="mono">© {year}</span>
+  </div>
+</footer>
+
+<style>
+  .ny-foot {
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+  .ny-foot-in {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    min-height: 64px;
+    padding: 16px var(--ny-pad);
+  }
+  .ny-foot .mono { color: color-mix(in srgb, var(--color-page) 60%, transparent); }
+  .ny-foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-left: auto;
+  }
+  .ny-foot-link {
+    font-size: 13px;
+    color: var(--color-page);
+    opacity: 0.85;
+    transition: opacity 0.15s ease;
+  }
+  .ny-foot-link:hover { opacity: 1; }
+  @media (max-width: 640px) {
+    .ny-foot-links { margin-left: 0; width: 100%; }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+/**
+ * The one component the story builds. A small invoice card: a title, a
+ * status badge, a primary and a ghost action. It appears twice on the stage —
+ * once being assembled from tokens, once side by side with the agent's copy —
+ * so it is a component here rather than markup pasted twice.
+ *
+ * Every colour and shape on it is a token from global.css. That is the point:
+ * nothing on it could be named any other way.
+ */
+interface Props {
+  /** hairline labels on the parts, for the annotated stage */
+  labelled?: boolean;
+  class?: string;
+}
+const { labelled = false, class: className } = Astro.props;
+---
+
+<div class:list={['mock', className, { 'is-labelled': labelled }]} aria-hidden="true">
+  <div class="mock-head">
+    <span class="mock-title">Invoice 1042</span>
+    <span class="mock-badge">Paid</span>
+  </div>
+  <p class="mock-line">Clerky Inc · Due 14 Sep · $4,800.00</p>
+  <div class="mock-actions">
+    <span class="mock-btn mock-btn-primary">Send</span>
+    <span class="mock-btn mock-btn-ghost">Download</span>
+  </div>
+</div>
+
+<style>
+  .mock {
+    width: min(100%, 320px);
+    padding: 20px;
+    background: var(--color-page);
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    user-select: none;
+  }
+  .mock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mock-title {
+    font-size: 15px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+  .mock-badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    background: var(--color-sage);
+    color: var(--color-ink);
+  }
+  .mock-line {
+    font-size: 13px;
+    color: var(--color-muted);
+    letter-spacing: -0.005em;
+  }
+  .mock-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .mock-btn {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .mock-btn-primary {
+    background: var(--color-accent);
+    color: var(--color-page);
+  }
+  .mock-btn-ghost {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+</style>

@@ -1,0 +1,527 @@
+---
+/**
+ * Token wall — the Nicey hero. Fills its positioned parent edge to edge with
+ * a grid of colour cells, each carrying a label.
+ *
+ * It opens in the state a legacy product is actually in: two hundred-odd
+ * near-identical values named eleven different ways. Then it resolves — cell
+ * by cell, left to right — into the handful of semantic tokens they should
+ * have been, and adjacent cells of the same token fuse into one block. The
+ * resolved shape is drawn by the same value noise as the babarogic pixel
+ * field, so the two sites read as one family: there the pattern is paint,
+ * here it is the token layer made visible.
+ *
+ * Interactive: click anywhere in the band to shatter it back into raw values
+ * and watch it resolve again. Auto-replays on an interval while on screen.
+ * Static (resolved) under prefers-reduced-motion. The resolved cells paint
+ * with the live CSS variables, so the sunset theme flip carries through
+ * without a rebuild; only the chaos state holds literal hex, and that is
+ * re-read from the current theme on every shatter.
+ */
+interface Props {
+  /** Resolve on its own after load and replay on an interval. Off, the wall
+      waits to be driven: dispatch `tw:resolve` or `tw:shatter` on the host
+      (the scroll story does this as its chapters arrive). Clicks still work. */
+  auto?: boolean;
+  /** Hide the readout — when the wall is one layer of a larger stage */
+  hud?: boolean;
+}
+const { auto = true, hud = true } = Astro.props;
+---
+
+<div class="token-wall" data-token-wall data-tw-auto={auto ? 'true' : 'false'} data-tw-hud={hud ? 'true' : 'false'}>
+  <div class="tw-grid" data-tw-grid aria-hidden="true"></div>
+  <div class="tw-hud" aria-live="polite" hidden={!hud}>
+    <span class="tw-hud-count"><span data-tw-count>—</span> <span data-tw-unit>values</span></span>
+    <button type="button" class="tw-hud-replay" data-tw-replay>Shuffle</button>
+  </div>
+</div>
+
+<style is:global>
+  /* global on purpose: the cells are created by the script at runtime, so
+     Astro's scoped attribute never lands on them. Every rule is prefixed
+     with .token-wall to keep it from leaking. */
+  .token-wall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: pointer;
+    --tw-fade: 56px;
+  }
+  .token-wall .tw-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    /* cells dissolve toward every edge so the band floats on the page rather
+       than ending in a hard line — same rim as the pixel field */
+    mask-image:
+      linear-gradient(90deg, transparent, #000 var(--tw-fade), #000 calc(100% - var(--tw-fade)), transparent),
+      linear-gradient(180deg, transparent, #000 var(--tw-fade), #000 calc(100% - var(--tw-fade)), transparent);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  .token-wall .tw-cell {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 4px 5px;
+    min-width: 0;
+    background: var(--c);
+    /* in the chaos state every cell is its own island — a hairline on every
+       side. Resolving removes the lines between cells that share a token, so
+       the grid fuses into blocks without moving anything. */
+    box-shadow: inset -1px -1px 0 var(--line-guide);
+    transition: background-color 0.45s ease, box-shadow 0.45s ease;
+  }
+  .token-wall .tw-cell.is-resolved[data-jr] { box-shadow: inset 0 -1px 0 var(--line-guide); }
+  .token-wall .tw-cell.is-resolved[data-jb] { box-shadow: inset -1px 0 0 var(--line-guide); }
+  .token-wall .tw-cell.is-resolved[data-jr][data-jb] { box-shadow: none; }
+  .token-wall .tw-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--color-ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    opacity: 0.85;
+  }
+  /* a resolved region announces its token once, at its top-left cell; the
+     rest of the block is quiet. Chaos labels are on every cell — that is the
+     point of the chaos. */
+  .token-wall .tw-cell.is-resolved .tw-label {
+    opacity: 0;
+  }
+  .token-wall .tw-cell.is-resolved[data-lead] .tw-label {
+    opacity: 1;
+    overflow: visible;
+    max-width: none;
+    color: var(--color-ink);
+    font-weight: 500;
+    animation: tw-pop 0.35s ease;
+  }
+  /* the accent is the one dark cell in the light theme (and the one light
+     cell in the dark one) — its name flips to the page colour to stay legible */
+  .token-wall .tw-cell.is-resolved[data-tok='accent'] .tw-label {
+    color: var(--color-page);
+  }
+  @keyframes tw-pop {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* the readout — bottom-left of the band, in the site's pixel-block register */
+  .token-wall .tw-hud[hidden] { display: none; }
+  .token-wall .tw-hud {
+    position: absolute;
+    left: var(--wrap-pad);
+    bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 10px;
+    background: var(--color-page);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: 5px 5px 0 var(--color-lavender);
+    font-size: 12px;
+    font-weight: 450;
+    letter-spacing: -0.005em;
+    color: var(--color-ink-2);
+    pointer-events: none;
+  }
+  .token-wall .tw-hud-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .token-wall .tw-hud-replay {
+    pointer-events: auto;
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .token-wall .tw-hud-replay:hover { color: var(--color-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .token-wall .tw-cell, .token-wall .tw-label { transition: none; animation: none; }
+    .token-wall .tw-hud-replay { display: none; }
+    .token-wall { cursor: default; }
+  }
+</style>
+
+<script>
+  import { createDrift, mulberry32 } from '../../lib/pixel-field';
+
+  /** target cell footprint; the grid rounds to whole cells and stretches */
+  const CELL_W = 64;
+  const CELL_H = 44;
+  /** the value-noise lattice that draws the resolved regions */
+  const NOISE_COLS = 9;
+  const NOISE_ROWS = 4;
+
+  const RESOLVE_AFTER = 1100; // ms after load before the first resolve
+  const RESOLVE_SWEEP = 1500; // ms for the left-to-right sweep
+  const RESOLVE_JITTER = 380; // ms of per-cell randomness on top of the sweep
+  const SHATTER_SPREAD = 320; // ms over which a shatter lands
+  const SHATTER_HOLD = 750; // ms of chaos before it resolves again
+  const AUTO_EVERY = 15000; // ms between auto replays while on screen
+
+  interface Token {
+    name: string;
+    cssVar: string;
+    /** the kind of word a tired developer reaches for when naming it */
+    slang: string;
+    /** upper edge of this token's band in the noise value range */
+    upTo: number;
+  }
+  /* band edges are quantiles of the drift field's value distribution (the
+     lattice interpolation piles values up around the middle, so evenly
+     spaced edges would leave the wall almost all cream). Shares, in order:
+     18 / 22 / 12 / 12 / 12 / 10 / 9 / 5 percent — grounds carry the wall,
+     the accent is a few rare peaks, the same weighting the pixel field
+     gives its colours. */
+  const TOKENS: Token[] = [
+    { name: 'color.page', cssVar: '--color-page', slang: 'white', upTo: 0.334 },
+    { name: 'color.surface', cssVar: '--color-surface', slang: 'grey', upTo: 0.451 },
+    { name: 'color.surface.2', cssVar: '--color-surface-2', slang: 'greyDark', upTo: 0.503 },
+    { name: 'color.sage', cssVar: '--color-sage', slang: 'green', upTo: 0.556 },
+    { name: 'color.lavender', cssVar: '--color-lavender', slang: 'purple', upTo: 0.619 },
+    { name: 'color.peach', cssVar: '--color-peach', slang: 'orange', upTo: 0.689 },
+    { name: 'color.butter', cssVar: '--color-butter', slang: 'yellow', upTo: 0.792 },
+    { name: 'color.accent', cssVar: '--color-accent', slang: 'violet', upTo: Infinity },
+  ];
+
+  type RGB = [number, number, number];
+
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  const toHex = ([r, g, b]: RGB) =>
+    '#' + [r, g, b].map((n) => clamp(n).toString(16).padStart(2, '0')).join('');
+
+  /**
+   * Resolve a token's live value to rgb. Read through a probe element rather
+   * than parsing the variable's text: the minifier shortens #ffffff to #fff,
+   * the theme can hold rgba(), and getComputedStyle normalises all of it to
+   * rgb(r, g, b) for us.
+   */
+  let probe: HTMLElement | null = null;
+  function readVar(cssVar: string): RGB {
+    if (!probe) {
+      probe = document.createElement('i');
+      probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+    }
+    probe.style.backgroundColor = `var(${cssVar})`;
+    const m = getComputedStyle(probe).backgroundColor.match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    return m ? [+m[1], +m[2], +m[3]] : [128, 128, 128];
+  }
+
+  /** the eleven ways one colour ends up named across a legacy codebase */
+  function messyName(rgb: RGB, slang: string, rand: () => number): string {
+    const hex = toHex(rgb);
+    const n = 1 + Math.floor(rand() * 40);
+    const pool = [
+      hex,
+      hex,
+      hex.toUpperCase(),
+      `${slang}-${n}`,
+      `${slang}_light`,
+      `${slang}Light2`,
+      `${slang}-copy`,
+      `${slang}-final`,
+      `--${slang}-ish`,
+      `brand/${slang}/${n * 10}`,
+      `col-${n}`,
+      `rgb(${rgb.map(clamp).join(',')})`,
+      `bg-${slang}-hover`,
+      `${slang}NEW`,
+      `#${hex.slice(1, 4)}`,
+    ];
+    return pool[Math.floor(rand() * pool.length)];
+  }
+
+  interface Cell {
+    el: HTMLElement;
+    label: HTMLElement;
+    token: Token;
+    /** ms after the phase starts at which this cell flips */
+    delay: number;
+    resolved: boolean;
+  }
+
+  function init(root: HTMLElement) {
+    if (root.dataset.twReady) return;
+    root.dataset.twReady = '1';
+
+    const grid = root.querySelector<HTMLElement>('[data-tw-grid]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-tw-count]')!;
+    const unitEl = root.querySelector<HTMLElement>('[data-tw-unit]')!;
+    const replay = root.querySelector<HTMLElement>('[data-tw-replay]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const auto = root.dataset.twAuto !== 'false';
+
+    let cells: Cell[] = [];
+    let cols = 0;
+    let rows = 0;
+    let phase: 'chaos' | 'resolving' | 'resolved' | 'shattering' = 'chaos';
+    let raf = 0;
+    let phaseStart = 0;
+    let holdTimer = 0;
+    let autoTimer = 0;
+    let onScreen = true;
+
+    const rand = mulberry32(Math.floor(Math.random() * 1e9));
+
+    const applyResolved = (c: Cell) => {
+      c.resolved = true;
+      c.el.style.setProperty('--c', `var(${c.token.cssVar})`);
+      c.label.textContent = c.token.name;
+      c.el.classList.add('is-resolved');
+    };
+    const applyChaos = (c: Cell) => {
+      c.resolved = false;
+      const base = readVar(c.token.cssVar);
+      const j = 16;
+      const rgb: RGB = [
+        base[0] + (rand() - 0.5) * 2 * j,
+        base[1] + (rand() - 0.5) * 2 * j,
+        base[2] + (rand() - 0.5) * 2 * j,
+      ];
+      c.el.style.setProperty('--c', toHex(rgb));
+      c.label.textContent = messyName(rgb, c.token.slang, rand);
+      c.el.classList.remove('is-resolved');
+    };
+
+    /** the readout: unresolved cells each count as a value; resolved ones
+        collapse to however many tokens they share */
+    const updateHud = () => {
+      let unresolved = 0;
+      const tokens = new Set<string>();
+      for (const c of cells) {
+        if (c.resolved) tokens.add(c.token.name);
+        else unresolved++;
+      }
+      countEl.textContent = String(unresolved + tokens.size);
+      unitEl.textContent = unresolved === 0 ? (tokens.size === 1 ? 'token' : 'tokens') : 'values';
+    };
+
+    const build = (startResolved: boolean) => {
+      cancelAnimationFrame(raf);
+      clearTimeout(holdTimer);
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      if (!w || !h) return;
+      cols = Math.max(4, Math.round(w / CELL_W));
+      rows = Math.max(3, Math.round(h / CELL_H));
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+      const field = createDrift({ cols: NOISE_COLS, rows: NOISE_ROWS, seed: Math.floor(rand() * 1e9) });
+      const tokenAt = (x: number, y: number) => {
+        const v = field.sample(x, y, 0);
+        return TOKENS.find((t) => v < t.upTo) ?? TOKENS[TOKENS.length - 1];
+      };
+
+      grid.replaceChildren();
+      cells = [];
+      const targets: Token[] = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          targets.push(tokenAt(x / (cols - 1), y / (rows - 1)));
+        }
+      }
+      // connected regions — each gets its name once, at its first cell in
+      // reading order. A flood fill rather than a left/up check, so an
+      // irregular block is not labelled at every one of its inlets.
+      const region = new Int32Array(cols * rows).fill(-1);
+      const lead = new Set<number>();
+      let regions = 0;
+      for (let start = 0; start < region.length; start++) {
+        if (region[start] !== -1) continue;
+        const id = regions++;
+        const stack = [start];
+        region[start] = id;
+        let size = 0;
+        while (stack.length) {
+          const i = stack.pop()!;
+          size++;
+          const x = i % cols;
+          const y = (i - x) / cols;
+          const near = [
+            x > 0 ? i - 1 : -1,
+            x < cols - 1 ? i + 1 : -1,
+            y > 0 ? i - cols : -1,
+            y < rows - 1 ? i + cols : -1,
+          ];
+          for (const n of near) {
+            if (n >= 0 && region[n] === -1 && targets[n] === targets[i]) {
+              region[n] = id;
+              stack.push(n);
+            }
+          }
+        }
+        // a lone stray cell keeps its colour but not a name — one-offs are
+        // real, but naming every one of them turns the wall back into noise
+        if (size > 1) lead.add(start);
+      }
+
+      const frag = document.createDocumentFragment();
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x;
+          const token = targets[i];
+          const el = document.createElement('span');
+          el.className = 'tw-cell';
+          el.dataset.tok = token.cssVar.slice('--color-'.length);
+          const label = document.createElement('span');
+          label.className = 'tw-label';
+          el.appendChild(label);
+          // joins — drop the hairline between neighbours that share a token
+          if (x < cols - 1 && targets[i + 1] === token) el.dataset.jr = '';
+          if (y < rows - 1 && targets[i + cols] === token) el.dataset.jb = '';
+          if (lead.has(i)) {
+            el.dataset.lead = '';
+            // a name may run into the next cell; when that cell is a lead
+            // too, reading order wins — earlier cells stack above later ones
+            el.style.zIndex = String(cols * rows - i);
+          }
+          frag.appendChild(el);
+          const cell: Cell = { el, label, token, delay: 0, resolved: false };
+          cells.push(cell);
+          if (startResolved) applyResolved(cell);
+          else applyChaos(cell);
+        }
+      }
+      grid.appendChild(frag);
+      phase = startResolved ? 'resolved' : 'chaos';
+      updateHud();
+    };
+
+    /** run a phase: flip each cell once its delay has elapsed, then settle.
+        A shatter resolves itself again after a beat unless told to rest. */
+    const run = (next: 'resolving' | 'shattering', rest = false) => {
+      cancelAnimationFrame(raf);
+      phase = next;
+      phaseStart = performance.now();
+      const apply = next === 'resolving' ? applyResolved : applyChaos;
+      const pending = new Set(cells);
+      cells.forEach((c, i) => {
+        const x = (i % cols) / Math.max(1, cols - 1);
+        const y = Math.floor(i / cols) / Math.max(1, rows - 1);
+        c.delay =
+          next === 'resolving'
+            ? x * RESOLVE_SWEEP + y * 300 + rand() * RESOLVE_JITTER
+            : rand() * SHATTER_SPREAD;
+      });
+      const tick = (now: number) => {
+        const t = now - phaseStart;
+        for (const c of pending) {
+          if (c.delay <= t) {
+            apply(c);
+            pending.delete(c);
+          }
+        }
+        updateHud();
+        if (pending.size) {
+          raf = requestAnimationFrame(tick);
+        } else if (next === 'resolving') {
+          phase = 'resolved';
+        } else {
+          phase = 'chaos';
+          if (!rest) holdTimer = window.setTimeout(() => run('resolving'), SHATTER_HOLD);
+        }
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
+    const replayCycle = () => {
+      if (reduced) return;
+      if (phase === 'resolving' || phase === 'shattering') return;
+      clearTimeout(holdTimer);
+      if (phase === 'chaos') run('resolving');
+      else run('shattering');
+    };
+
+    const scheduleAuto = () => {
+      clearInterval(autoTimer);
+      if (reduced) return;
+      autoTimer = window.setInterval(() => {
+        if (onScreen && phase === 'resolved') run('shattering');
+      }, AUTO_EVERY);
+    };
+
+    /** driven mode — land on a state, whatever is going on */
+    const setState = (target: 'chaos' | 'resolved') => {
+      if (reduced) return;
+      clearTimeout(holdTimer);
+      cancelAnimationFrame(raf);
+      if (target === 'resolved' && phase !== 'resolved') run('resolving');
+      else if (target === 'chaos' && phase !== 'chaos') run('shattering', true);
+    };
+    root.addEventListener('tw:resolve', () => setState('resolved'));
+    root.addEventListener('tw:shatter', () => setState('chaos'));
+
+    // ---- boot ----
+    build(reduced);
+    if (!reduced && auto) {
+      holdTimer = window.setTimeout(() => run('resolving'), RESOLVE_AFTER);
+      scheduleAuto();
+    }
+
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-tw-replay]')) return;
+      replayCycle();
+    });
+    replay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      replayCycle();
+    });
+
+    // pause the auto replay offscreen — a wall nobody is looking at can rest
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+    });
+    io.observe(root);
+
+    // rebuild on resize into whatever end state we were heading for
+    let resizeTimer = 0;
+    let lastW = root.clientWidth;
+    let lastH = root.clientHeight;
+    const ro = new ResizeObserver(() => {
+      if (root.clientWidth === lastW && root.clientHeight === lastH) return;
+      lastW = root.clientWidth;
+      lastH = root.clientHeight;
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const settled = phase === 'resolved' || phase === 'resolving' || reduced;
+        build(settled);
+        if (!settled) holdTimer = window.setTimeout(() => run('resolving'), SHATTER_HOLD);
+      }, 120);
+    });
+    ro.observe(root);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(holdTimer);
+        clearInterval(autoTimer);
+        io.disconnect();
+        ro.disconnect();
+      },
+      { once: true },
+    );
+  }
+
+  const boot = () => document.querySelectorAll<HTMLElement>('[data-token-wall]').forEach(init);
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

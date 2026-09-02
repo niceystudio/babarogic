@@ -1,0 +1,1020 @@
+---
+/**
+ * Nicey — the studio's landing page. Lives at /nicey inside the babarogic
+ * repo for now; it shares the tokens and the type, and nothing else. No
+ * sheet, no label column: the page runs edge to edge, and its spine is a
+ * scroll story in which a design system builds itself on a sticky stage as
+ * the chapters go by. Below the story, sections are full-bleed colour blocks
+ * stacked like tokens, each named in its corner.
+ *
+ * Copy marked [placeholder] is dummy data standing in for content we do
+ * not have yet — swap it before this goes live.
+ */
+import '@fontsource-variable/geist-mono';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import TokenWall from '../../components/nicey/TokenWall.astro';
+import MockCard from '../../components/nicey/MockCard.astro';
+import NiceyHeader from '../../components/nicey/NiceyHeader.astro';
+import NiceyFooter from '../../components/nicey/NiceyFooter.astro';
+import { NICEY_CAL_URL } from '../../consts';
+
+/* the ticker under the hero — the kind of names one purple ends up with.
+   Deterministic, so the build is stable. */
+const slang = ['purple', 'green', 'orange', 'yellow', 'grey', 'white', 'violet'];
+const swatch: Record<string, string> = {
+  purple: 'lavender', green: 'sage', orange: 'peach', yellow: 'butter',
+  grey: 'surface-2', white: 'surface', violet: 'accent',
+};
+const shapes = [
+  (s: string, n: number) => `${s}-${n}`,
+  (s: string) => `${s}_light`,
+  (s: string) => `${s}Light2`,
+  (s: string) => `${s}-copy`,
+  (s: string) => `${s}-final`,
+  (s: string) => `--${s}-ish`,
+  (s: string, n: number) => `brand/${s}/${n * 10}`,
+  (_: string, n: number) => `col-${n}`,
+  (s: string) => `bg-${s}-hover`,
+  (s: string) => `${s}NEW`,
+  (_: string, n: number) => `#${(0x9a0000 + n * 0x1234).toString(16).slice(0, 6)}`,
+];
+let seed = 7;
+const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+const ticker = Array.from({ length: 36 }, () => {
+  const s = slang[Math.floor(rnd() * slang.length)];
+  const n = 1 + Math.floor(rnd() * 40);
+  return { name: shapes[Math.floor(rnd() * shapes.length)](s, n), swatch: swatch[s] };
+});
+
+const chapters = [
+  {
+    key: 'drift',
+    head: 'Ten years of shipping. Nobody owning the colours.',
+    body:
+      'Every screen was someone’s best guess. The same purple exists as eleven values under nine names, and nothing in the product agrees with itself. A person learns to live with that. An agent reads it as eleven different intentions.',
+    stage: 'values, as found',
+  },
+  {
+    key: 'tokens',
+    head: 'Everything reduced to a name.',
+    body:
+      'We inventory the whole product and collapse it into a token model: primitives, semantic roles, component slots. Light, dark and brand modes from one source, published to Figma variables and to code.',
+    stage: 'tokens',
+  },
+  {
+    key: 'components',
+    head: 'Components bound to those names.',
+    body:
+      'Built in Figma and in code against the same tokens, with Code Connect as the contract between them. Every state declared. Nothing left to a screenshot.',
+    stage: 'component',
+  },
+  {
+    key: 'docs',
+    head: 'Written for the reader that never asks.',
+    body:
+      'A context file for every token and component: what it is, when it is used, what it must never do. Structure and intent stated, so an agent parses them instead of inferring them.',
+    stage: 'context file',
+  },
+  {
+    key: 'agents',
+    head: 'So the agent ships what was designed.',
+    body:
+      'The pilot: one real surface, built end to end through the system by your team’s coding agent. It passes a defect gate before rollout. Zero blocking defects, or it is not done.',
+    stage: 'pilot',
+  },
+];
+
+const annotations = [
+  { token: 'color.accent', part: 'Button / primary / bg', sw: 'accent' },
+  { token: 'color.sage', part: 'Badge / positive / bg', sw: 'sage' },
+  { token: 'radius.pill', part: 'Button / shape', sw: 'surface-2' },
+  { token: 'space.5', part: 'Card / padding', sw: 'surface-2' },
+  { token: 'text.label', part: 'Button / label', sw: 'surface-2' },
+];
+
+const services = [
+  {
+    id: 'audit',
+    title: 'Audit and consolidation',
+    body: 'Every colour, spacing value and component in the product, inventoried and reduced to what it should have been. You get a map of the drift and a plan to close it.',
+    sw: 'sage',
+    wide: true,
+  },
+  {
+    id: 'tokens',
+    title: 'Token architecture and theming',
+    body: 'Primitive, semantic and component tiers. Light, dark and brand modes from one source.',
+    sw: 'lavender',
+  },
+  {
+    id: 'components',
+    title: 'Component library, Figma to code',
+    body: 'Built in Figma and shipped in code, bound to the same tokens, with Code Connect as the contract.',
+    sw: 'peach',
+  },
+  {
+    id: 'docs',
+    title: 'AI-ready documentation',
+    body: 'Context files for every token and component, written so coding agents parse structure and intent.',
+    sw: 'butter',
+  },
+  {
+    id: 'partner',
+    title: 'Systems partner',
+    body: 'Ongoing ownership on a monthly retainer: governance, reviews, defect gates, and the next hundred screens.',
+    sw: 'surface-2',
+  },
+];
+
+const process = [
+  { step: 'Audit', span: 'Weeks 1 to 2', body: 'We read the product, the Figma files and the codebase, and come back with the drift map: what exists, what it should be, and what it costs to leave.' },
+  { step: 'Architecture', span: 'Weeks 3 to 5', body: 'The token model and the component contract, agreed with your engineers before anything is built. Names, tiers, modes and the documentation format.' },
+  { step: 'Pilot', span: 'Weeks 6 to 9', body: 'One real product surface, built end to end through the new system by your team or by an agent. It has to pass the defect gate.' },
+  { step: 'Rollout', span: 'Ongoing', body: 'Migration in slices, a review cadence, and a way to change the system without breaking what is on it. We stay as long as that is useful.' },
+];
+
+const work = [
+  { client: 'Clerky', type: 'Legal tech', year: '2026', outcome: 'AI-ready token and component model validated at pilot scale.', sw: 'lavender', href: '/work/clerky-design-system' },
+  { client: 'QBench', type: 'LIMS software', year: '2025', outcome: 'A legacy system with no owner, consolidated into a semantic token architecture with a Figma to code contract.', sw: 'sage', href: '/work/qbench-design-system' },
+  // [placeholder] — dummy engagement data until the real write-up exists
+  { client: 'Everbreed', type: 'Agtech', year: '2025', outcome: 'Multi-brand theming from one token source, three products on it in a quarter.', sw: 'peach', placeholder: true },
+  { client: 'Omnisafe', type: 'Insurance', year: '2023', outcome: 'Sixteen modules, testable end to end before a line of code was written.', sw: 'butter', href: '/work/omnisafe' },
+];
+
+const team = [
+  { name: 'Goran Babarogić', role: 'Design systems engineer, founder', sw: 'accent', href: 'https://babarogic.com' },
+  // [placeholder] — the rest of the team, once names are confirmed
+  { name: 'Product designer', role: 'Components, documentation', sw: 'sage', placeholder: true },
+  { name: 'Design engineer', role: 'Figma to code, Storybook', sw: 'lavender', placeholder: true },
+  { name: 'Product designer', role: 'Audits, migration', sw: 'peach', placeholder: true },
+];
+
+const words = [
+  { quote: 'One of the best product designers I have worked with.', name: 'Quinn Liu', role: 'CEO, Finiti Legal' },
+  // [verify] paraphrased from the current nicey.studio testimonial
+  { quote: 'The attention to detail, and the care taken to understand our business before designing anything, set them apart.', name: 'Christopher Eller', role: 'Director, ISMS' },
+  // [verify] paraphrased from the current nicey.studio testimonial
+  { quote: 'Communication was seamless and every milestone landed on time.', name: 'Sarah Smith', role: 'Director of Marketing' },
+];
+---
+
+<BaseLayout
+  title="Nicey — AI design systems, by designers"
+  description="Nicey turns years of drifted UI into a design system that designers, engineers and coding agents all read the same way. Audits, token architecture, Figma to code, AI-ready documentation."
+  showHeader={false}
+  showFooter={false}
+>
+  <div class="ny">
+    <NiceyHeader />
+
+    <!-- 00 / Hero — one statement across the full width, the values ticker under it -->
+    <section class="hero">
+      <div class="ny-wrap">
+        <p class="mono hero-kicker">A design systems studio — for legacy products and teams scaling with agents</p>
+        <h1 class="hero-head">Design systems people and agents can both read.</h1>
+        <div class="hero-foot">
+          <p class="hero-lede">
+            We turn years of drifted UI into one system: tokens, components and documentation that
+            a designer, an engineer and a coding agent understand the same way. Audits, token
+            architecture, Figma to code, and the documentation that makes it all readable.
+          </p>
+          <div class="hero-actions">
+            <Button href={NICEY_CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+            <Button variant="ghost" onclick="window.dispatchEvent(new Event('open-intake'))">Start a project</Button>
+          </div>
+        </div>
+      </div>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          {[...ticker, ...ticker].map((t) => (
+            <span class="ticker-item">
+              <i class="ticker-sw" style={`background: var(--color-${t.swatch})`}></i>
+              {t.name}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / The story — sticky stage left, chapters right -->
+    <section class="story ny-wrap" id="story" data-story>
+      <div class="stage" data-stage="0">
+        <div class="stage-corner mono">
+          <span>stage</span>
+          <span data-stage-label>{chapters[0].stage}</span>
+        </div>
+
+        <div class="layer layer-wall" data-layer="wall">
+          <TokenWall auto={false} hud={false} />
+        </div>
+
+        <div class="layer layer-comp" data-layer="comp">
+          <div class="comp-grid">
+            <div class="comp-card"><MockCard /></div>
+            <ol class="legend">
+              {annotations.map((a) => (
+                <li class="legend-item">
+                  <i class="legend-sw" style={`background: var(--color-${a.sw})`}></i>
+                  <span class="legend-token">{a.token}</span>
+                  <span class="meta">{a.part}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <div class="layer layer-doc" data-layer="doc">
+          <div class="doc">
+            <div class="doc-tab mono">components/invoice-card.md</div>
+            <pre class="doc-body"><code># InvoiceCard
+
+The one card a billing surface renders. One per invoice, never nested.
+
+## Tokens
+bg          <b>color.page</b>
+border      <b>color.line-strong</b>
+padding     <b>space.5</b>
+title       <b>text.title</b> / <b>color.ink</b>
+badge.paid  <b>color.sage</b> on <b>color.ink</b>
+action      Button / primary → <b>color.accent</b>, <b>radius.pill</b>
+
+## Rules
+- Paid, Due and Overdue are the only badge states.
+- The primary action is Send until paid; then it is Download.
+- Never truncate the amount.
+
+## For agents
+Sizes are fixed. Do not infer a size scale from the padding.
+If a state is missing here, it does not exist. Ask, do not add.</code></pre>
+          </div>
+        </div>
+
+        <div class="layer layer-agent" data-layer="agent">
+          <div class="agent-grid">
+            <div class="agent-col">
+              <span class="mono">Designed in Figma</span>
+              <MockCard />
+            </div>
+            <div class="agent-col">
+              <span class="mono">Shipped by the agent</span>
+              <MockCard />
+            </div>
+          </div>
+          <div class="gate">
+            <i class="gate-sw"></i>
+            <span class="gate-text">Defect gate passed</span>
+            <span class="meta">0 T1 · 0 T2 · pilot surface</span>
+          </div>
+        </div>
+      </div>
+
+      <ol class="chapters">
+        {chapters.map((c, i) => (
+          <li class="chapter" id={`story-${c.key}`} data-chapter={i} data-stage-label={c.stage}>
+            <span class="mono chapter-num">{String(i + 1).padStart(2, '0')} / {c.key}</span>
+            <h2 class="chapter-head">{c.head}</h2>
+            <p class="chapter-body">{c.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 02 / Services — a mosaic of tiles, each a token -->
+    <section class="block block-surface" id="services">
+      <div class="ny-wrap">
+        <div class="block-head">
+          <span class="mono block-label">color.surface</span>
+          <h2 class="block-title">What we do</h2>
+        </div>
+        <ol class="tiles">
+          {services.map((s, i) => (
+            <li class:list={['tile', { 'tile-wide': s.wide }]} style={`--sw: var(--color-${s.sw})`}>
+              <span class="mono tile-corner">service.{s.id}</span>
+              <span class="tile-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="tile-title">{s.title}</h3>
+              <p class="tile-body">{s.body}</p>
+            </li>
+          ))}
+          <li class="tile tile-ink">
+            <span class="mono tile-corner">service.call</span>
+            <h3 class="tile-title">Not sure which?</h3>
+            <p class="tile-body">Thirty minutes and read access to your Figma or repo is enough for a drift map and a fixed-scope plan.</p>
+            <Button class="tile-btn" href={NICEY_CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03 / Process — a horizontal timeline -->
+    <section class="block block-lavender" id="process">
+      <div class="ny-wrap">
+        <div class="block-head">
+          <span class="mono block-label">color.lavender</span>
+          <h2 class="block-title">How an engagement runs</h2>
+        </div>
+        <ol class="timeline">
+          {process.map((p, i) => (
+            <li class="tl-step">
+              <span class="mono tl-span">{p.span}</span>
+              <h3 class="tl-title"><span class="mono tl-num">{String(i + 1).padStart(2, '0')}</span>{p.step}</h3>
+              <p class="tl-body">{p.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 04 / Work — oversized rows, the client name as the graphic -->
+    <section class="block block-page" id="work">
+      <div class="ny-wrap">
+        <div class="block-head">
+          <span class="mono block-label">color.page</span>
+          <h2 class="block-title">Systems we have built</h2>
+        </div>
+      </div>
+      <ul class="rows">
+        {work.map((w) => {
+          const Tag = w.href ? 'a' : 'div';
+          return (
+            <li class="row" style={`--sw: var(--color-${w.sw})`}>
+              <Tag class="row-in ny-wrap" href={w.href}>
+                <span class="row-client">{w.client}</span>
+                <span class="row-meta meta">
+                  {w.type} · {w.year}
+                  {w.placeholder && <span class="tag row-draft">Placeholder</span>}
+                </span>
+                <span class="row-outcome">{w.outcome}</span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- 05 / Team and words -->
+    <section class="block block-butter" id="team">
+      <div class="ny-wrap people">
+        <div class="people-team">
+          <span class="mono block-label">color.butter</span>
+          <h2 class="block-title">A few designers, led by Goran.</h2>
+          <p class="people-lede">
+            Nicey has designed products for founders since 2016. The studio now does one thing:
+            design systems, with the people who built them in Figma and in code on every engagement.
+          </p>
+          <ul class="avatars">
+            {team.map((m) => {
+              const Tag = m.href ? 'a' : 'div';
+              return (
+                <li class:list={['person', { 'is-placeholder': m.placeholder }]} style={`--sw: var(--color-${m.sw})`}>
+                  <Tag class="person-in" href={m.href} target={m.href ? '_blank' : undefined} rel="noopener">
+                    <span class="avatar" aria-hidden="true"></span>
+                    <span class="person-name">{m.name}</span>
+                    <span class="meta">{m.role}</span>
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <ul class="quotes">
+          {words.map((w) => (
+            <li class="quote">
+              <blockquote class="quote-text">“{w.quote}”</blockquote>
+              <p class="quote-by"><span class="quote-name">{w.name}</span> <span class="meta">{w.role}</span></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 06 / The ask — the accent block -->
+    <section class="block block-accent" id="contact">
+      <div class="ny-wrap close">
+        <span class="mono block-label">color.accent</span>
+        <h2 class="close-head">Send us the system you have.</h2>
+        <p class="close-sub">We will show you the one you should.</p>
+        <div class="close-actions">
+          <Button href={NICEY_CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+          <Button variant="ghost" onclick="window.dispatchEvent(new Event('open-intake'))">Start a project</Button>
+        </div>
+      </div>
+    </section>
+
+    <NiceyFooter />
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* No sheet here. The layout shell puts every page on a bounded paper
+     sheet on a desk; Nicey runs edge to edge, so the shell is switched off
+     for this page only. */
+  body:has(.ny) {
+    padding: 0;
+    background: var(--color-page);
+  }
+  body:has(.ny) .sheet {
+    max-width: none;
+    min-height: 0;
+    border: 0;
+    box-shadow: none;
+  }
+</style>
+
+<style>
+  .ny {
+    --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ny-pad: clamp(20px, 4.5vw, 72px);
+    --ny-top: 64px;
+    position: relative;
+  }
+  .ny-wrap { padding-inline: var(--ny-pad); }
+
+  /* ---- hero ---- */
+  .hero {
+    padding-top: calc(var(--ny-top) + clamp(56px, 12vh, 140px));
+    /* one screen, capped — on a tall monitor the statement should not float
+       in a field of nothing */
+    min-height: min(100svh, 960px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+  }
+  .hero-kicker { margin-bottom: 28px; }
+  .hero-head {
+    font-size: clamp(44px, 8.4vw, 136px);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+    text-wrap: balance;
+    max-width: 11ch;
+  }
+  .hero-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 32px 64px;
+    margin-top: clamp(40px, 7vh, 80px);
+  }
+  .hero-lede {
+    font-size: clamp(16px, 1.4vw, 19px);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 720px) {
+    .hero-foot { grid-template-columns: 1fr; }
+  }
+
+  /* the values ticker — a strip of the names one colour ends up with */
+  .ticker {
+    overflow: hidden;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 70s linear infinite;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px 14px 0;
+    margin-right: 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+    white-space: nowrap;
+    border-right: 1px solid var(--color-line);
+  }
+  .ticker-sw { width: 10px; height: 10px; flex-shrink: 0; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+  }
+
+  /* ---- the story ---- */
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(32px, 5vw, 96px);
+    padding-top: clamp(64px, 10vh, 120px);
+    padding-bottom: clamp(64px, 10vh, 120px);
+  }
+  .stage {
+    position: sticky;
+    top: calc(var(--ny-top) + 24px);
+    align-self: start;
+    height: min(calc(100svh - var(--ny-top) - 48px), 760px);
+    background: var(--color-surface);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .stage-corner {
+    position: absolute;
+    left: 20px;
+    top: 16px;
+    z-index: 5;
+    display: flex;
+    gap: 14px;
+  }
+  .stage-corner [data-stage-label] { color: var(--color-ink); }
+  .layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+  .layer.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer { transition: none; transform: none; }
+  }
+
+  /* stage 2 — the card with its legend */
+  .comp-grid {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: center;
+    gap: 24px;
+    padding: 56px 28px 28px;
+  }
+  .comp-card { display: flex; justify-content: center; }
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-left: 1px solid var(--color-line-strong);
+    padding-left: 18px;
+  }
+  .legend-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* the leader — a hairline out from the legend's spine toward the card */
+  .legend-item::before {
+    content: '';
+    position: absolute;
+    left: -18px;
+    top: 8px;
+    width: 12px;
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  .legend-sw {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    background: var(--color-accent);
+  }
+  .legend-token {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-ink);
+  }
+
+  /* stage 3 — the context file */
+  .doc {
+    position: absolute;
+    inset: 56px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-page);
+    border: 1px solid var(--color-line-strong);
+    overflow: hidden;
+  }
+  .doc-tab {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+  .doc-body {
+    margin: 0;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    white-space: pre-wrap;
+    overflow: auto;
+  }
+  .doc-body b { font-weight: 500; color: var(--color-accent); }
+
+  /* stage 4 — the two cards and the gate */
+  .agent-grid {
+    position: absolute;
+    inset: 56px 28px 96px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .agent-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .gate {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--color-sage);
+    color: var(--color-ink);
+  }
+  .gate-sw { width: 10px; height: 10px; background: var(--color-ink); }
+  .gate-text { font-size: 14px; font-weight: 550; letter-spacing: -0.01em; }
+  .gate .meta { margin-left: auto; color: var(--color-ink-2); }
+
+  /* the chapters */
+  .chapters {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .chapter {
+    min-height: min(85svh, 820px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    opacity: 0.32;
+    transition: opacity 0.4s ease;
+  }
+  .chapter.is-active { opacity: 1; }
+  .chapter:first-child { min-height: calc(85svh - 24px); }
+  .chapter-head {
+    font-size: clamp(30px, 3.6vw, 52px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    max-width: 16ch;
+  }
+  .chapter-body {
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 46ch;
+    text-wrap: pretty;
+  }
+  @media (max-width: 900px) {
+    .story {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-top: 24px;
+    }
+    .stage {
+      top: var(--ny-top);
+      height: 44svh;
+      z-index: 4;
+    }
+    .comp-grid { grid-template-columns: 1fr; padding: 48px 20px 20px; gap: 16px; }
+    .legend { display: none; }
+    .doc { inset: 44px 16px 16px; }
+    .doc-body { font-size: 11px; }
+    .agent-grid { inset: 44px 16px 80px; gap: 12px; }
+    .agent-col .mono { display: none; }
+    .gate { left: 16px; right: 16px; bottom: 16px; }
+    .chapter { min-height: 60svh; padding: 40px 0; }
+    .chapter:first-child { min-height: 60svh; padding-top: 48px; }
+  }
+
+  /* ---- colour blocks ---- */
+  .block {
+    position: relative;
+    padding-block: clamp(64px, 9vw, 128px);
+  }
+  .block-surface { background: var(--color-surface); }
+  .block-lavender { background: var(--color-lavender); }
+  .block-page { background: var(--color-page); }
+  .block-butter { background: var(--color-butter); }
+  .block-accent { background: var(--color-accent); color: var(--color-page); }
+  .block-head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: clamp(32px, 5vw, 64px);
+  }
+  .block-label { color: var(--color-ink-2); }
+  .block-accent .block-label { color: color-mix(in srgb, var(--color-page) 70%, transparent); }
+  .block-title {
+    font-size: clamp(30px, 4.2vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  /* services mosaic */
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 280px;
+    padding: 22px 24px 24px;
+    background: var(--sw);
+    color: var(--color-ink);
+  }
+  .tile-wide { grid-column: span 2; }
+  /* the last tile is the ask — a full-width band across the bottom of the
+     mosaic rather than one more cell */
+  .tile-ink {
+    grid-column: 1 / -1;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    padding-block: 28px;
+    background: var(--color-ink);
+    color: var(--color-page);
+  }
+  .tile-ink .tile-corner { width: 100%; }
+  .tile-ink .tile-body { flex: 1; max-width: 56ch; }
+  .tile-ink .tile-corner, .tile-ink .tile-body { color: color-mix(in srgb, var(--color-page) 72%, transparent); }
+  .tile-corner { color: var(--color-ink-2); }
+  .tile-num {
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    margin-top: auto;
+    opacity: 0.55;
+  }
+  .tile-title {
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+  }
+  .tile-ink .tile-title { margin-top: 0; }
+  .tile-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    max-width: 40ch;
+  }
+  .tile-btn { align-self: center; margin-top: 0; background: var(--color-page); color: var(--color-ink); }
+  .tile-btn:hover { background: var(--color-surface); }
+  @media (max-width: 900px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .tiles { grid-template-columns: 1fr; }
+    .tile-wide { grid-column: auto; }
+    .tile { min-height: 0; }
+    .tile-num { font-size: 32px; margin-top: 8px; }
+  }
+
+  /* process timeline */
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .tl-step {
+    position: relative;
+    padding-top: 22px;
+    border-top: 1px solid var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* the tick — one pixel on the rule */
+  .tl-step::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    background: var(--color-ink);
+  }
+  .tl-span { color: var(--color-ink-2); }
+  .tl-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: clamp(22px, 2vw, 30px);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .tl-num { color: var(--color-ink-2); }
+  .tl-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    max-width: 32ch;
+  }
+  @media (max-width: 900px) {
+    .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  }
+  @media (max-width: 560px) {
+    .timeline { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* work rows */
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .row {
+    border-bottom: 1px solid var(--color-line);
+    transition: background-color 0.25s ease;
+  }
+  .row:has(a):hover { background: var(--sw); }
+  .row-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) 200px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px 40px;
+    padding-block: clamp(22px, 3vw, 40px);
+  }
+  .row-client {
+    font-size: clamp(30px, 4.6vw, 68px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+  .row-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row-draft { border-style: dashed; color: var(--color-muted); }
+  .row-outcome {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    max-width: 40ch;
+    text-wrap: pretty;
+  }
+  @media (max-width: 820px) {
+    .row-in { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* team + words */
+  .people {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 48px clamp(40px, 6vw, 120px);
+    align-items: start;
+  }
+  .people-team { display: flex; flex-direction: column; gap: 14px; }
+  .people-lede {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 48ch;
+    margin-bottom: 20px;
+  }
+  .avatars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  .person-in { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  .avatar {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 8px;
+    background: var(--sw);
+    border: 1px solid var(--color-ink);
+  }
+  .person.is-placeholder .avatar {
+    background: color-mix(in srgb, var(--sw) 45%, transparent);
+    border-style: dashed;
+  }
+  .person-name { font-size: 14px; font-weight: 550; letter-spacing: -0.01em; }
+  .person.is-placeholder .person-name { color: var(--color-ink-2); }
+  .quotes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .quote {
+    padding: 22px 0;
+    border-top: 1px solid var(--color-ink);
+  }
+  .quote-text {
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .quote-by { margin-top: 12px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .quote-name { font-size: 14px; font-weight: 550; letter-spacing: -0.01em; }
+  @media (max-width: 820px) {
+    .people { grid-template-columns: 1fr; }
+  }
+
+  /* the ask */
+  .close { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  .close-head {
+    font-size: clamp(40px, 7.4vw, 120px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    max-width: 12ch;
+    text-wrap: balance;
+    margin-top: 12px;
+  }
+  .close-sub {
+    font-size: clamp(18px, 2vw, 28px);
+    letter-spacing: -0.02em;
+    opacity: 0.8;
+  }
+  .close-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .close :global(.btn-primary) { background: var(--color-page); color: var(--color-accent); }
+  .close :global(.btn-primary:hover) { background: var(--color-surface); }
+  .close :global(.btn-ghost) { color: var(--color-page); border-color: color-mix(in srgb, var(--color-page) 50%, transparent); }
+  .close :global(.btn-ghost:hover) { background: color-mix(in srgb, var(--color-page) 12%, transparent); }
+</style>
+
+<script>
+  /**
+   * The story: whichever chapter is nearest the middle of the viewport sets
+   * the stage. Stages 0 and 1 are the token wall in its two states; the rest
+   * are layers that fade in over it.
+   */
+  const LAYER_FOR: Record<number, string> = { 0: 'wall', 1: 'wall', 2: 'comp', 3: 'doc', 4: 'agent' };
+
+  function init(story: HTMLElement) {
+    if (story.dataset.ready) return;
+    story.dataset.ready = '1';
+    const stage = story.querySelector<HTMLElement>('.stage')!;
+    const label = stage.querySelector<HTMLElement>('[data-stage-label]')!;
+    const layers = stage.querySelectorAll<HTMLElement>('[data-layer]');
+    const wall = stage.querySelector<HTMLElement>('[data-token-wall]');
+    const chapters = story.querySelectorAll<HTMLElement>('.chapter');
+
+    let current = -1;
+    const show = (n: number) => {
+      if (n === current) return;
+      current = n;
+      stage.dataset.stage = String(n);
+      const on = LAYER_FOR[n];
+      layers.forEach((l) => l.classList.toggle('is-on', l.dataset.layer === on));
+      chapters.forEach((c, i) => c.classList.toggle('is-active', i === n));
+      label.textContent = chapters[n]?.dataset.stageLabel ?? '';
+      wall?.dispatchEvent(new Event(n === 0 ? 'tw:shatter' : 'tw:resolve'));
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.chapter));
+        }
+      },
+      // a chapter is "the one" while it crosses the middle band of the viewport
+      { rootMargin: '-42% 0px -42% 0px', threshold: 0 },
+    );
+    chapters.forEach((c) => io.observe(c));
+    show(0);
+
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  }
+
+  const boot = () => document.querySelectorAll<HTMLElement>('[data-story]').forEach(init);
+  boot();
+  document.addEventListener('astro:page-load', boot);
+</script>

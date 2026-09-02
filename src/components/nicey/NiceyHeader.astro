@@ -1,0 +1,95 @@
+---
+/**
+ * Nicey's top bar. Fixed and full-bleed — there is no sheet on this site; the
+ * page runs edge to edge and the bar is a translucent strip over whatever
+ * block is scrolling under it.
+ */
+import Button from '../Button.astro';
+import { NICEY_CAL_URL } from '../../consts';
+
+const nav = [
+  { label: 'Story', href: '#story' },
+  { label: 'Services', href: '#services' },
+  { label: 'Work', href: '#work' },
+  { label: 'Team', href: '#team' },
+];
+---
+
+<header class="ny-top">
+  <div class="ny-top-in">
+    <a href="/nicey" class="ny-brand" aria-label="Nicey — home">
+      <span class="ny-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="ny-word">Nicey</span>
+    </a>
+    <span class="mono ny-top-tag">AI design systems, by designers</span>
+    <nav class="ny-nav" aria-label="Sections">
+      {nav.map((n) => <a class="ny-nav-link" href={n.href}>{n.label}</a>)}
+    </nav>
+    <Button href={NICEY_CAL_URL} target="_blank" rel="noopener">Book a call</Button>
+  </div>
+</header>
+
+<style>
+  .ny-top {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--color-page) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .ny-top-in {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: 64px;
+    padding-inline: var(--ny-pad);
+  }
+  .ny-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  /* four pixels — the mark is the smallest possible token wall */
+  .ny-mark {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 14px;
+    height: 14px;
+    gap: 2px;
+  }
+  .ny-mark i { display: block; }
+  .ny-mark i:nth-child(1) { background: var(--color-accent); }
+  .ny-mark i:nth-child(2) { background: var(--color-lavender); }
+  .ny-mark i:nth-child(3) { background: var(--color-sage); }
+  .ny-mark i:nth-child(4) { background: var(--color-peach); }
+  .ny-word {
+    font-size: 15px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .ny-top-tag { flex: 1; }
+  .ny-nav {
+    display: flex;
+    gap: 22px;
+    margin-right: 8px;
+  }
+  .ny-nav-link {
+    font-size: 13px;
+    font-weight: 450;
+    letter-spacing: -0.005em;
+    color: var(--color-ink-2);
+    transition: color 0.15s ease;
+  }
+  .ny-nav-link:hover { color: var(--color-ink); }
+  @media (max-width: 900px) {
+    .ny-nav { display: none; }
+  }
+  @media (max-width: 640px) {
+    .ny-top-tag { display: none; }
+    .ny-brand { flex: 1; }
+  }
+</style>
