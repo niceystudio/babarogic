@@ -7,10 +7,17 @@
  * Proxima Nova comes from Typekit, loaded non-render-blocking in BaseLayout;
  * Arial carries it until then.
  */
+interface Props {
+  /** 1 = Toptal's own 200px badge. Every dimension scales off this. */
+  scale?: number;
+}
+
+const { scale = 0.75 } = Astro.props;
+
 const href = 'https://www.toptal.com/designers/resume/goran-babarogic#Bxen6v';
 ---
 
-<div class="toptal">
+<div class="toptal" style={`--badge-scale:${scale}`}>
   <div class="hex">
     <div class="card">
       <svg class="stars" width="64" viewBox="0 0 60 17" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
@@ -38,27 +45,32 @@ const href = 'https://www.toptal.com/designers/resume/goran-babarogic#Bxen6v';
 </div>
 
 <style>
+  /* Everything below is expressed in em against this one font-size, so the
+     whole badge scales from a single number instead of nine hand-tuned values.
+     1 = Toptal's own 200px artwork. */
   .toptal {
+    --badge-scale: 0.75;
     --hex: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
     font-family: proxima-nova, Arial, sans-serif;
+    font-size: calc(16px * var(--badge-scale));
     line-height: normal;
   }
 
-  /* the 6px cyan keyline, drawn as a slightly larger hexagon behind the card */
+  /* the cyan keyline, drawn as a slightly larger hexagon behind the card */
   .hex {
     display: inline-block;
     background: #25a9ef;
-    padding: 6px;
+    padding: 0.375em;
     clip-path: var(--hex);
   }
 
   .card {
-    width: 200px;
-    padding: 24px 0 40px;
+    width: 12.5em;
+    padding: 1.5em 0 2.5em;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 0.5em;
     color: #204ecf;
     text-align: center;
     background:
@@ -68,37 +80,43 @@ const href = 'https://www.toptal.com/designers/resume/goran-babarogic#Bxen6v';
       radial-gradient(circle at 120% 80%, #00c3ff -80%, #fff 30%);
     background-blend-mode: multiply;
     clip-path: var(--hex);
-    box-shadow: 0 28px 50px rgba(6, 30, 96, 0.35);
+    box-shadow: 0 1.75em 3.125em rgba(6, 30, 96, 0.35);
   }
 
+  .stars {
+    width: 4em;
+    height: auto;
+  }
   .rank {
     margin: 0;
-    font-size: 19px;
+    font-size: 1.1875em;
     font-weight: 700;
     line-height: 1;
   }
+  /* the divider is the one thing that must not scale below a device pixel */
   .rule {
-    width: 120px;
-    height: 1px;
+    width: 7.5em;
+    height: max(1px, 0.0625em);
     background: #25a9ef;
   }
   .vetted {
-    font-size: 16px;
-    margin-bottom: -6px;
+    font-size: 1em;
+    margin-bottom: -0.375em;
   }
   .wordmark {
-    width: 100px;
+    width: 6.25em;
+    height: auto;
   }
 
   .cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px 20px;
-    border-radius: 6px;
+    padding: 0.25em 1.25em;
+    border-radius: 0.375em;
     background: #296bff;
     color: #fff;
-    font-size: 16px;
+    font-size: 1em;
     font-weight: 500;
     text-decoration-thickness: 0.5px;
     text-underline-offset: 2px;
