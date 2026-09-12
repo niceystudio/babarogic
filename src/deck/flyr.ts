@@ -26,7 +26,7 @@ export const flyr = {
    * control walks the history back instead, so it returns you to the row you
    * clicked rather than dumping you at a fixed page.
    */
-  back: { href: '/work', label: 'Work' },
+  back: { href: '/work/flyr-hospitality', label: 'Case study' },
 
   meta: {
     client: 'FLYR Hospitality',
@@ -87,11 +87,12 @@ export const flyr = {
   outcome: {
     head: 'From an invisible number to a tool teams actually made decisions in.',
     stats: [
-      { value: '35%', label: 'Increase in user interaction after the collaboration tools shipped' },
-      { value: '20%', label: 'Reduction in task resolution time for revenue teams' },
-      { value: '40%', label: 'Adoption across the rolled-out modules' },
+      { value: 'MVP', label: 'Group Quotation shipped' },
+      { value: 'In-app', label: 'Commenting, tagging, and thread resolution' },
+      { value: 'Phased', label: 'Collaboration rollout across modules' },
     ],
-    footnote: 'Self-reported and product-tracked figures, not an external audit.',
+    footnote: 'Delivery outcomes. No percentage impact is claimed without a traceable measurement source.',
+
   },
 
   closing: 'Financial data made legible, inside a live product, working directly with an existing PM and engineering team.',

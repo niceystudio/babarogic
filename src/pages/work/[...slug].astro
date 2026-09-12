@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 
 const { project, next } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 
 // The dossier rail — everything a screener needs, always on screen.
 const meta = [
@@ -55,10 +55,18 @@ const workLd = {
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
   <article class="case wrap">
     <div class="case-grid">
-      <aside class="rail">
-        <div class="rail-block">
-          <a href="/#work" class="link back mono">All work</a>
+      <header class="case-intro">
+        <a href="/work" class="link back mono">All work</a>
+        <p class="mono case-client">{data.client} · {data.type}</p>
+        <h1 class="doc-title">{data.title}</h1>
+        <p class="doc-summary">{data.summary}</p>
+        {data.outcome && <p class="case-result"><strong>At a glance</strong> {data.outcome}</p>}
+        <div class="case-actions">
+          <a class="link" href="#story">Read the case study ↓</a>
+          {data.deck && <a class="link" href={data.deck} data-astro-reload>View presentation ↗</a>}
         </div>
+      </header>
+      <aside class="rail">
 
         <div class="rail-block">
           <span class="mono">Client</span>
@@ -120,8 +128,6 @@ const workLd = {
       </aside>
 
       <div class="doc">
-        <h1 class="doc-title">{data.title}</h1>
-        <p class="doc-summary">{data.summary}</p>
 
         <div class="cover grad-cover grid-bg">
           {
@@ -133,7 +139,11 @@ const workLd = {
           }
         </div>
 
-        <div class="prose">
+        <nav class="story-nav" aria-label="In this case study">
+          <span class="mono">In this case study</span>
+          {headings.filter((h) => h.depth === 2).map((h) => <a class="link" href={`#${h.slug}`}>{h.text}</a>)}
+        </nav>
+        <div class="prose" id="story">
           <Content />
         </div>
 
@@ -149,6 +159,15 @@ const workLd = {
 </BaseLayout>
 
 <style>
+  .case-intro { grid-column: 1 / -1; max-width: 760px; }
+  .case-client { margin: 28px 0 16px; }
+  .case-intro .doc-title { max-width: 27ch; font-size: clamp(30px, 4vw, 44px); }
+  .case-result { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--color-sage); font-size: 16px; line-height: 1.6; }
+  .case-result strong { display: block; font-weight: 550; }
+  .case-actions { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 24px; color: var(--color-accent); font-size: 14px; }
+  .story-nav { display: grid; gap: 12px; margin-top: 32px; padding: 24px 0; border-bottom: 1px solid var(--color-line); font-size: 14px; }
+  .story-nav a { color: var(--color-ink-2); }
+  .prose :global(h2) { scroll-margin-top: 28px; }
   .case {
     padding-top: 48px;
     padding-bottom: 32px;
@@ -263,7 +282,7 @@ const workLd = {
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
-    margin: 36px 0 0;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -278,22 +297,19 @@ const workLd = {
   }
 
   .prose {
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--color-line);
-    font-size: 15.5px;
+    margin-top: 32px;
+    font-size: 16px;
     line-height: 1.7;
     color: var(--color-ink);
     max-width: 62ch;
   }
   .prose :global(h2) {
-    font-size: 12px;
+    font-size: 23px;
     font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-muted);
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
     font-weight: 500;
-    margin: 40px 0 12px;
+    margin: 48px 0 16px;
   }
   .prose :global(h2:first-child) {
     margin-top: 0;
@@ -342,7 +358,7 @@ const workLd = {
     }
     .rail {
       position: static;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0 32px;
     }
     .rail-block:first-child {
@@ -354,7 +370,7 @@ const workLd = {
   }
   @media (max-width: 560px) {
     .rail {
-      grid-template-columns: 1fr;
+      gap: 0 20px;
     }
   }
 </style>

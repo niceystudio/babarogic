@@ -90,7 +90,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       <div class="track" data-track>
         <!-- 01 / Title -->
         <section class="slide slide-title" aria-label={`Slide 1 of ${TOTAL}: title`}>
-          <span class="mono kicker">Case study · {hoot.meta.client} · prepared for {hoot.client}</span>
+          <span class="mono kicker">Case study · {hoot.meta.client}</span>
           <h1 class="big">{hoot.title}</h1>
           <p class="lede">{hoot.lede}</p>
 
@@ -342,7 +342,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
 
         <!-- 09 / Close -->
         <section class="slide" aria-label={`Slide 10 of ${TOTAL}: close`}>
-          <span class="mono kicker">What this proves for {hoot.client}</span>
+          <span class="mono kicker">What this work demonstrates</span>
           <blockquote class="statement">{hoot.closing}</blockquote>
           <div class="sign-off">
             <span class="name">Goran Babarogić</span>

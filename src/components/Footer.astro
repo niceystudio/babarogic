@@ -8,9 +8,9 @@ const year = new Date().getFullYear();
 const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
 const indexLinks = [
   { label: 'Work', href: '/#work' },
-  { label: 'Capabilities', href: '/#capabilities' },
+  { label: 'Services', href: '/#services' },
   { label: 'Experience', href: '/#experience' },
-  { label: 'Activity', href: '/#activity' },
+  { label: 'About', href: '/#about' },
 ];
 const elsewhere = [
   { label: 'Email', href: `mailto:${EMAIL}` },
@@ -20,21 +20,15 @@ const elsewhere = [
 ];
 ---
 
-<footer class="site-footer" id="about">
+<footer class="site-footer" id="contact">
   <div class="wrap">
     <!-- about + contact fused into one closing spread: copy left, the pixel
          sphere (same organism as the hero field, in the round) on the right -->
     <div class="foot-grid">
       <div class="foot-copy">
-        <h2 class="foot-head">Have a project?<br />Let’s build something considered.</h2>
-        <p class="foot-bio">
-          I’m Goran — a product designer focused on 0→1 work and design systems. I partner
-          with founders and product teams to ship considered, fast, systemized products.
-        </p>
-        <p class="foot-bio">
-          I care about craft, clarity, and building things that scale — interfaces that feel
-          inevitable, and systems that make the next hundred screens easier than the last.
-        </p>
+        <h2 class="foot-head">A product to build.<br />A team to join.</h2>
+        <p class="foot-bio">I work across product design, design engineering, and design systems. Tell me what your team is working on and where you need help.</p>
+        <p class="foot-bio">Hiring for a role? <a class="link" href={`mailto:${EMAIL}?subject=Role%20opportunity`}>Email me directly</a> or <a class="link" href={`mailto:${EMAIL}?subject=Resume%20request`}>request my résumé</a>.</p>
         <div class="foot-actions">
           <Button onclick="window.dispatchEvent(new Event('open-intake'))">
             Start a project
@@ -46,7 +40,7 @@ const elsewhere = [
         <div class="foot-persons">
           <div class="person">
             <span class="person-name">Goran Babarogić</span>
-            <span class="mono">Product designer</span>
+            <span class="mono">Design · Code · Systems</span>
           </div>
           <div class="person">
             <span class="person-name">Novi Sad, Serbia</span>

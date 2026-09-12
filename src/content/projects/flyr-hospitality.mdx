@@ -1,6 +1,6 @@
 ---
-title: "Hotels could not tell if a group booking made money"
-summary: "A hotel quoting a 200 room group had no way to see whether that group actually made money once displaced regular bookings and VAT were counted. Revenue teams argued the numbers over email, outside the tool."
+title: "Making group booking profitability visible"
+summary: "Hotel revenue teams needed to judge group bookings after accounting for displaced regular bookings and VAT. I designed the Group Quotation workflow and collaboration tools within FLYR’s existing platform."
 outcome: "Group Quotation MVP shipped, with collaboration rolled out across modules"
 client: "FLYR Hospitality"
 role: "Senior product designer"
@@ -26,21 +26,30 @@ deck: "/present/flyr"
 draft: false
 ---
 
-## What I did
+## Starting point
 
-Senior product designer. May to November 2024.
+Group quotations were slow and manual. Financial information was missing or scattered, and discussion happened over email. Different properties also had different tax and revenue configurations.
 
-Interviewed hotel partners and advisory board members to learn how group deals are really
-evaluated.
+I interviewed hotel partners and advisory board members, designed and tested interactive prototypes, and worked with product managers and engineers within the existing platform.
 
-Shipped the Group Quotation MVP.
+## Reveal financial detail when it is needed
 
-Designed expandable profitability metrics: group revenue, group profit, incremental revenue,
-incremental profit, with inclusive and exclusive VAT.
+Group revenue, group profit, incremental revenue, and incremental profit each needed VAT-inclusive and VAT-exclusive views. Showing every number at once would make the screen difficult to scan.
 
-Built in app commenting with tagging, thread resolution and live user indicators, rolled out
-module by module.
+I designed expandable KPI cards. The default view presents the headline figures; expansion explains VAT and displacement. This supports different levels of financial detail within the same page.
+
+## Split configuration into three steps
+
+Quotation setup was divided into three steps, so one form did not have to carry every tax and revenue configuration. The quotation list also surfaced incremental accommodation revenue before a user opened the detail view.
+
+## Keep discussion beside the decision
+
+I designed in-app comments, tagging, thread resolution, and live user indicators. Collaboration was rolled out module by module, bringing discussion into the place where teams were evaluating the figures.
 
 ## Outcome
 
-Group Quotation MVP shipped, with collaboration rolled out across modules.
+The Group Quotation MVP shipped, with collaboration rolled out across modules.
+
+## Reflection
+
+The key balance was between a readable summary and access to the full financial explanation. The next evaluation would separate whether teams use the tools from whether those tools help them resolve decisions faster.

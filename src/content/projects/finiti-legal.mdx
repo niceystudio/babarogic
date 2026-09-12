@@ -1,6 +1,6 @@
 ---
-title: "Small companies face the same SEC scrutiny as giants"
-summary: "A 300 million dollar company faces the same SEC scrutiny as a 30 billion dollar one, without the 30 person legal team. Finiti uses AI to close that gap, but a lawyer will not sign a sentence they cannot trace back to where it came from."
+title: "Making AI-assisted legal drafting traceable"
+summary: "Finiti helps legal teams benchmark, review, and draft filings. I joined as the founding designer, then moved into the codebase to ship features. The central design challenge was making every suggestion traceable to its source."
 outcome: "First discovery call to shipped v1 in under six months"
 client: "Finiti Legal"
 role: "Founding designer and design engineer"
@@ -30,19 +30,35 @@ proof:
     caption: "Verification flows built from how tick and tie is actually done by hand today."
 order: 1
 draft: false
+featured: true
 ---
 
-## What I did
+## Starting point
 
-Designed the product: benchmarking, review, and AI assisted drafting.
+A lawyer needs to understand where a suggested sentence came from before using it. The product had to connect AI-assisted drafting with the evidence and verification work around a filing.
 
-Built the brand and the marketing site in Framer.
+I designed benchmarking, review, and drafting, built the brand and Framer marketing site, and developed the design system. My involvement continued into production code.
 
-Built the design system in Figma, then moved into the codebase and shipped features as code.
+## Put the source beside the suggestion
 
-Designed against documented acceptance criteria and law firm feedback, with a former capital
-markets lawyer as the standing user proxy.
+The peer sentence sits alongside the user's paragraph. Showing the source first gives the lawyer a way to judge the suggestion in context, rather than asking them to trust generated text on its own.
+
+The direction came from a former capital markets lawyer acting as the standing user proxy, documented acceptance criteria, and relayed law firm feedback. I did not conduct direct interviews with securities lawyers.
+
+## Organise work around a filing
+
+I proposed a filing-centric structure. The founder agreed on that model and reduced the depth of versioning for the first release. This kept the organising concept while narrowing what we needed to build.
+
+Verification flows followed the manual tick-and-tie workflow: checking figures and references against their sources. The existing work informed the interface, rather than treating verification as a final checkbox.
+
+## Carry the system into production
+
+I built the components in Figma, then shipped features into the product repository. That gave me responsibility for both the design intent and its implementation, beyond preparing a handoff.
 
 ## Outcome
 
-First discovery call to shipped v1 in under six months.
+The product went from the first discovery call to a shipped v1 in under six months: work began in November 2025, with v1 in use by April 2026.
+
+## Reflection
+
+Traceability connects the product decisions: how a suggestion appears, how work is organised, and how a filing is checked. Speed to a first release is the documented result; revenue impact is not attributed to this work.

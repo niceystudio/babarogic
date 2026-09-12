@@ -1,6 +1,6 @@
 ---
-title: "Staff who had used terminals for years needed new software"
-summary: "Policies, claims, appointments and client records lived in separate terminal systems people had used for years. Sixteen modules had to be designed at once, and nobody would know if the system worked until it was built."
+title: "Testing a 16-module insurance platform before build"
+summary: "Omnisafe was replacing familiar terminal systems for policies, claims, appointments, and client records. I led product design and three designers, creating a connected prototype employees could test before engineering began."
 outcome: "The full system was tested with real employees before engineering started"
 client: "Omnisafe"
 role: "Lead product designer and department lead"
@@ -27,23 +27,28 @@ order: 6
 draft: false
 ---
 
-## What I did
+## Starting point
 
-Lead product designer and department lead for three designers. March to October 2023.
+Sixteen modules needed to work together for employees used to established terminal software. Reviewing isolated screens would not show whether the full workflow made sense.
 
-Mapped all 16 modules and how work moves between them before designing a screen.
+## Map the work before the screens
 
-Built the system as published libraries: primitive and semantic tokens, then components
-consuming those tokens, then screen libraries consuming those components.
+I mapped the modules and how work moved between them before designing the interface. That map gave the team a shared view of the product beyond individual features.
 
-Wired the prototype to those libraries, so a change to a token or a component updates every
-screen in it.
+## Keep the prototype connected to the system
 
-Ran the whole system past the employees who would use it daily, while it was still editable.
+I built published libraries in layers: primitive and semantic tokens, components using those tokens, and screens using those components. The prototype consumed the same libraries as the design files.
 
-Externalised all interface copy to translation keys so translations inject at runtime without
-touching layout.
+A token or component change could therefore reach the screens in the prototype. That kept the full product testable as the design evolved.
+
+## Make room for real use and translation
+
+The connected prototype was tested with the employees who would use the system. Interface copy was also externalised to translation keys, allowing translations to be injected without editing the layout.
 
 ## Outcome
 
-The full system was tested with real employees before engineering started.
+The full system was tested with real employees before engineering started. This case documents prototype validation; it does not claim a production rollout or measured productivity gains.
+
+## Reflection
+
+The design system supported a practical goal: evaluating connected workflows while changes were still in design. Keeping the prototype connected to the libraries made it part of the working process rather than a separate presentation to maintain.
