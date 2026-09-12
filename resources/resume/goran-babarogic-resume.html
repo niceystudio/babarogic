@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Goran Babarogić — Résumé — Product Designer, Design Engineer, Design Systems Specialist</title>
+    <meta
+      name="description"
+      content="Résumé of Goran Babarogić. Product designer, design engineer, and design systems specialist. Novi Sad, Serbia. Remote."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f3f0e9" />
+
+    <!-- Geist Variable, the site's typeface. Same package the site ships
+         (@fontsource-variable/geist), served from a CDN so this file stands
+         on its own. System sans as fallback if offline. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.1.0/index.css" />
+
+    <style>
+      /* ------------------------------------------------------------------ *
+       * Tokens — lifted verbatim from src/styles/global.css. Light palette
+       * only: a résumé prints, and print is always the light sheet.
+       * ------------------------------------------------------------------ */
+      :root {
+        color-scheme: light;
+        --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+        --color-desk: #f3f0e9;
+        --color-page: #ffffff;
+        --color-surface: #ece7db;
+        --color-surface-2: #e3dccd;
+        --color-ink: #26251f;
+        --color-ink-2: #4d4a40;
+        --color-muted: #78756a;
+        --color-sage: #cbdac4;
+        --color-lavender: #d9d2ef;
+        --color-peach: #f6d9c4;
+        --color-butter: #f2e6bc;
+        --color-accent: #6b5fbe;
+        --color-accent-hover: #574baa;
+        --color-line: rgba(38, 37, 31, 0.1);
+        --color-line-strong: rgba(38, 37, 31, 0.2);
+        --color-ink-strong: #000000;
+
+        --sheet-shadow:
+          0 1px 2px rgba(38, 37, 31, 0.05),
+          0 16px 48px rgba(38, 37, 31, 0.08);
+        --sheet-max: 900px;
+        --sheet-gap: clamp(10px, 1.8vw, 24px);
+
+        /* editorial grid — the site's label column, tightened for a sheet
+           that has to fit A4 */
+        --wrap-pad: 24px;
+        --label-col: 132px;
+        --label-gap: 40px;
+      }
+      @media (min-width: 768px) {
+        :root { --wrap-pad: 56px; }
+      }
+
+      /* ------------------------------------------------------------------ *
+       * Base
+       * ------------------------------------------------------------------ */
+      *, *::before, *::after { box-sizing: border-box; }
+      * { border-color: var(--color-line); margin: 0; padding: 0; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        background: var(--color-desk);
+        padding: var(--sheet-gap);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      ::selection { background: var(--color-sage); color: var(--color-ink); }
+      h1, h2, h3, h4 { font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
+      a { color: inherit; text-decoration: none; }
+      :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
+      ul, ol { list-style: none; }
+
+      /* the paper sheet — one bounded page with a hairline ink border on the
+         darker desk. Squared corners, same as the site. */
+      .sheet {
+        position: relative;
+        max-width: var(--sheet-max);
+        margin-inline: auto;
+        background: var(--color-page);
+        border: 1px solid var(--color-line-strong);
+        box-shadow: var(--sheet-shadow);
+      }
+      .wrap { width: 100%; padding-inline: var(--wrap-pad); }
+
+      /* small uppercase label — section indexes, column headers */
+      .mono {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        font-weight: 500;
+      }
+      /* the quiet register at a size you can read — clients, places, dates */
+      .meta {
+        font-size: 13px;
+        letter-spacing: -0.005em;
+        color: var(--color-muted);
+        font-weight: 450;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        letter-spacing: 0.01em;
+        font-weight: 450;
+        color: var(--color-ink-2);
+        border: 1px solid var(--color-line);
+        border-radius: 6px;
+        padding: 3px 8px;
+        background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+        white-space: nowrap;
+      }
+      .link { position: relative; color: var(--color-accent); }
+      .link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        width: 100%;
+        height: 1px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.25s ease;
+      }
+      .link:hover::after { transform: scaleX(1); }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--color-line-strong);
+        background: transparent;
+        color: var(--color-ink);
+        font-family: inherit;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.2s ease;
+      }
+      .btn:hover { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+      .btn:active { transform: scale(0.98); }
+
+      /* ------------------------------------------------------------------ *
+       * Masthead — the site's hero, minus the pixel band: byline label above
+       * a display heading, contact in the narrow right column.
+       * ------------------------------------------------------------------ */
+      .mast {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 232px;
+        column-gap: var(--label-gap);
+        align-items: end;
+        padding-top: 56px;
+        padding-bottom: 44px;
+      }
+      .mast-lead { display: flex; flex-direction: column; gap: 14px; }
+      .mast-name {
+        font-size: 14px;
+        font-weight: 550;
+        line-height: 1.6;
+        letter-spacing: -0.01em;
+      }
+      .mast-name .sep { color: var(--color-muted); font-weight: 400; }
+      .mast-head {
+        font-size: clamp(30px, 5.2vw, 44px);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+        max-width: 18ch;
+      }
+      .mast-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+      .mast-contact a { color: var(--color-ink-2); }
+      .mast-contact a:hover { color: var(--color-ink); }
+      .mast-place {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      /* one squared pixel of the site's field, carried in as the status dot */
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #4d9d6a;
+        flex-shrink: 0;
+      }
+
+      /* screen-only strip above the sheet: print/save action */
+      .toolbar {
+        max-width: var(--sheet-max);
+        margin: 0 auto 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * Sections — the site's editorial grid: mono index in a fixed left
+       * column, content on the right, a hairline rule between sections.
+       * ------------------------------------------------------------------ */
+      .section {
+        padding: 36px 0;
+        border-top: 1px solid var(--color-line);
+      }
+      .section-grid {
+        display: grid;
+        grid-template-columns: var(--label-col) minmax(0, 1fr);
+        gap: 20px var(--label-gap);
+        align-items: start;
+      }
+      .section-aside { display: flex; flex-direction: column; gap: 6px; }
+      .section-title {
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin-bottom: 18px;
+      }
+
+      /* profile */
+      .profile { font-size: 15px; line-height: 1.6; max-width: 62ch; color: var(--color-ink); }
+      .profile + .profile { margin-top: 12px; }
+      .cap-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 24px;
+      }
+      .cap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 12px;
+        border-top: 1px solid var(--color-line);
+      }
+      .cap-title { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+      .cap-note { font-size: 13px; line-height: 1.5; color: var(--color-ink-2); }
+
+      /* experience — dividers between roles only, none above the first or
+         below the last, same as the site's lists */
+      .role {
+        display: grid;
+        grid-template-columns: 128px minmax(0, 1fr);
+        column-gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--color-line);
+        break-inside: avoid;
+      }
+      .role:first-child { padding-top: 0; }
+      .role:last-child { border-bottom: none; padding-bottom: 0; }
+      .role-span {
+        padding-top: 2px;
+        color: var(--color-ink-2);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .role-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+      }
+      .role-title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+      .role-org { color: var(--color-muted); }
+      .role-org .sep { margin-inline: 6px; }
+      .role-lede {
+        margin-top: 6px;
+        color: var(--color-ink-2);
+        line-height: 1.55;
+        max-width: 66ch;
+      }
+      .points { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; max-width: 66ch; }
+      .points li {
+        position: relative;
+        padding-left: 16px;
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+      /* one squared pixel as the bullet */
+      .points li::before {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 0.62em;
+        width: 5px;
+        height: 5px;
+        background: var(--color-accent);
+      }
+      .evidence {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--color-accent);
+        max-width: 56ch;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--color-ink-2);
+      }
+      .evidence cite { font-style: normal; color: var(--color-muted); }
+
+      /* umbrella line for the consultancy the client work runs through */
+      .umbrella {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 16px;
+        padding-bottom: 16px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--color-line-strong);
+      }
+      .umbrella-title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+      .umbrella-note { color: var(--color-muted); max-width: 60ch; }
+
+      /* earlier roles + recognition + education: the site's exp-row */
+      .exp-list { display: flex; flex-direction: column; }
+      .exp-row {
+        display: grid;
+        grid-template-columns: 128px minmax(0, 1fr);
+        column-gap: 20px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--color-line);
+        break-inside: avoid;
+      }
+      .exp-row:first-child { padding-top: 0; }
+      .exp-row:last-child { border-bottom: none; padding-bottom: 0; }
+      .exp-span { color: var(--color-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 1px; }
+      .exp-role { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+      .exp-org { color: var(--color-muted); }
+      .exp-org .sep { margin-inline: 6px; }
+      .exp-note { color: var(--color-ink-2); margin-top: 2px; max-width: 66ch; line-height: 1.5; }
+
+      /* recognition beside education — two of the site's lists side by side */
+      .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+      .exp-row--tight { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; }
+
+      /* stack — grouped tags under mono labels, like the footer columns */
+      .stack-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px 28px;
+      }
+      .stack-col { display: flex; flex-direction: column; gap: 8px; }
+      .stack-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      /* closing rule */
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 24px;
+        padding: 24px 0 36px;
+        border-top: 1px solid var(--color-line);
+      }
+
+      /* ------------------------------------------------------------------ *
+       * Narrow screens — the grid collapses to one column
+       * ------------------------------------------------------------------ */
+      @media (max-width: 720px) {
+        .mast { grid-template-columns: 1fr; row-gap: 24px; padding-top: 40px; }
+        .section-grid { grid-template-columns: 1fr; gap: 12px; }
+        .section-aside { flex-direction: row; align-items: center; gap: 10px; }
+        .cap-list { grid-template-columns: 1fr; gap: 12px; }
+        .role, .exp-row { grid-template-columns: 1fr; row-gap: 4px; }
+        .stack-grid { grid-template-columns: 1fr; }
+        .pair-grid { grid-template-columns: 1fr; }
+      }
+
+      /* ------------------------------------------------------------------ *
+       * Print — A4, the sheet becomes the page. Two pages at these sizes.
+       * ------------------------------------------------------------------ */
+      @page { size: A4; margin: 12mm 14mm 13mm; }
+      @media print {
+        :root { --wrap-pad: 0px; }
+        html, body { background: #fff; }
+        body { padding: 0; font-size: 11.25px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .sheet { max-width: none; border: none; box-shadow: none; }
+        .toolbar { display: none; }
+        .mast { padding-top: 0; padding-bottom: 16px; grid-template-columns: minmax(0, 1fr) 190px; }
+        .mast-head { font-size: 26px; }
+        .mast-name, .mast-contact { font-size: 11.5px; }
+        .mast-contact { gap: 2px; }
+        .mast-place { margin-top: 4px; }
+        /* the label column folds into a row above the content so the sheet's
+           full width goes to the copy — same collapse as the narrow screen */
+        .section { padding: 9px 0; }
+        .section-grid { grid-template-columns: 1fr; gap: 8px; }
+        .section-title { font-size: 14px; margin-bottom: 8px; }
+        .profile { font-size: 12px; max-width: none; }
+        .profile + .profile { margin-top: 6px; }
+        /* the three capabilities repeat the profile copy; on paper the copy is enough */
+        .cap-list { display: none; }
+        .cap { padding-top: 8px; gap: 3px; }
+        .cap-note, .role-lede, .points li, .exp-note, .evidence, .umbrella-note { font-size: 11.25px; }
+        .role-lede, .points, .exp-note, .umbrella-note { max-width: none; }
+        .umbrella { padding-bottom: 6px; margin-bottom: 0; flex-direction: column; gap: 0; }
+        .role { padding: 7px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
+        .role-lede { margin-top: 3px; }
+        .points { margin-top: 4px; gap: 1px; }
+        .evidence { margin-top: 5px; padding-top: 4px; max-width: none; }
+        .exp-row { padding: 4px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
+        .role-title { font-size: 12.5px; }
+        .exp-role { font-size: 12px; }
+        .meta { font-size: 11.25px; }
+        .mono { font-size: 9.5px; }
+        .tag { font-size: 10px; padding: 1px 5px; }
+        .stack-tags { gap: 4px; }
+        .stack-col { gap: 5px; }
+        .stack-grid { grid-template-columns: repeat(4, 1fr); gap: 8px 16px; }
+        .pair-grid { grid-template-columns: 1fr 1fr; gap: 0 24px; }
+        .exp-row--tight { grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; }
+        .foot { padding: 6px 0 0; }
+        .role, .exp-row, .cap { break-inside: avoid; }
+        h2, h3 { break-after: avoid; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="toolbar" aria-label="Actions">
+      <span class="mono">Résumé · September 2026</span>
+      <button class="btn" type="button" onclick="window.print()">Print or save as PDF</button>
+    </div>
+
+    <main class="sheet">
+      <!-- 00 / Masthead -->
+      <header class="wrap mast">
+        <div class="mast-lead">
+          <h1 class="mast-name">
+            Goran Babarogić <span class="sep">—</span> Product Designer <span class="sep">·</span> Design Engineer
+            <span class="sep">·</span> Design Systems Specialist
+          </h1>
+          <p class="mast-head">Designing products and the systems that scale them.</p>
+        </div>
+        <address class="mast-contact" style="font-style: normal">
+          <a href="mailto:goran@babarogic.com">goran@babarogic.com</a>
+          <a href="https://babarogic.com" target="_blank" rel="noopener">babarogic.com</a>
+          <a href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">linkedin.com/in/babarogic</a>
+          <a href="https://github.com/babarogic" target="_blank" rel="noopener">github.com/babarogic</a>
+          <span class="mast-place meta">
+            <span class="status-dot" aria-hidden="true"></span>
+            Novi Sad, Serbia · Remote (CET)
+          </span>
+        </address>
+      </header>
+
+      <!-- 01 / Profile -->
+      <section class="section" id="profile">
+        <div class="wrap section-grid">
+          <aside class="section-aside"><span class="mono">01 / Profile</span></aside>
+          <div>
+            <h2 class="section-title">From product decisions to the details in code</h2>
+            <p class="profile">
+              Product designer and design engineer with more than ten years across SaaS, fintech, legal tech, and AI
+              products. I design complex workflows, build the interfaces in code, and own the design systems that keep
+              design and engineering in sync.
+            </p>
+            <p class="profile">
+              Current focus: token and component models explicit enough for engineers and AI coding agents to build
+              against, validated in real build pipelines rather than in Figma alone. I currently run design systems at
+              three companies.
+            </p>
+
+            <ul class="cap-list" aria-label="Capabilities">
+              <li class="cap">
+                <span class="cap-title">Product Design</span>
+                <span class="cap-note">Research, strategy, workflows, and interfaces for new products and complex existing ones.</span>
+              </li>
+              <li class="cap">
+                <span class="cap-title">Design Systems</span>
+                <span class="cap-note">Token architecture, component libraries, migration, documentation, and ownership across design and code.</span>
+              </li>
+              <li class="cap">
+                <span class="cap-title">Design Engineering</span>
+                <span class="cap-note">Components and features from Figma into production code, with prototypes to settle decisions early.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 / Experience -->
+      <section class="section" id="experience">
+        <div class="wrap section-grid">
+          <aside class="section-aside"><span class="mono">02 / Experience</span></aside>
+          <div>
+            <h2 class="section-title">Selected engagements</h2>
+
+            <div class="umbrella">
+              <span class="umbrella-title">Nicey <span class="meta">· Co-founder · 2016 — Present</span></span>
+              <span class="umbrella-note meta">Product and design consultancy. Engagements below ran through Nicey and Toptal, several in parallel.</span>
+            </div>
+
+            <ol class="exp-list">
+              <li class="role">
+                <span class="role-span meta">Mar 2026 — now</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Design Systems Engineer</h3>
+                    <span class="role-org meta">Clerky<span class="sep">·</span>Legal tech</span>
+                  </div>
+                  <ul class="points">
+                    <li>Architected three token layers (primitives, semantic roles, component tokens) across colour, radius, spacing, type, and responsiveness, mapped to the existing Figma colour scale and the team's Tailwind CSS v4 build.</li>
+                    <li>Wrote context documentation for components and tokens stating structure and intended use, so agents build against a declared contract instead of inferring one.</li>
+                    <li>Validated the model through a real build pipeline on the Documents App. Defined T1 blocking, T2 architectural, and T3 minor defect classes, with zero T1 defects as the pass gate.</li>
+                  </ul>
+                </div>
+              </li>
+
+              <li class="role">
+                <span class="role-span meta">Nov 2025 — now</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Founding Design Engineer</h3>
+                    <span class="role-org meta">Finiti Legal<span class="sep">·</span>AI-assisted SEC disclosure platform</span>
+                  </div>
+                  <ul class="points">
+                    <li>Designed benchmarking, review, and drafting flows for capital markets lawyers at firms including Kirkland &amp; Ellis and White &amp; Case, with every AI suggestion traceable to its source.</li>
+                    <li>Built the brand, the Framer marketing site, and the design system, then merged the same components into the production repo.</li>
+                    <li>First discovery call to shipped v1 in under six months.</li>
+                  </ul>
+                  <p class="evidence">“One of the best product designers I have worked with.” <cite>Quinn Liu, CEO, Finiti Legal</cite></p>
+                </div>
+              </li>
+
+              <li class="role">
+                <span class="role-span meta">Jun 2025 — now</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Product Designer &amp; Design Systems Engineer</h3>
+                    <span class="role-org meta">QBench<span class="sep">·</span>Laboratory software (LIMS)</span>
+                  </div>
+                  <ul class="points">
+                    <li>Audited diverged colours, tokens, and components, then built a semantic token architecture across multiple Figma libraries, starting with a migration pilot.</li>
+                    <li>Designed one status-transition model across eight entry points (screens, spreadsheet import, automations, file parsers, API), including e-signature and PIN confirmation steps and bulk updates. MVP shipped.</li>
+                    <li>Reorganised libraries around function and proposed Code Connect as the shared contract between Figma and code.</li>
+                  </ul>
+                </div>
+              </li>
+
+              <li class="role">
+                <span class="role-span meta">May 2025 — Feb 2026</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Product Designer &amp; Design Lead</h3>
+                    <span class="role-org meta">Hoot<span class="sep">·</span>Consumer social, iOS and Android</span>
+                  </div>
+                  <ul class="points">
+                    <li>Led product design from concept to launch with two designers reporting to me, inside a distributed team of fifteen.</li>
+                    <li>Designed the trust model: generated handles and avatars, verified check-ins, credibility markers, and a trust score, with real names shown only to confirmed connections.</li>
+                    <li>Set copy and style rules, a shared feed and notification structure, and an activity framework covering 30+ event types. Delivered 80+ screens annotated with edge cases and accessibility notes.</li>
+                  </ul>
+                </div>
+              </li>
+
+
+
+
+
+              <li class="role">
+                <span class="role-span meta">May 2024 — Nov 2024</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Senior Product Designer</h3>
+                    <span class="role-org meta">FLYR Hospitality<span class="sep">·</span>Revenue management</span>
+                  </div>
+                  <ul class="points">
+                    <li>Designed the Group Quotation workflow from interviews with hotel partners: expandable KPI cards for VAT-inclusive and exclusive revenue and profit, and a three-step configuration flow.</li>
+                    <li>Designed in-app comments, tagging, thread resolution, and live presence. Group Quotation MVP shipped, with collaboration rolled out across modules.</li>
+                  </ul>
+                </div>
+              </li>
+
+
+              <li class="role">
+                <span class="role-span meta">Mar 2023 — Oct 2023</span>
+                <div>
+                  <div class="role-head">
+                    <h3 class="role-title">Lead Product Designer &amp; Department Lead</h3>
+                    <span class="role-org meta">Omnisafe<span class="sep">·</span>Insurance, Germany</span>
+                  </div>
+                  <ul class="points">
+                    <li>Led three designers on a 16-module platform replacing terminal software for policies, claims, appointments, and client records. Mapped the modules and how work moved between them before any interface existed.</li>
+                    <li>Built layered libraries (primitive and semantic tokens, components, screens) feeding a connected prototype that employees tested end to end before engineering began.</li>
+                  </ul>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / Earlier -->
+      <section class="section" id="earlier">
+        <div class="wrap section-grid">
+          <aside class="section-aside"><span class="mono">03 / More work</span></aside>
+          <div>
+            <ul class="exp-list">
+              <li class="exp-row">
+                <span class="exp-span meta">2025 — 2026</span>
+                <div>
+                  <span class="exp-role">Product Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Everbreed, web and mobile</span>
+                  <p class="exp-note">Full web and mobile redesign: architecture workshops, personas, and an AI-ready design system.</p>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2024 — 2025</span>
+                <div>
+                  <span class="exp-role">Product Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Colgate-Palmolive, internal GenAI platform</span>
+                  <p class="exp-note">End-to-end UX for a Fortune 500 internal GenAI platform, concept to high-fidelity delivery.</p>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2024 — 2025</span>
+                <div>
+                  <span class="exp-role">Product Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Xap, childcare booking, Australia</span>
+                  <p class="exp-note">Mobile casual childcare booking for parents: complex scheduling as a short, pre-filled flow.</p>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2024</span>
+                <div>
+                  <span class="exp-role">Product Design Consultant</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Samsung Food</span>
+                  <p class="exp-note">Standardised the Figma master file and templates across web, Android, and iOS.</p>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2023 — 2024</span>
+                <div>
+                  <span class="exp-role">Senior Product Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Comet ML</span>
+                  <p class="exp-note">Redesigned platform navigation from interviews and testing to surface advanced ML features.</p>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2021 — 2023</span>
+                <div>
+                  <span class="exp-role">Founding Designer, then Lead Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Geonode, Lisbon. Design system for dashboard and web, then led the design department.</span>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2021 — 2022</span>
+                <div>
+                  <span class="exp-role">Product Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Fintelli, London. Mobile money app released on iOS and Android.</span>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2019 — 2021</span>
+                <div>
+                  <span class="exp-role">Founding Designer, then Lead Designer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Truely, Lisbon. Design system and UX metrics process; mentored junior designers.</span>
+                </div>
+              </li>
+              <li class="exp-row">
+                <span class="exp-span meta">2011 — 2015</span>
+                <div>
+                  <span class="exp-role">Co-founder &amp; Creative Director</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Brandingmag, Belgrade. Independent publication on branding and culture. Acquired by Brandium Inc.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / Stack -->
+      <section class="section" id="stack">
+        <div class="wrap section-grid">
+          <aside class="section-aside"><span class="mono">04 / Stack</span></aside>
+          <div class="stack-grid">
+            <div class="stack-col">
+              <span class="mono">Design</span>
+              <div class="stack-tags">
+                <span class="tag">Figma</span><span class="tag">Figma variables</span><span class="tag">Tokens Studio</span>
+                <span class="tag">Code Connect</span><span class="tag">Prototyping</span><span class="tag">Motion</span><span class="tag">Framer</span>
+              </div>
+            </div>
+            <div class="stack-col">
+              <span class="mono">Code</span>
+              <div class="stack-tags">
+                <span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Tailwind CSS</span>
+                <span class="tag">Astro</span><span class="tag">Storybook</span><span class="tag">SwiftUI</span>
+              </div>
+            </div>
+            <div class="stack-col">
+              <span class="mono">Systems</span>
+              <div class="stack-tags">
+                <span class="tag">Token architecture</span><span class="tag">Component contracts</span>
+                <span class="tag">Agent-readable documentation</span><span class="tag">Migration planning</span>
+              </div>
+            </div>
+            <div class="stack-col">
+              <span class="mono">Working with AI</span>
+              <div class="stack-tags">
+                <span class="tag">Claude Code</span><span class="tag">Cursor</span><span class="tag">Design-to-code pipelines</span>
+                <span class="tag">GenAI product UX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 / Recognition + Education -->
+      <section class="section" id="recognition">
+        <div class="wrap section-grid">
+          <aside class="section-aside"><span class="mono">05 / Recognition &amp; Education</span></aside>
+          <div class="pair-grid">
+            <ul class="exp-list">
+              <li class="exp-row exp-row--tight">
+                <span class="exp-span meta">2022 — 2026</span>
+                <div>
+                  <span class="exp-role">Toptal</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Top 3% of the World's Talent</span>
+                </div>
+              </li>
+              <li class="exp-row exp-row--tight">
+                <span class="exp-span meta">2023 — 2026</span>
+                <div>
+                  <span class="exp-role">Framer</span>
+                  <span class="exp-org meta"><span class="sep">·</span>Pro Expert, Agency Partner</span>
+                </div>
+              </li>
+            </ul>
+            <ul class="exp-list">
+              <li class="exp-row exp-row--tight">
+                <span class="exp-span meta">2012 — 2015</span>
+                <div>
+                  <span class="exp-role">Web Design</span>
+                  <p class="exp-note">Higher Technical School of Professional Studies, Novi Sad</p>
+                </div>
+              </li>
+              <li class="exp-row exp-row--tight">
+                <span class="exp-span meta">2010 — 2012</span>
+                <div>
+                  <span class="exp-role">Graphic Engineering and Design</span>
+                  <p class="exp-note">Faculty of Technical Sciences, University of Novi Sad</p>
+                </div>
+              </li>
+              <li class="exp-row exp-row--tight">
+                <span class="exp-span meta">2006 — 2010</span>
+                <div>
+                  <span class="exp-role">Graphic Design</span>
+                  <p class="exp-note">Technical School “Mileva Marić-Ajnštajn”, Novi Sad</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="wrap foot">
+        <span class="mono">Case studies at <a class="link" href="https://babarogic.com/work" target="_blank" rel="noopener">babarogic.com/work</a></span>
+        <span class="mono">Updated September 2026</span>
+      </footer>
+    </main>
+  </body>
+</html>
