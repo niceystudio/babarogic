@@ -163,7 +163,7 @@
         grid-template-columns: minmax(0, 1fr) 232px;
         column-gap: var(--label-gap);
         align-items: end;
-        padding-top: 56px;
+        padding-top: 40px;
         padding-bottom: 44px;
       }
       .mast-lead { display: flex; flex-direction: column; gap: 14px; }
@@ -204,6 +204,22 @@
         background: #4d9d6a;
         flex-shrink: 0;
       }
+
+      /* ------------------------------------------------------------------ *
+       * Hero band — the site's pixel field, edge to edge across the top of
+       * the sheet. Cells dissolve toward every edge so the band floats rather
+       * than ending in a hard line. Static frame under reduced motion and in
+       * print.
+       * ------------------------------------------------------------------ */
+      .hero-band {
+        position: relative;
+        isolation: isolate;
+        height: clamp(150px, 24vh, 230px);
+        overflow: hidden;
+        break-inside: avoid;
+      }
+      .pixel-band { position: absolute; inset: 0; pointer-events: none; }
+      .pixel-band canvas { display: block; width: 100%; height: 100%; }
 
       /* screen-only strip above the sheet: print/save action */
       .toolbar {
@@ -266,7 +282,7 @@
         border-bottom: 1px solid var(--color-line);
         break-inside: avoid;
       }
-      .role:first-child { padding-top: 0; }
+      .role:first-child { padding-top: 16px; }
       .role:last-child { border-bottom: none; padding-bottom: 0; }
       .role-span {
         padding-top: 2px;
@@ -376,7 +392,8 @@
        * Narrow screens — the grid collapses to one column
        * ------------------------------------------------------------------ */
       @media (max-width: 720px) {
-        .mast { grid-template-columns: 1fr; row-gap: 24px; padding-top: 40px; }
+        .mast { grid-template-columns: 1fr; row-gap: 24px; padding-top: 32px; }
+        .hero-band { height: 120px; }
         .section-grid { grid-template-columns: 1fr; gap: 12px; }
         .section-aside { flex-direction: row; align-items: center; gap: 10px; }
         .cap-list { grid-template-columns: 1fr; gap: 12px; }
@@ -392,19 +409,20 @@
       @media print {
         :root { --wrap-pad: 0px; }
         html, body { background: #fff; }
-        body { padding: 0; font-size: 11.25px; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { padding: 0; font-size: 11.25px; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .sheet { max-width: none; border: none; box-shadow: none; }
         .toolbar { display: none; }
-        .mast { padding-top: 0; padding-bottom: 16px; grid-template-columns: minmax(0, 1fr) 190px; }
+        .hero-band { height: 92px; }
+        .mast { padding-top: 10px; padding-bottom: 12px; grid-template-columns: minmax(0, 1fr) 190px; }
         .mast-head { font-size: 26px; }
         .mast-name, .mast-contact { font-size: 11.5px; }
         .mast-contact { gap: 2px; }
         .mast-place { margin-top: 4px; }
         /* the label column folds into a row above the content so the sheet's
            full width goes to the copy — same collapse as the narrow screen */
-        .section { padding: 9px 0; }
+        .section { padding: 7px 0; }
         .section-grid { grid-template-columns: 1fr; gap: 8px; }
-        .section-title { font-size: 14px; margin-bottom: 8px; }
+        .section-title { font-size: 14px; margin-bottom: 6px; }
         .profile { font-size: 12px; max-width: none; }
         .profile + .profile { margin-top: 6px; }
         /* the three capabilities repeat the profile copy; on paper the copy is enough */
@@ -413,11 +431,12 @@
         .cap-note, .role-lede, .points li, .exp-note, .evidence, .umbrella-note { font-size: 11.25px; }
         .role-lede, .points, .exp-note, .umbrella-note { max-width: none; }
         .umbrella { padding-bottom: 6px; margin-bottom: 0; flex-direction: column; gap: 0; }
-        .role { padding: 7px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
+        .role:first-child { padding-top: 9px; }
+        .role { padding: 6px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
         .role-lede { margin-top: 3px; }
         .points { margin-top: 4px; gap: 1px; }
         .evidence { margin-top: 5px; padding-top: 4px; max-width: none; }
-        .exp-row { padding: 4px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
+        .exp-row { padding: 3px 0; grid-template-columns: 108px minmax(0, 1fr); column-gap: 16px; }
         .role-title { font-size: 12.5px; }
         .exp-role { font-size: 12px; }
         .meta { font-size: 11.25px; }
@@ -425,8 +444,8 @@
         .tag { font-size: 10px; padding: 1px 5px; }
         .stack-tags { gap: 4px; }
         .stack-col { gap: 5px; }
-        .stack-grid { grid-template-columns: repeat(4, 1fr); gap: 8px 16px; }
-        .pair-grid { grid-template-columns: 1fr 1fr; gap: 0 24px; }
+        .stack-grid { grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+        .pair-grid { grid-template-columns: 1fr 1.2fr; gap: 0 24px; }
         .exp-row--tight { grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; }
         .foot { padding: 6px 0 0; }
         .role, .exp-row, .cap { break-inside: avoid; }
@@ -442,6 +461,11 @@
     </div>
 
     <main class="sheet">
+      <!-- 00 / Hero band — the pixel field, edge to edge -->
+      <div class="hero-band" aria-hidden="true">
+        <div class="pixel-band"><canvas data-pixel-field></canvas></div>
+      </div>
+
       <!-- 00 / Masthead -->
       <header class="wrap mast">
         <div class="mast-lead">
@@ -778,5 +802,170 @@
         <span class="mono">Updated September 2026</span>
       </footer>
     </main>
+    <script>
+      // Pixelated colour field — a port of the site's PixelField component.
+      // Coarse cells, slow drifting value-noise, soft pastels on the page.
+      // Seeded random so every load (and the printed frame) looks the same.
+      (function () {
+        var CELL = 16, FPS_IDLE = 10, FPS_ACTIVE = 30, DRIFT_SPEED = 2, EDGE_FADE = 80;
+        var AUTO_RIPPLE_FIRST = 2500, AUTO_RIPPLE_EVERY = 9000;
+        var ISLAND_LEVEL = 0.32;
+        var BOOST_CYCLE = 14, BOOST_RADIUS = 0.28, BOOST_GAIN = 0.42;
+        var RIPPLE_SPEED = 720, RIPPLE_WIDTH = 115, RIPPLE_LIFE = 1.35, RIPPLE_GAIN = 0.5, MAX_RIPPLES = 6;
+        var PRINT_T = 3.7; // the frame the printed sheet always shows
+
+        var STOPS = [
+          [243, 240, 233, 0],
+          [203, 218, 196, 0.4],  // sage
+          [217, 210, 239, 0.5],  // lavender
+          [246, 217, 196, 0.52], // peach
+          [242, 230, 188, 0.46], // butter
+          [216, 198, 224, 0.5],  // soft mauve
+        ];
+
+        // mulberry32 — small seeded PRNG so the field is the same every time
+        function rng(seed) {
+          return function () {
+            seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+            var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        var smooth = function (t) { return t * t * (3 - 2 * t); };
+        function colorAt(v) {
+          var pos = Math.min(0.9999, Math.max(0, v)) * (STOPS.length - 1);
+          var i = Math.floor(pos), t = pos - i, a = STOPS[i], b = STOPS[i + 1];
+          var mix = function (x, y) { return x + (y - x) * t; };
+          return 'rgba(' + (mix(a[0], b[0]) | 0) + ',' + (mix(a[1], b[1]) | 0) + ',' + (mix(a[2], b[2]) | 0) + ',' + mix(a[3], b[3]).toFixed(3) + ')';
+        }
+
+        function setup(canvas) {
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          var band = canvas.closest('.hero-band');
+          var random = rng(20260912);
+          var NOISE_COLS = 10, NOISE_ROWS = 4;
+          var phase = [], speed = [], bias = [];
+          for (var i = 0; i < NOISE_COLS * NOISE_ROWS; i++) {
+            phase.push(random() * Math.PI * 2);
+            speed.push(0.15 + random() * 0.25);
+            bias.push(random() * 0.5);
+          }
+          var node = function (cx, cy, t) {
+            var i = cy * NOISE_COLS + cx;
+            return bias[i] + 0.5 * (0.5 + 0.5 * Math.sin(t * DRIFT_SPEED * speed[i] + phase[i]));
+          };
+          var sample = function (x, y, t) {
+            var gx = x * (NOISE_COLS - 1), gy = y * (NOISE_ROWS - 1);
+            var x0 = Math.floor(gx), y0 = Math.floor(gy);
+            var x1 = Math.min(x0 + 1, NOISE_COLS - 1), y1 = Math.min(y0 + 1, NOISE_ROWS - 1);
+            var tx = smooth(gx - x0), ty = smooth(gy - y0);
+            var top = node(x0, y0, t) + (node(x1, y0, t) - node(x0, y0, t)) * tx;
+            var bot = node(x0, y1, t) + (node(x1, y1, t) - node(x0, y1, t)) * tx;
+            return top + (bot - top) * ty;
+          };
+
+          var ripples = [];
+          var waveAt = function (px, py, t) {
+            var w = 0;
+            for (var k = 0; k < ripples.length; k++) {
+              var r = ripples[k], e = t - r.t0;
+              if (e < 0 || e > RIPPLE_LIFE) continue;
+              var d = Math.abs(Math.hypot(px - r.x, py - r.y) - e * RIPPLE_SPEED);
+              if (d < RIPPLE_WIDTH) w += Math.cos((d / RIPPLE_WIDTH) * (Math.PI / 2)) * (1 - e / RIPPLE_LIFE);
+            }
+            return w;
+          };
+          var push = function (x, y) {
+            ripples.push({ x: x, y: y, t0: performance.now() / 1000 });
+            if (ripples.length > MAX_RIPPLES) ripples.shift();
+          };
+          band.addEventListener('pointerdown', function (e) {
+            if (!e.isPrimary || e.button !== 0) return;
+            var rect = canvas.getBoundingClientRect();
+            push(e.clientX - rect.left, e.clientY - rect.top);
+          });
+          var pillars = Array.prototype.slice.call(band.querySelectorAll('.band-tag'));
+          var emitFromEl = function (el) {
+            var rect = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+            if (r.width === 0) return false;
+            push(r.left - rect.left + r.width / 2, r.top - rect.top + r.height / 2);
+            return true;
+          };
+
+          var cols = 0, rows = 0, boostCycle = -1, boostX = 0, boostY = 0;
+          var boostRandom = rng(7);
+          var draw = function (t) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            var half = CELL / 2, live = ripples.length > 0;
+            var cycle = Math.floor(t / BOOST_CYCLE);
+            if (cycle !== boostCycle) { boostCycle = cycle; boostX = boostRandom() * canvas.width; boostY = boostRandom() * canvas.height; }
+            var swell = Math.pow(Math.sin(Math.PI * ((t % BOOST_CYCLE) / BOOST_CYCLE)), 2);
+            var boostR = Math.hypot(canvas.width, canvas.height) * BOOST_RADIUS;
+            // a short band (print) keeps a solid core: the fade shrinks with it
+            var fade = Math.min(EDGE_FADE, canvas.height * 0.36);
+            for (var cy = 0; cy < rows; cy++) {
+              for (var cx = 0; cx < cols; cx++) {
+                var px = cx * CELL + half, py = cy * CELL + half;
+                var v = sample(cx / cols, cy / rows, t);
+                var d = Math.hypot(px - boostX, py - boostY);
+                if (d < boostR) v += BOOST_GAIN * swell * smooth(1 - d / boostR);
+                if (live) v += waveAt(px, py, t) * RIPPLE_GAIN;
+                v -= 0.18;
+                var f = Math.min(px / fade, (canvas.width - px) / fade, py / fade, (canvas.height - py) / fade, 1);
+                ctx.globalAlpha = f < 1 ? smooth(Math.max(0, f)) : 1;
+                ctx.fillStyle = colorAt(v);
+                var size = v > ISLAND_LEVEL ? CELL : CELL - 1;
+                ctx.fillRect(cx * CELL, cy * CELL, size, size);
+              }
+            }
+            ctx.globalAlpha = 1;
+          };
+
+          var printing = function () { return window.matchMedia('print').matches; };
+          var resize = function () {
+            var rect = canvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+            cols = Math.ceil(rect.width / CELL);
+            rows = Math.ceil(rect.height / CELL);
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            draw(printing() ? PRINT_T : performance.now() / 1000);
+          };
+          resize();
+          new ResizeObserver(resize).observe(canvas);
+          // the printed sheet always gets the same quiet frame
+          window.addEventListener('beforeprint', function () { ripples.length = 0; resize(); draw(PRINT_T); });
+
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(PRINT_T); return; }
+
+          var visible = true;
+          new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(canvas);
+          pillars.forEach(function (p) { p.addEventListener('pointerenter', function () { emitFromEl(p); }); });
+          var idx = 0;
+          var emitAuto = function () {
+            if (printing()) return;
+            if (pillars.length && emitFromEl(pillars[idx++ % pillars.length])) return;
+            push(Math.random() * canvas.width, Math.random() * canvas.height);
+          };
+          setTimeout(function () { emitAuto(); setInterval(emitAuto, AUTO_RIPPLE_EVERY); }, AUTO_RIPPLE_FIRST);
+
+          var last = 0;
+          var loop = function (ms) {
+            requestAnimationFrame(loop);
+            if (!visible || printing()) return;
+            var t = ms / 1000;
+            while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
+            var fps = ripples.length ? FPS_ACTIVE : FPS_IDLE;
+            if (ms - last < 1000 / fps) return;
+            last = ms;
+            draw(t);
+          };
+          requestAnimationFrame(loop);
+        }
+        document.querySelectorAll('[data-pixel-field]').forEach(setup);
+      })();
+    </script>
   </body>
 </html>
