@@ -43,11 +43,21 @@ export const flyr = {
   context: {
     head: 'Hotels could not tell whether a group booking was actually profitable.',
     points: [
-      'Group quotation was slow and manual, so deals dropped off before a quote was even finished.',
+      'Group quotation was slow and manual, making the path from enquiry to a finished quote difficult.',
       'The financial data that decides the deal — incremental profit, VAT handling — was missing or scattered across tools.',
       'Revenue teams had no way to discuss a quote inside the platform, so decisions happened over email, outside the system.',
       'Every property runs its own tax and revenue setup, so nothing could be a fixed layout.',
     ],
+  },
+
+  business: {
+    head: 'Filling rooms is only part of the decision.',
+    points: [
+      'A group can take rooms that would otherwise sell to regular guests. Displacement is the value of that lost opportunity.',
+      'Incremental profit helps a team judge what the group adds after that trade-off. Total booking revenue cannot answer the same question.',
+      'My design goal: make the headline easy to scan, the calculation easy to inspect, and the discussion easy to follow.',
+    ],
+    takeaway: 'The interface needed to support a commercial decision: can the team understand and agree on this deal?',
   },
 
   role_slide: {
@@ -85,15 +95,27 @@ export const flyr = {
   },
 
   outcome: {
-    head: 'From an invisible number to a tool teams actually made decisions in.',
+    head: 'A shipped quotation workflow, with collaboration inside the platform.',
     stats: [
       { value: 'MVP', label: 'Group Quotation shipped' },
       { value: 'In-app', label: 'Commenting, tagging, and thread resolution' },
       { value: 'Phased', label: 'Collaboration rollout across modules' },
     ],
-    footnote: 'Delivery outcomes. No percentage impact is claimed without a traceable measurement source.',
+    footnote: 'My 2024 delivery scope: quotation workflow, expandable financial metrics, and collaboration tools.',
 
   },
 
-  closing: 'Financial data made legible, inside a live product, working directly with an existing PM and engineering team.',
+  impact: {
+    head: 'FLYR now reports stronger group conversion and faster analysis.',
+    stats: [
+      { value: '+22%', label: 'Group conversion rate' },
+      { value: 'Hours → seconds', label: 'Group analysis' },
+      { value: 'Full visibility', label: 'Rooms and additional revenue' },
+    ],
+    footnote: 'FLYR’s current product marketing, reviewed September 15, 2026. No study period, sample size, or method is given. These figures do not measure my individual contribution.',
+    source: { href: 'https://www.flyrhospitality.com/groups', label: 'Source: FLYR Hospitality — Groups' },
+    discussion: 'My work made the quotation’s financial explanation and team discussion accessible in one workflow. The product figures provide business context for that contribution.',
+  },
+
+  closing: 'I made complex financial decisions easier to inspect and discuss, working with FLYR’s product managers and engineers through delivery.',
 };

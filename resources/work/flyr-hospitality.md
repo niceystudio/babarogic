@@ -1,6 +1,6 @@
 ---
 slug: flyr-hospitality
-status: blocked
+status: sourced
 order: 4
 client: FLYR Hospitality
 industry_tag: Hospitality
@@ -9,8 +9,8 @@ capabilities:
   - Product design
   - Complex workflows
   - Research
-evidence_type: unresolved
-evidence_text: BLOCKED, see build blockers
+evidence_type: delivery-and-attributed-product-marketing
+evidence_text: Shipped MVP; current product claims cited separately from individual design impact
 engagement_dates: May 2024 to November 2024
 my_role: Senior product designer
 public: true
@@ -30,7 +30,7 @@ Group quotation and in app collaboration for hotel revenue management teams.
 | 3. Client name | FLYR Hospitality |
 | 4. Title | Hotels could not tell if a group booking made money |
 | 5. Capability tags | Product design, Complex workflows, Research |
-| 6. Evidence | BLOCKED until the metric question is settled |
+| 6. Evidence | Group Quotation MVP shipped; attributed current product claims in the story |
 
 ## Page
 
@@ -72,14 +72,25 @@ Caption: Commenting and tagging inside the forecast, where the argument was alre
 
 ### Outcome
 
-BLOCKED. See build blockers.
+Group Quotation MVP shipped, with collaboration rolled out across modules. The public case study and deck also cite current product marketing with clear attribution.
 
 ### Next project
 
-## Build blockers
+## Metric sourcing
 
-1. **The metrics have no traceable source.** The portfolio site shows 35 percent increased user interaction and a 40 percent adoption rate. The page title and the AI info page say 30 percent and omit adoption. The client facing Contra case study contains no numbers at all, only qualitative results. Until the original source is identified, no number goes on this page and the evidence slot on the card stays empty.
-2. **Fallback outcome line, if no number can be sourced:** Group Quotation MVP shipped, with collaboration rolled out across modules. Use this rather than an unverifiable percentage.
+1. **Current public source:** [FLYR Hospitality — Groups](https://www.flyrhospitality.com/groups), reviewed September 15, 2026. The published claims are included in the case study’s product impact section and slide 9. They concern the current product; the engagement ran May–November 2024. No study period, sample size, or method is supplied.
+2. **Older figures remain unsupported:** 35 percent increased user interaction, 40 percent adoption, and the conflicting 30 percent figure still have no traceable measurement source. Do not restore them.
+3. **Direct delivery outcome:** Group Quotation MVP shipped, with collaboration rolled out across modules. Keep this separate from product marketing. Do not assign current AI or scenario features to Goran without evidence of his involvement.
+
+## Interview talking points
+
+- **Start with the decision:** “A group can fill rooms while replacing other valuable bookings. I helped teams inspect the financial trade-off before committing.”
+- **Show one design choice:** open the KPI screenshot and explain why the headline stays visible while VAT and displacement details expand in place.
+- **Explain configuration:** use the three-step setup to discuss collecting complex inputs without putting every setting in one form.
+- **Explain the handoff:** use the comments screenshot to show how tagging and resolution keep discussion beside the figures. The screenshot is from a forecast module and demonstrates the broader collaboration rollout.
+- **Introduce the metrics:** “FLYR now publishes product impact figures. I cite them as company context; my direct contribution was the quotation workflow and collaboration work shipped in 2024.”
+- **If asked how impact was measured:** say the public page does not define the study. Do not turn the conversion claim into percentage points or calculate a speed multiple from an unspecified duration.
+- **Discuss the next evaluation:** measure enquiry-to-quote time, quotation completion, and clarification requests. Treat these as proposed measures, not completed research.
 
 ## Image requirements
 
@@ -105,10 +116,11 @@ Hard rules on imagery:
 | Expandable profitability metrics with VAT handling | Contra case study and product screenshots |
 | Commenting, tagging, thread resolution, live user indicators | Contra case study and product screenshots |
 | Phased rollout across modules | Contra case study |
+| Current product marketing, cited separately from personal delivery | FLYR Groups public page, reviewed September 15, 2026; no measurement methodology supplied |
 
 ## Do not claim
 
-- No percentage figures until the source is identified.
+- No unsourced interaction or adoption percentages. Attribute current public marketing figures to FLYR.
 - No revenue impact for the client.
 - No claim that collaboration features drove adoption. The case study asserts it without measurement.
 - No colleague quotes from the internal retro board.

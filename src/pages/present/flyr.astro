@@ -31,7 +31,7 @@ const metaRow = [
   { k: 'Industry', v: flyr.meta.industry },
 ];
 
-const TOTAL = 8;
+const TOTAL = 10;
 const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 ---
 
@@ -88,7 +88,20 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
           <span class="mono slide-index">{idx(2)}</span>
         </section>
 
-        <!-- 03 / Role -->
+        <!-- 03 / Business decision -->
+        <section class="slide">
+          <span class="mono kicker">Business decision</span>
+          <div class="two-col">
+            <h2 class="big">{flyr.business.head}</h2>
+            <ul class="points">
+              {flyr.business.points.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <p class="lede">{flyr.business.takeaway}</p>
+          <span class="mono slide-index">{idx(3)}</span>
+        </section>
+
+        <!-- 04 / Role -->
         <section class="slide">
           <span class="mono kicker">My role</span>
           <h2 class="head">{flyr.role_slide.head}</h2>
@@ -112,10 +125,10 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               />
             </figure>
           </div>
-          <span class="mono slide-index">{idx(3)}</span>
+          <span class="mono slide-index">{idx(4)}</span>
         </section>
 
-        <!-- 04 / The trade-off -->
+        <!-- 05 / The trade-off -->
         <section class="slide">
           <span class="mono kicker">The trade-off</span>
           <h2 class="big">{flyr.tradeoff.head}</h2>
@@ -124,10 +137,10 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <span class="mono">Decision</span>
             <p>{flyr.tradeoff.decision}</p>
           </div>
-          <span class="mono slide-index">{idx(4)}</span>
+          <span class="mono slide-index">{idx(5)}</span>
         </section>
 
-        <!-- 05 / Collaboration -->
+        <!-- 06 / Collaboration -->
         <section class="slide">
           <span class="mono kicker">Collaboration layer</span>
           <div class="two-col two-col--media">
@@ -146,10 +159,10 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               />
             </figure>
           </div>
-          <span class="mono slide-index">{idx(5)}</span>
+          <span class="mono slide-index">{idx(6)}</span>
         </section>
 
-        <!-- 06 / Proof -->
+        <!-- 07 / Proof -->
         <section class="slide">
           <span class="mono kicker">Proof</span>
           <h2 class="head">{flyr.proof.head}</h2>
@@ -173,12 +186,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <figcaption>{flyr.proof.captions[1]}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index">{idx(6)}</span>
+          <span class="mono slide-index">{idx(7)}</span>
         </section>
 
-        <!-- 07 / Outcome -->
+        <!-- 08 / Delivery -->
         <section class="slide">
-          <span class="mono kicker">Outcome</span>
+          <span class="mono kicker">My delivery</span>
           <h2 class="big">{flyr.outcome.head}</h2>
           <div class="stats">
             {
@@ -191,10 +204,28 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             }
           </div>
           <p class="footnote meta">{flyr.outcome.footnote}</p>
-          <span class="mono slide-index">{idx(7)}</span>
+          <span class="mono slide-index">{idx(8)}</span>
         </section>
 
-        <!-- 08 / Close -->
+        <!-- 09 / Reported product impact -->
+        <section class="slide slide-impact">
+          <span class="mono kicker">FLYR’s reported product impact</span>
+          <h2 class="head">{flyr.impact.head}</h2>
+          <div class="stats">
+            {flyr.impact.stats.map((s) => (
+              <div class="stat">
+                <span class="stat-num">{s.value}</span>
+                <span class="stat-label">{s.label}</span>
+              </div>
+            ))}
+          </div>
+          <p class="lede">{flyr.impact.discussion}</p>
+          <p class="footnote meta">{flyr.impact.footnote}</p>
+          <a class="link impact-source" href={flyr.impact.source.href} target="_blank" rel="noopener noreferrer">{flyr.impact.source.label} ↗</a>
+          <span class="mono slide-index">{idx(9)}</span>
+        </section>
+
+        <!-- 10 / Close -->
         <section class="slide">
           <span class="mono kicker">What this work demonstrates</span>
           <blockquote class="statement">{flyr.closing}</blockquote>
@@ -206,7 +237,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
             <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
           </div>
-          <span class="mono slide-index">{idx(8)}</span>
+          <span class="mono slide-index">{idx(10)}</span>
         </section>
       </div>
 
@@ -215,7 +246,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
         </button>
-        <span class="mono counter" data-counter>01 / 08</span>
+        <span class="mono counter" data-counter>{idx(1)}</span>
         <button type="button" class="hud-btn" data-next aria-label="Next slide">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
         </button>
@@ -501,6 +532,13 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         color: var(--color-ink-2);
       }
       .footnote { margin: 4px 0 0; }
+      .slide-impact .stat-num {
+        font-size: clamp(26px, 2.8vw, 40px);
+        line-height: 1.12;
+        overflow-wrap: anywhere;
+      }
+      .slide-impact .footnote { max-width: 80ch; }
+      .impact-source { align-self: flex-start; font-size: 13px; }
 
       /* ---- close ---- */
       .sign-off {
@@ -601,6 +639,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         .stats { grid-template-columns: 1fr; gap: 10px; }
         .stat { flex-direction: row; align-items: baseline; gap: 14px; padding: 16px 18px; }
         .stat-num { font-size: 34px; }
+        .slide-impact .stat { flex-wrap: wrap; }
         .shot img { max-height: 34vh; }
         .two-col--pair .shot img { max-height: 26vh; }
         .slide { justify-content: flex-start; gap: 16px; }

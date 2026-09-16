@@ -7,7 +7,7 @@ The September 2026 revision uses existing project MDX, `resources/work` source n
 - Hoot: confirm exact engagement dates. Both decks now use “Concept through launch” instead of conflicting durations. The project year reflects the existing 2025 start reference.
 - Omnisafe: provide one specific design change that employee testing caused. The public case describes prototype validation, not a production rollout.
 - QBench: existing descriptions lack dated claim references. The revision does not add adoption, speed, or error-reduction claims. Confirm the migration pilot status and workflow MVP delivery evidence before adding stronger outcomes.
-- FLYR: the source brief explicitly rejects the unsourced percentage figures. Both formats now use delivery outcomes.
+- FLYR: both formats retain the 2024 delivery outcomes and now include attributed product marketing from [FLYR’s Groups page](https://www.flyrhospitality.com/groups), reviewed September 15, 2026. The reported conversion and speed claims are not individual design impact. The older interaction and adoption figures remain excluded.
 - Fintelli: the earlier 60% retention figure has no defined cohort or time window and is no longer promoted.
 - Résumé: supply a file or public URL to replace the email request with a download.
 

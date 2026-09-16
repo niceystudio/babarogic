@@ -1,8 +1,9 @@
 ---
 title: "Making group booking profitability visible"
-summary: "Hotel revenue teams needed to judge group bookings after accounting for displaced regular bookings and VAT. I designed the Group Quotation workflow and collaboration tools within FLYR’s existing platform."
+summary: "A large group booking can fill rooms and still be the wrong deal. I designed FLYR’s Group Quotation workflow to make profitability easier to judge and keep team discussion beside the financial data."
 outcome: "Group Quotation MVP shipped, with collaboration rolled out across modules"
 client: "FLYR Hospitality"
+externalLink: "https://www.flyrhospitality.com/groups"
 role: "Senior product designer"
 engagement: "May 2024 — November 2024"
 year: 2024
@@ -32,24 +33,52 @@ Group quotations were slow and manual. Financial information was missing or scat
 
 I interviewed hotel partners and advisory board members, designed and tested interactive prototypes, and worked with product managers and engineers within the existing platform.
 
+## The business decision behind the quote
+
+The question was whether accepting a group would leave the hotel better off. A group can take rooms that would otherwise sell to regular guests. That lost opportunity is called displacement. Incremental profit accounts for that trade-off, making it more useful than the booking’s total revenue alone.
+
+My design goal was to help a team understand the deal before committing to it. A clear headline lets someone scan the quote; the supporting calculation gives them a way to question and explain it. That matters when sales and revenue colleagues need to agree on the same booking.
+
 ## Reveal financial detail when it is needed
 
 Group revenue, group profit, incremental revenue, and incremental profit each needed VAT-inclusive and VAT-exclusive views. Showing every number at once would make the screen difficult to scan.
 
 I designed expandable KPI cards. The default view presents the headline figures; expansion explains VAT and displacement. This supports different levels of financial detail within the same page.
 
+The important design decision was to keep the explanation connected to the number. Someone checking the headline should be able to inspect its basis without leaving the quotation or asking a colleague to reconstruct it elsewhere.
+
 ## Split configuration into three steps
 
 Quotation setup was divided into three steps, so one form did not have to carry every tax and revenue configuration. The quotation list also surfaced incremental accommodation revenue before a user opened the detail view.
+
+These two views serve different decisions: the list helps a team choose which quotation to inspect, while setup collects the inputs needed to evaluate it. The list exposes a useful financial signal; the form divides a complex task into smaller parts.
 
 ## Keep discussion beside the decision
 
 I designed in-app comments, tagging, thread resolution, and live user indicators. Collaboration was rolled out module by module, bringing discussion into the place where teams were evaluating the figures.
 
+This addressed the handoff as well as the screen. Colleagues could refer to the quotation in context, involve someone else, and mark a discussion resolved. The phased rollout gave the team a way to validate the collaboration layer before extending it further.
+
 ## Outcome
 
 The Group Quotation MVP shipped, with collaboration rolled out across modules.
 
+## FLYR’s reported product impact
+
+FLYR’s current Groups page reports these outcomes:
+
+- **+22% group conversion rate.**
+- **Hours to seconds** for group analysis.
+- **Full revenue visibility**, covering rooms, food and beverage, audiovisual services, and other revenue.
+
+Source: [FLYR Hospitality — Groups](https://www.flyrhospitality.com/groups), reviewed September 15, 2026. These are FLYR’s product-level marketing claims. The page provides no study period, sample size, or measurement method; they are not a measured effect of my individual design work.
+
+The current product also supports scenario modelling and alternative dates or properties. [FLYR Hospitality — Groups](https://www.flyrhospitality.com/groups).
+
+My contribution was the 2024 quotation workflow, financial detail, and collaboration layer described above. The current product story gives that work business context, while the shipped MVP remains the direct delivery outcome I can speak to.
+
 ## Reflection
 
-The key balance was between a readable summary and access to the full financial explanation. The next evaluation would separate whether teams use the tools from whether those tools help them resolve decisions faster.
+The key balance was between a readable summary and access to the full financial explanation. In an interview, I would use the expanded KPI card to explain that decision, the three-step setup to show how I handled configuration, and the comments panel to discuss the team handoff.
+
+For a follow-up evaluation, I would track time from enquiry to a completed quote, clarification requests between colleagues, and quotation completion. Conversion would add business context, but interpreting it would also require accounting for pricing, demand, and sales activity.
