@@ -11,7 +11,7 @@ const { overlay = false } = Astro.props;
 <header class:list={['site-header', { 'is-floating': overlay }]}>
   <div class="wrap bar">
     <a href="/" class="brand" aria-label="Goran Babarogić — home">
-      Goran Babarogić
+      <img class="brand-mark" src="/brand/logo.avif" width="512" height="503" alt="" />
     </a>
     <nav class="primary-nav" aria-label="Main navigation">
       <a href="/#work">Work</a>
@@ -52,12 +52,16 @@ const { overlay = false } = Astro.props;
     gap: 6px;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 550;
     letter-spacing: -0.01em;
     color: var(--color-ink);
   }
+  .brand-mark { height: 40px; width: auto; }
   @media (max-width: 640px) {
     .brand { font-size: 14px; }
     .bar { height: 64px; }

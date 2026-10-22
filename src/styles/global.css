@@ -8,16 +8,16 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Soft pastel system (Teamway-inspired) */
-  --color-page: #ffffff;
+  --color-page: #f9f7f2;
   --color-surface: #ece7db;
   --color-surface-2: #e3dccd;
   --color-ink: #26251f;
   --color-ink-2: #4d4a40;
-  /* 4.61:1 on --color-page. The old #8a877c sat at 3.597:1 — under the 4.5
-     floor for normal text, and it carries a lot of real content (summaries,
-     clients, employers, dates, the activity range). Same hue and the same
-     channel deltas (R−G 3, G−B 11), just walked down until it passes. */
-  --color-muted: #78756a;
+  /* ~4.7:1 on --color-page (#f9f7f2). It carries a lot of real content
+     (summaries, clients, employers, dates, the activity range), so it has to
+     clear 4.5. Same hue and channel deltas (R−G 3, G−B 11), walked down until
+     it passes on the cream page. */
+  --color-muted: #716e63;
   /* error text — needs to clear 4.5:1 on the page in BOTH themes, so it can't
      be one literal: #a3473f is 5.95:1 on white but only 3.11:1 on the night
      page, which is exactly where an error must not go quiet */
@@ -37,9 +37,8 @@
 /* Pastel gradients + layout vars */
 :root {
   color-scheme: light;
-  /* the "desk" the paper sheet lies on — the sheet's old cream, pushed
-     outside so the whiter sheet lifts off it */
-  --color-desk: #f3f0e9;
+  /* no separate sheet any more — content sits straight on the body */
+  --color-desk: var(--color-page);
   /* the sheet's lift off the desk — a tight contact line plus a wide soft
      ambient falloff, warm ink rather than plain black */
   --sheet-shadow:
@@ -73,7 +72,7 @@
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-desk: #0c0b08;
+  --color-desk: var(--color-page);
   --color-page: #141410;
   --color-surface: #1d1c16;
   --color-surface-2: #26251e;
@@ -110,18 +109,13 @@ html[data-theme='dark'] {
 }
 
 /* ------------------------------------------------------------------ *
- * The paper sheet — the whole site lives on one bounded sheet with a
- * hairline ink border, lying on the darker "desk" (the body). Squared
- * corners on purpose: it's the same pixel language as everything else.
+ * The sheet — now just the centred content column. No background, border
+ * or shadow: every section sits directly on the body.
  * ------------------------------------------------------------------ */
 .sheet {
   position: relative;
   max-width: var(--sheet-max);
   margin-inline: auto;
-  min-height: calc(100vh - 2 * var(--sheet-gap));
-  background: var(--color-page);
-  border: 1px solid var(--color-line-strong);
-  box-shadow: var(--sheet-shadow);
 }
 
 /* ------------------------------------------------------------------ *
@@ -145,7 +139,6 @@ html[data-theme='dark'] {
   }
   body {
     background: var(--color-desk);
-    padding: var(--sheet-gap);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;

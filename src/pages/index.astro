@@ -11,6 +11,8 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft && d
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+// hero band keeps four pillars, independent of the services list
+const bandTags = ['Product Design', 'Design Systems', 'Product Strategy & UX', 'Design Engineering'];
 
 const experience = [
   { role: 'Co-Founder', org: 'Nicey', span: '2016 — Present' },
@@ -27,13 +29,13 @@ const experience = [
     <div class="hero-band">
       <PixelField />
       <div class="band-tags" aria-hidden="true">
-        {services.map((s, i) => <span class="band-tag" data-pos={i}>{s.data.title}</span>)}
+        {bandTags.map((t, i) => <span class="band-tag" data-pos={i}>{t}</span>)}
       </div>
     </div>
 
     <div class="wrap hero-content">
       <div class="hero-lead">
-        <h1 class="hero-name">Goran Babarogić — Product Designer · Design Engineer · Design Systems Specialist</h1>
+        <h1 class="hero-name">Goran Babarogić — Product Designer & Design Engineer</h1>
         <h2 class="hero-head">
           Designing products and the systems that scale them.
         </h2>
@@ -135,7 +137,7 @@ const experience = [
   .hero-band {
     position: relative;
     isolation: isolate;
-    height: clamp(180px, 28vh, 300px);
+    height: clamp(300px, 52vh, 560px);
   }
 
   /* the four pillars — pixel-blocks in the field's own visual language:
