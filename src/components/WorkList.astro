@@ -17,7 +17,11 @@ const GRAD_COUNT = 5;
     projects.map((p, i) => (
       <div class="work-row">
         <span class="mono row-year">{p.data.year}</span>
-        <a class="row-title" href={`/work/${p.id}`}>{p.data.title.split(' — ')[0]}</a>
+        <a class="row-title" href={`/work/${p.id}`}>
+          <span class="row-client mono">{p.data.client}</span>
+          {p.data.title}
+          {p.data.outcome && <span class="row-outcome">{p.data.outcome}</span>}
+        </a>
         <div class="row-tags">
           <span class="tag">{p.data.type}</span>
           {p.data.client && <span class="tag">{p.data.client}</span>}
@@ -38,6 +42,8 @@ const GRAD_COUNT = 5;
 </div>
 
 <style>
+  .row-client { display: block; margin-bottom: 8px; }
+  .row-outcome { display: block; margin-top: 8px; font-size: 13px; font-weight: 400; color: var(--color-muted); }
   .work-list {
     border-top: 1px solid var(--color-line);
   }
@@ -69,6 +75,7 @@ const GRAD_COUNT = 5;
   }
   .row-tags {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     justify-self: end;
   }
@@ -108,7 +115,7 @@ const GRAD_COUNT = 5;
 
   @media (max-width: 860px) {
     .work-row {
-      grid-template-columns: 48px 1fr;
+      grid-template-columns: 48px minmax(0, 1fr);
       grid-template-areas:
         'year title'
         'year tags';

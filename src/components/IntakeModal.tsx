@@ -1,25 +1,19 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { EMAIL } from '../consts';
+import { CAL_URL, EMAIL } from '../consts';
 
 /**
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
  *
- * [replace] Set FORM_ENDPOINT to your Formspree / Web3Forms endpoint.
- *
- * Until it is set, submitting does NOT report success. The old behaviour was to
- * wait 600ms and show "Your inquiry is in" while posting nowhere — every
- * inquiry silently discarded, and the sender given no reason to follow up. An
- * unconfigured endpoint and a failed request are now the same path: say it
- * didn't send, and hand the visitor their answers back as a prefilled email so
- * the words they already typed still reach someone.
+ * PUBLIC_INQUIRY_ENDPOINT enables the multi-step form at build time.
+ * Without an endpoint, offer email and booking immediately. A failed request
+ * preserves the visitor's answers in a prefilled email.
  */
-const FORM_ENDPOINT = 'https://formspree.io/f/REPLACE_ME';
+const FORM_ENDPOINT = import.meta.env.PUBLIC_INQUIRY_ENDPOINT ?? '';
 const RECEIVING_EMAIL = EMAIL;
-const CAL_URL = 'https://cal.com/babarogic';
 
-/** false while FORM_ENDPOINT is still the placeholder */
-const CONFIGURED = !FORM_ENDPOINT.includes('REPLACE');
+/** Only enable collection when a public HTTPS endpoint is configured. */
+const CONFIGURED = FORM_ENDPOINT.startsWith('https://') && !FORM_ENDPOINT.includes('REPLACE');
 
 type Choice = { key: string; options: string[] };
 
@@ -259,7 +253,18 @@ export default function IntakeModal() {
           ✕
         </button>
 
-        {failed ? (
+        {!CONFIGURED ? (
+          <div style={S.body}>
+            <span className="mono">Let’s talk</span>
+            <h2 style={S.title} id="intake-title" tabIndex={-1} data-initial-focus="">Tell me what you’re building.</h2>
+            <p style={S.lead}>Email me a little about your project, timeline, and where you need help. You can also book a call.</p>
+            <div style={S.doneActions}>
+              <a className="btn btn-primary" href={`mailto:${RECEIVING_EMAIL}?subject=Project%20inquiry`}>Email about a project</a>
+              <a className="btn btn-ghost" href={CAL_URL} target="_blank" rel="noopener">Book a call</a>
+            </div>
+            <p style={S.lead}>Hiring for your team? <a className="link" href={`mailto:${RECEIVING_EMAIL}?subject=Role%20opportunity`}>Discuss a role</a>.</p>
+          </div>
+        ) : failed ? (
           <div style={S.body}>
             <span className="mono" style={{ color: 'var(--color-danger)' }}>
               not sent

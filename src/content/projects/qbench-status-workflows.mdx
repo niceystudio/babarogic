@@ -1,6 +1,6 @@
 ---
-title: "A status change could skip the compliance step it legally needed"
-summary: "A test's status could change from eight different places in QBench: order detail, test list, test detail, batch detail, spreadsheet import, automations, coded file parsers, and API endpoints. None of them agreed on what should happen next, and none of them accounted for the compliance steps, e-signatures, PINs, required fields, that some status changes legally needed."
+title: "One status workflow across eight entry points"
+summary: "A test status could change through screens, imports, automations, parsers, or API endpoints. I designed a shared workflow model for validation and recording, including the extra steps some transitions require."
 client: "QBench"
 role: "Product designer"
 engagement: "January 2026 — February 2026"
@@ -15,17 +15,28 @@ order: 4
 draft: false
 ---
 
-## What I did
+## Starting point
 
-Designed the status workflow system from zero: a single model for how a status change happens,
-gets validated, and gets recorded, applied consistently across every surface that can trigger
-one.
+Eight surfaces could trigger a status change: order detail, test list, test detail, batch detail, spreadsheet import, automations, coded file parsers, and API endpoints. The design challenge was to give those transitions a consistent model.
 
-Designed the compliance layer for status transitions that require it: required fields,
-comments, e-signatures, and PIN confirmation, surfaced as modal steps rather than blocking dead
-ends.
+## Define the transition once
 
-Designed bulk status update, including the field-set based flow for changing multiple records
-at once.
+I designed the workflow around how a change is requested, validated, and recorded. This connected the individual entry points to the same underlying rules instead of treating each screen as a separate feature.
 
-Shipped an MVP version.
+## Make required steps part of the flow
+
+Some transitions require additional fields, comments, e-signatures, or PIN confirmation. For interactive flows, I designed modal steps that make those requirements actionable.
+
+The distinction matters: a status choice starts a transition, but the required information and confirmation still have to be collected.
+
+## Account for bulk changes
+
+I also designed bulk status updates, including a field-set-based flow for changing several records at once. That extended the workflow beyond a single-record interaction.
+
+## Outcome
+
+An MVP version shipped. Measured changes in errors or adoption are not available for this case study, and the design itself is not presented as a guarantee of regulatory compliance.
+
+## Reflection
+
+The important design unit was the transition across surfaces. A useful follow-up is to examine where people stop or need help, especially when a bulk change requires additional input.

@@ -6,6 +6,7 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      featured: z.boolean().default(false),
       summary: z.string(),
       // Short, outcome-first hook line used on the homepage teaser (the "trailer").
       // Lead with the result, not the title. e.g. "0→1 fintech MVP shipped in 14 weeks".
@@ -26,9 +27,7 @@ const projects = defineCollection({
       /** Card slot 5. What the engagement actually bought them. */
       capabilities: z.array(z.string()).default([]),
       externalLink: z.string().url().optional(),
-      /** Path to this project's presentation deck, e.g. "/present/flyr". When
-          set, the homepage teaser sends the row here instead of to the case
-          page — the deck IS the case study for projects that have one. */
+      /** Optional presentation link on the public case-study page. */
       deck: z.string().optional(),
       /** Card slot 6. An attributed quote or a real metric — never both, never
           invented. Omit the field entirely until a real value exists. */

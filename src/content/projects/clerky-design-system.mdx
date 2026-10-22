@@ -1,6 +1,6 @@
 ---
-title: "Design handoff breaks the moment the recipient is an AI, not a person"
-summary: "An engineering team moving to AI coding agents can't rely on a human catching what the agent misreads. Every gap between a Figma file and shipped code becomes a correction pass, and correction passes don't scale."
+title: "Making a design system explicit enough for coding agents"
+summary: "Clerky’s engineering team was moving to AI coding agents. I built a token and component model with documentation that states structure and intent, then validated it at pilot scale on the Documents App."
 outcome: "AI-ready token and component model validated at pilot scale"
 client: "Clerky"
 role: "Design Systems Engineer"
@@ -24,25 +24,35 @@ proof:
     caption: "Set the defect classification system, T1 blocking, T2 architectural, T3 minor, with zero T1 defects as the hard gate for the whole system."
 order: 2
 draft: false
+featured: true
 ---
 
-## What I did
+## Starting point
 
-Architected a three-tier token system (primitives, semantic, component) covering color, border
-radius, spacing, and responsiveness, mapped to the existing Figma color scale.
+An ambiguous component contract leaves implementation decisions to whoever builds it. With coding agents, those gaps become repeated correction passes. The goal was to make the design system explicit enough to build against and review.
 
-Built the component library in Figma, binding each component to the semantic token layer as it
-was created.
+## Separate values, meaning, and component use
 
-Wrote AI-context documentation for every component and token so coding agents parse structure
-and intent instead of inferring it.
+I architected three token layers: primitives, semantic roles, and component tokens. The model covered colour, radius, spacing, and responsiveness, mapped to the existing Figma colour scale.
 
-Defined a fixed text size scale for the team's Tailwind CSS v4 implementation, replacing the
-full default Tailwind type scale.
+As I built the Figma library, components were bound to the semantic layer. I also defined a fixed text-size scale for the team's Tailwind CSS v4 implementation.
 
-Authored the defect classification system (T1/T2/T3) and the zero-T1 pass gate that the pilot
-is measured against.
+## Fix the contract when implementation exposes a gap
+
+A component was inferring a CSS slot it should have declared. Review caught the issue, and the fix went into the architecture rather than remaining a local correction.
+
+I wrote context documentation for components and tokens so that structure and intended use were stated directly. The CSS slot issue is a concrete example of why those declarations matter.
+
+## Validate one real surface before expanding
+
+The model went through a real build pipeline on the Documents App. I defined three defect classes: T1 blocking, T2 architectural, and T3 minor. Zero T1 defects was the pass gate.
+
+That gate defines what counts as acceptable; it is not a claim that every application has passed. A pilot lets the team expose gaps before extending the model further.
 
 ## Outcome
 
-Validated the AI-ready token and component model at pilot scale on the Documents App.
+The token and component model was validated at pilot scale on the Documents App. Platform-wide rollout and measured reductions in defects are not claimed here.
+
+## Reflection
+
+An agent-readable system still needs review. The useful loop is to make the contract explicit, build against it, classify what fails, and improve the shared model.

@@ -1,5 +1,4 @@
 ---
-import Button from './Button.astro';
 
 interface Props {
   /** Float the bar over the content below (homepage hero) instead of sitting
@@ -12,17 +11,25 @@ const { overlay = false } = Astro.props;
 <header class:list={['site-header', { 'is-floating': overlay }]}>
   <div class="wrap bar">
     <a href="/" class="brand" aria-label="Goran Babarogić — home">
-      Goran Babarogić
+      <img class="brand-mark" src="/brand/logo.avif" width="512" height="503" alt="" />
     </a>
-    <div class="bar-end">
-      <Button onclick="window.dispatchEvent(new Event('open-intake'))">
-        Start a project
-      </Button>
-    </div>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a href="/#work">Work</a>
+      <a href="/#about">About</a>
+      <a href="/#services">Services</a>
+      <a href="/#contact">Contact</a>
+    </nav>
   </div>
 </header>
 
 <style>
+  .primary-nav { display: flex; gap: 24px; font-size: 14px; }
+  .primary-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .primary-nav a:hover { color: var(--color-accent); }
+  @media (max-width: 560px) {
+    .bar { flex-wrap: wrap; height: auto !important; gap: 4px; padding-top: 16px; padding-bottom: 8px; }
+    .primary-nav { width: 100%; justify-content: space-between; gap: 12px; }
+  }
   .site-header {
     background: transparent;
   }
@@ -45,12 +52,16 @@ const { overlay = false } = Astro.props;
     gap: 6px;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 550;
     letter-spacing: -0.01em;
     color: var(--color-ink);
   }
+  .brand-mark { height: 40px; width: auto; }
   @media (max-width: 640px) {
     .brand { font-size: 14px; }
     .bar { height: 64px; }

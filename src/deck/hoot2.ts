@@ -22,12 +22,12 @@ export const hoot2 = {
   /** Shown on the closing frame under the sign-off. */
   role: 'Product Designer',
 
-  back: { href: '/work', label: 'Work' },
+  back: { href: '/work/hoot', label: 'Case study' },
 
   meta: {
     client: 'Hoot App, Inc.',
     role: 'Design Lead',
-    engagement: 'May 2025 — Feb 2026',
+    engagement: 'Concept through launch',
     platform: 'iOS & Android',
   },
 
@@ -104,7 +104,7 @@ export const hoot2 = {
     stats: [
       { value: '0→1', label: 'Concept to shipped app' },
       { value: '80+', label: 'Screens, lo-fi through hi-fi' },
-      { value: '12+', label: 'Months, as design lead' },
+      { value: '2', label: 'Mobile platforms' },
     ],
   },
 };

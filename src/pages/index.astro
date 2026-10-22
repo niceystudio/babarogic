@@ -7,44 +7,44 @@ import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 
-const projects = (await getCollection('projects', ({ data }) => !data.draft))
+const projects = (await getCollection('projects', ({ data }) => !data.draft && data.featured))
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 5);
+  .slice(0, 3);
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+// hero band keeps four pillars, independent of the services list
+const bandTags = ['Product Design', 'Design Systems', 'Product Strategy & UX', 'Design Engineering'];
 
 const experience = [
   { role: 'Co-Founder', org: 'Nicey', span: '2016 — Present' },
   { role: 'Design Systems Engineer', org: 'Clerky', span: '2026 — Present' },
   { role: 'Product Designer, Design Systems Engineer', org: 'QBench', span: '2025 — Present' },
-  { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — 2026' },
+  { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — Present' },
   { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
 ---
 
-<BaseLayout showHeader={false}>
+<BaseLayout>
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
       <PixelField />
       <div class="band-tags" aria-hidden="true">
-        {services.map((s, i) => <span class="band-tag" data-pos={i}>{s.data.title}</span>)}
+        {bandTags.map((t, i) => <span class="band-tag" data-pos={i}>{t}</span>)}
       </div>
     </div>
 
     <div class="wrap hero-content">
       <div class="hero-lead">
-        <h1 class="hero-name">Goran Babarogić — Product Designer &amp; Design Systems Engineer</h1>
+        <h1 class="hero-name">Goran Babarogić — Product Designer & Design Engineer</h1>
         <h2 class="hero-head">
           Designing products and the systems that scale them.
         </h2>
       </div>
       <p class="hero-sub">
-        Partnering with founders and product teams to take products from zero to launch.
+        I design complex products, build interfaces in code, and help teams keep design and development in sync.
       </p>
       <div class="hero-foot">
-        <Button onclick="window.dispatchEvent(new Event('open-intake'))">
-          Start a project
-        </Button>
+        <Button href="#work">Explore my work</Button>
         <span class="foot-meta">
           <p class="foot-status" data-status-root>
             <span class="status-dot" aria-hidden="true"></span>
@@ -64,7 +64,8 @@ const experience = [
   </Section>
 
   <!-- 02 / Capabilities -->
-  <Section id="capabilities" label="capabilities" title="What I can help with">
+  <span id="capabilities"></span>
+  <Section id="services" label="services" title="What I can help with">
     <ol class="cap-list">
       {
         services.map((s, i) => (
@@ -78,6 +79,19 @@ const experience = [
         ))
       }
     </ol>
+  </Section>
+
+  <Section id="about" label="about" title="From product decisions to the details in code">
+    <div class="about-copy">
+      <p>I’m Goran, based in Novi Sad, Serbia. I work with founders and product teams on complex workflows, new products, and the systems behind them.</p>
+      <p>My work spans product design, design engineering, and design systems. I currently work on design systems across three companies, connecting Figma libraries, production components, and the rules teams use to build with them.</p>
+      <p>I work alongside engineering, make trade-offs explicit, and stay involved as the design becomes a working product.</p>
+      <div class="about-links">
+        <a class="link" href="#experience">View experience</a>
+        <a class="link" href="mailto:goran@babarogic.com?subject=Role%20opportunity">Discuss a role</a>
+        <a class="link" href="/resume" data-astro-reload>View my résumé</a>
+      </div>
+    </div>
   </Section>
 
   <!-- 03 / Experience -->
@@ -105,6 +119,10 @@ const experience = [
 </BaseLayout>
 
 <style>
+  .about-copy { font-size: 16px; line-height: 1.7; max-width: 60ch; }
+  .about-copy p + p { margin-top: 18px; }
+  .about-links { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 28px; font-size: 14px; }
+  .about-links a { color: var(--color-accent); }
   /* Hero — split like an editorial cover: full-bleed animation band on top,
      copy below on the page background, aligned to the section grid */
   .hero {
@@ -248,7 +266,7 @@ const experience = [
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    margin-top: clamp(48px, 9vh, 110px);
+    margin-top: 36px;
   }
   .foot-status {
     display: inline-flex;
@@ -308,8 +326,7 @@ const experience = [
     .hero {
       display: flex;
       flex-direction: column;
-      min-height: calc(100vh - var(--sheet-gap) - 1px);
-      min-height: calc(100svh - var(--sheet-gap) - 1px);
+      min-height: 0;
     }
     .hero-band {
       flex: 1 0 auto;
@@ -326,7 +343,7 @@ const experience = [
     /* one column now — nothing above to line up with, so the status block
        goes back to hugging its text */
     .foot-meta { width: auto; }
-    .hero-foot { margin-top: 56px; }
+    .hero-foot { margin-top: 28px; }
   }
   @media (max-width: 640px) {
     /* CTA and the status stay on one row here too — the row just tightens.

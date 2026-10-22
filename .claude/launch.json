@@ -3,14 +3,14 @@
   "configurations": [
     {
       "name": "babarogic-dev",
-      "runtimeExecutable": "C:/Users/babar/Documents/Projects/babarogic/.claude/dev-server.cmd",
+      "runtimeExecutable": "C:/Users/gbaba/Documents/Projects/babarogic/.claude/dev-server.cmd",
       "runtimeArgs": [],
       "port": 4323,
       "autoPort": true
     },
     {
       "name": "babarogic-preview",
-      "runtimeExecutable": "C:/Users/babar/Documents/Projects/babarogic/.claude/preview-server.cmd",
+      "runtimeExecutable": "C:/Users/gbaba/Documents/Projects/babarogic/.claude/preview-server.cmd",
       "runtimeArgs": [],
       "port": 4324
     },

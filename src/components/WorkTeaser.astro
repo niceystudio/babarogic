@@ -3,10 +3,8 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 
 /**
- * Homepage work teaser — the "trailer".
- * Leads with the OUTCOME, not the title. Deliberately shallow: it teases a few
- * projects and links out to the case pages, but the deep storytelling lives in
- * the in-person presentation deck, not here.
+ * Featured work links to public case studies. Presentations are optional
+ * secondary links on the case pages themselves.
  */
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -20,7 +18,7 @@ const name = (title: string) => title.split(' — ')[0];
   {
     projects.map((p, i) => (
       <li>
-        <a class="teaser-row" href={p.data.deck ?? `/work/${p.id}`}>
+        <a class="teaser-row" href={`/work/${p.id}`}>
           <span class="teaser-cover">
             {p.data.cover ? (
               <Image src={p.data.cover} alt={name(p.data.title)} width={640} height={400} />
@@ -32,9 +30,6 @@ const name = (title: string) => title.split(' — ')[0];
           <span class="teaser-text">
             <span class="mono teaser-meta">
               {p.data.client ? `${p.data.client} · ${p.data.type}` : `${p.data.type} · ${p.data.year}`}
-              {/* this row leaves for a deck, not a case page — say so before
-                  the click rather than after it */}
-              {p.data.deck && <span class="teaser-deck">Presentation</span>}
             </span>
             {/* the case-study title IS the hook — lead with it, and let the
                 outcome (where one is confirmed) sit under it as the payoff */}

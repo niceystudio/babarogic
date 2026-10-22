@@ -29,12 +29,12 @@ export const hoot = {
    * cold (pasted link, new tab) — arriving from somewhere on the site, the
    * control walks the history back instead.
    */
-  back: { href: '/work', label: 'Work' },
+  back: { href: '/work/hoot', label: 'Case study' },
 
   meta: {
     client: 'HOOT',
     role: 'Product Designer & Design Lead',
-    engagement: '12+ months, through launch',
+    engagement: 'Concept through launch',
     platform: 'iOS & Android · React Native',
   },
 
@@ -168,7 +168,7 @@ export const hoot = {
       { value: '30+', label: 'Documented event types the team built against' },
     ],
     footnote:
-      'Still shipping — the App Store build is on 1.2.5. No retention or activation numbers, though: post-launch analytics sat outside my scope. What I can defend is decision quality. Continuing, I would instrument the pit first — the drop-off between entering a Canopy and posting a first Echo.',
+      'No retention or activation numbers are included: post-launch analytics sat outside my scope. What I can defend is decision quality. Continuing, I would instrument the pit first — the drop-off between entering a Canopy and posting a first Echo.',
     captions: [
       'The four core concepts, taught in app.',
       'Shipped flows across map, Canopy, Deals and profile.',
