@@ -7,20 +7,21 @@
  * without re-deriving anything: every control maps to a parameter of
  * src/lib/pixel-field.ts, and every output is reproducible from its seed.
  *
- * Unlisted: not in the nav, noindex — a studio tool, not a page.
+ * Unlisted: shareable by link, not in the nav, and blocked from crawlers and AI
+ * (noindex/noai meta, robots.txt Disallow, excluded from the sitemap).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Field playground — babarogic" wide showFooter={false}>
-  <meta slot="head" name="robots" content="noindex" />
+<BaseLayout title="Pixel Field — free pattern generator" description="Generate pixel-field patterns in your browser — drift, ripple rings, and filled drops — and export them as PNG or editable SVG for covers, headers, and social posts." wide showFooter={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow, noarchive, noimageindex, noai, noimageai" />
 
   <section class="wrap lab">
     <header class="lab-head">
-      <p class="mono lab-kicker">STUDIO TOOL</p>
-      <h1>Field playground</h1>
+      <p class="mono lab-kicker">FREE TOOL</p>
+      <h1>Pixel Field</h1>
       <p class="lab-sub">
-        The brand pattern, parameterized. Click the canvas to interact — waves in drift mode,
+        Generate pixel patterns for covers, headers, and social posts — free to use anywhere. Click the canvas to interact — waves in drift mode,
         epicenter in rings mode, new circles in drops mode. Exports render at full resolution.
       </p>
     </header>
@@ -121,10 +122,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <legend class="mono">TEXT</legend>
           <label class="check"><input type="checkbox" name="textOn" checked /> Show text</label>
           <label>Label
-            <input type="text" name="label" value="PRODUCT DESIGNER · 0→1 & DESIGN SYSTEMS" />
+            <input type="text" name="label" value="YOUR LABEL · GOES HERE" />
           </label>
           <label>Title
-            <input type="text" name="title" value="Designing 0→1 products and the systems that scale them." />
+            <input type="text" name="title" value="A headline for your cover." />
           </label>
         </fieldset>
 
@@ -316,8 +317,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       dropMax: 0.27,
       extraDrops: [],
       textOn: true,
-      label: 'PRODUCT DESIGNER · 0→1 & DESIGN SYSTEMS',
-      title: 'Designing 0→1 products and the systems that scale them.',
+      label: 'YOUR LABEL · GOES HERE',
+      title: 'A headline for your cover.',
     };
 
     // ---- persistence & presets ----
