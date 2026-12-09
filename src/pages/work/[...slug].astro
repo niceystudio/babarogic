@@ -1,8 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProofRail from '../../components/ProofRail.astro';
+import CaseCoverPanel from '../../components/CaseCoverPanel.astro';
+import ProofFrame from '../../components/ProofFrame.astro';
+import NextProjectCard from '../../components/NextProjectCard.astro';
+import Button from '../../components/Button.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -16,29 +18,68 @@ export async function getStaticPaths() {
 
 const { project, next } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
 
-// The dossier rail — everything a screener needs, always on screen.
-const meta = [
-  { k: 'Role', v: data.role },
-  { k: 'Engagement', v: data.engagement ?? String(data.year) },
-  { k: 'Team', v: data.team },
-  { k: 'Platform', v: data.platform },
-].filter((m) => m.v);
+/* ---- story: read the MDX body as plain sections -------------------------
+   Every project body is "## Heading" + plain paragraphs, so the template lays
+   each one out itself instead of dumping rendered prose. Inline markdown is
+   flattened to text. */
+const clean = (s: string) =>
+  s
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/^\s*[-•]\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-// Capabilities are the case-study slot; `tools` is the older field. Whichever
-// exists gets the same tag row.
-const tagRow = data.capabilities.length
-  ? { k: 'Capabilities', v: data.capabilities }
-  : data.tools.length
-    ? { k: 'Tools', v: data.tools }
-    : null;
+const sections: { heading: string; paras: string[] }[] = [];
+for (const chunk of (project.body ?? '').split(/^##\s+/m)) {
+  const [first, ...rest] = chunk.split('\n');
+  const heading = first.trim();
+  if (!heading || !rest.length) continue;
+  const paras = rest.join('\n').split(/\n\s*\n/).map(clean).filter(Boolean);
+  sections.push({ heading, paras });
+}
+const didIdx = sections.findIndex((s) => /what i did/i.test(s.heading));
+const outcomeIdx = sections.findIndex((s) => /^outcome/i.test(s.heading));
+let steps = didIdx >= 0 ? sections[didIdx].paras : [];
+// "UX and UI designer. October 2021 to October 2022." repeats the dossier — drop it
+if (steps.length > 1 && /\b(19|20)\d{2}\b/.test(steps[0]) && steps[0].length < 120) steps = steps.slice(1);
+const mdxOutcome = outcomeIdx >= 0 ? sections[outcomeIdx].paras[0] : undefined;
+const otherSections = sections.filter((_, i) => i !== didIdx && i !== outcomeIdx);
 
-// Proof blocks are the case-study slot; a legacy flat gallery folds into the
-// same draggable track so nothing renders as a stacked grid anymore.
+const splitStep = (p: string) => {
+  const m = p.match(/^(.+?[.!?])\s+(.+)$/);
+  return m ? { head: m[1], body: m[2] } : { head: p, body: '' };
+};
+
+/* ---- facts ------------------------------------------------------------- */
+const span = data.engagement?.replace(/\s*[—–]\s*/g, ' to ') ?? String(data.year);
+const facts = [
+  { k: 'Role', v: [data.role] },
+  { k: 'Engagement', v: [span] },
+  data.team ? { k: 'Team', v: [data.team] } : null,
+  data.platform ? { k: 'Platform', v: [data.platform] } : null,
+  data.capabilities.length
+    ? { k: 'Capabilities', v: data.capabilities }
+    : data.tools.length
+      ? { k: 'Tools', v: data.tools }
+      : null,
+].filter(Boolean) as { k: string; v: string[] }[];
+
 const proofItems = data.proof.length
   ? data.proof
-  : data.gallery.map((image) => ({ image, caption: '', label: undefined, pending: undefined }));
+  : data.gallery.map((image) => ({ image, caption: data.title, label: undefined, pending: undefined }));
+const coverImage = data.cover ?? data.proof.find((p) => p.image)?.image ?? data.gallery[0];
+// the cover slot already shows the first proof image when there is no cover
+const storyProof =
+  !data.cover && coverImage ? proofItems.filter((p) => p.image !== coverImage) : proofItems;
+const stripImages = [data.cover, ...data.proof.map((p) => p.image), ...data.gallery].filter(
+  Boolean,
+) as NonNullable<typeof data.cover>[];
+
+const contextLine = [data.client, data.type, span].filter(Boolean).join(', ');
+const openIntake = "window.dispatchEvent(new Event('open-intake'))";
 
 const workLd = {
   '@context': 'https://schema.org',
@@ -51,310 +92,546 @@ const workLd = {
 };
 ---
 
-<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article">
+<BaseLayout
+  title={`${data.title} — Goran Babarogić`}
+  description={data.summary}
+  type="article"
+>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
-  <article class="case wrap">
+
+  <article class="case">
     <div class="case-grid">
-      <aside class="rail">
-        <div class="rail-block">
-          <a href="/#work" class="link back mono">All work</a>
+      <!-- title: first in source so compact screens lead with it -->
+      <header class="case-title-wrap">
+        <h1 class="case-title hero-rise">{data.title}</h1>
+      </header>
+
+      <!-- the dossier: sticky left column on medium+, stacked facts on compact -->
+      <aside class="dossier" aria-label="Project facts">
+        <div class="dossier-top">
+          <a href="/" class="dossier-mark">Goran Babarogić</a>
+          <a href="/#work" class="dossier-back link-u">All work</a>
+          <p class="dossier-id">
+            {
+              data.client && data.externalLink ? (
+                <a class="link-u" href={data.externalLink} target="_blank" rel="noopener">
+                  {data.client} ↗
+                </a>
+              ) : (
+                data.client
+              )
+            }
+            {data.client && <br />}
+            <span>{data.type}</span>
+          </p>
         </div>
 
-        <div class="rail-block">
-          <span class="mono">Client</span>
+        <dl class="facts">
           {
-            data.client && data.externalLink && (
-              <a class="link rail-client" href={data.externalLink} target="_blank" rel="noopener">
-                {data.client} ↗
-              </a>
+            facts.map((f, i) => (
+              <div class="fact hero-list" style={`--i:${i}`}>
+                <dt class="case-label">{f.k}</dt>
+                {f.v.map((v) => (
+                  <dd>{v}</dd>
+                ))}
+              </div>
+            ))
+          }
+          {
+            data.outcome && (
+              <div class="fact fact--outcome hero-list" style={`--i:${facts.length}`}>
+                <dt class="case-label">Outcome</dt>
+                <dd>{data.outcome}</dd>
+              </div>
             )
           }
-          {data.client && !data.externalLink && <span class="rail-client">{data.client}</span>}
-          <span class="rail-type">{data.type}</span>
+        </dl>
+
+        <div class="dossier-cta"><Button onclick={openIntake}>Start a project</Button></div>
+      </aside>
+
+      <div class="story">
+        <div class="cover-wrap hero-rise" style="--d:80ms">
+          <CaseCoverPanel
+            client={data.client}
+            type={data.type}
+            year={data.year}
+            engagement={data.engagement}
+            image={coverImage}
+            alt={data.title}
+            eager
+          />
         </div>
 
+        <!-- problem_statement · karo about: one large indented statement -->
+        <section class="problem" aria-labelledby="problem-h">
+          <h2 id="problem-h" class="sr-only">The problem</h2>
+          <p class="problem-text" data-reveal="rise">{data.summary}</p>
+        </section>
+
         {
-          meta.map((m) => (
-            <div class="rail-block">
-              <span class="mono">{m.k}</span>
-              <span class="rail-val">{m.v}</span>
-            </div>
+          steps.length > 0 && (
+            <section class="steps" aria-labelledby="steps-h">
+              <h2 id="steps-h" class="steps-title" data-reveal="rise">
+                What I did
+              </h2>
+              <ol class="steps-list">
+                {steps.map((p, i) => {
+                  const s = splitStep(p);
+                  return (
+                    <li class="step" data-reveal="list" data-reveal-delay={String((i % 4) * 60)}>
+                      <span class="step-n" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div class="step-copy">
+                        <p class="step-head">{s.head}</p>
+                        {s.body && <p class="step-body">{s.body}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )
+        }
+
+        {
+          otherSections.map((s) => (
+            <section class="extra">
+              <h2 class="steps-title" data-reveal="rise">
+                {s.heading}
+              </h2>
+              {s.paras.map((p) => (
+                <p class="extra-p" data-reveal="list">
+                  {p}
+                </p>
+              ))}
+            </section>
           ))
         }
 
         {
-          tagRow && (
-            <div class="rail-block">
-              <span class="mono">{tagRow.k}</span>
-              <div class="rail-tags">
-                {tagRow.v.map((t) => (
-                  <span class="tag">{t}</span>
-                ))}
+          storyProof.length > 0 && (
+            <section class="proof" aria-label="The work">
+              {storyProof.map((p) => (
+                <ProofFrame
+                  image={p.image}
+                  label={p.label}
+                  caption={p.caption}
+                  year={data.year}
+                  alt={p.label ? `${p.label}: ${p.caption}` : p.caption}
+                />
+              ))}
+            </section>
+          )
+        }
+
+        {
+          (data.evidence || data.outcome || mdxOutcome) && (
+            <section class="outcome" aria-labelledby="outcome-h">
+              <h2 id="outcome-h" class="sr-only">
+                Outcome
+              </h2>
+              <div class="outcome-block" data-reveal="rise">
+                <span class="case-label">{contextLine}</span>
+                {data.evidence ? (
+                  <blockquote class="outcome-quote">
+                    <p>“{data.evidence.text}”</p>
+                    {data.evidence.attribution && (
+                      <cite class="case-label">{data.evidence.attribution}</cite>
+                    )}
+                  </blockquote>
+                ) : (
+                  <p class="outcome-quote outcome-plain">{data.outcome ?? mdxOutcome}</p>
+                )}
               </div>
-            </div>
+              {stripImages.length >= 3 && (
+                <div class="outcome-tiles">
+                  {stripImages.slice(0, 3).map((img, i) => (
+                    <div class="tile">
+                      <img
+                        src={img.src}
+                        width={img.width}
+                        height={img.height}
+                        alt=""
+                        loading="lazy"
+                        data-reveal="media"
+                        data-reveal-delay={String(i * 60)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div class="outcome-cta"><Button onclick={openIntake}>Start a project</Button></div>
+            </section>
           )
         }
 
-        {
-          data.outcome && (
-            <div class="rail-block">
-              <span class="mono">Outcome</span>
-              <p class="rail-outcome">{data.outcome}</p>
-            </div>
-          )
-        }
-
-        {
-          data.evidence && (
-            <div class="rail-block">
-              <span class="mono">Evidence</span>
-              <blockquote class="rail-quote">
-                <p>
-                  <span class="rail-quote-hl">“{data.evidence.text}”</span>
-                </p>
-                {data.evidence.attribution && <cite class="mono">{data.evidence.attribution}</cite>}
-              </blockquote>
-            </div>
-          )
-        }
-      </aside>
-
-      <div class="doc">
-        <h1 class="doc-title">{data.title}</h1>
-        <p class="doc-summary">{data.summary}</p>
-
-        <div class="cover grad-cover grid-bg">
-          {
-            data.cover ? (
-              <Image src={data.cover} alt={data.title} width={1600} height={900} class="cover-img" />
-            ) : (
-              <span class="mono cover-note">[ cover image — replace ]</span>
-            )
-          }
-        </div>
-
-        <div class="prose">
-          <Content />
-        </div>
-
-        {proofItems.length > 0 && <ProofRail items={proofItems} />}
-
-        <a href={`/work/${next.id}`} class="next">
-          <span class="mono">Next project</span>
-          <span class="next-title">{next.data.title}</span>
-        </a>
+        <section class="next" aria-label="Next project">
+          <div class="next-inner" data-reveal="media">
+            <NextProjectCard project={next} />
+          </div>
+        </section>
       </div>
     </div>
+
   </article>
 </BaseLayout>
 
+<script>
+  import { installReferenceReveals } from '../../scripts/reveal';
+  let cleanup: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+    cleanup = document.querySelector('.case') ? installReferenceReveals(document) : undefined;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>
+
 <style>
-  .case {
-    padding-top: 48px;
-    padding-bottom: 32px;
+  /* the sticky dossier is the navigation on medium+ screens */
+  @media (min-width: 768px) {
+    :global(.sheet:has(.case) .site-header) {
+      display: none;
+    }
+  }
+  :global(.sheet:has(.case) .site-header .brand) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
   }
 
+  .case {
+    font-family: var(--font-primary);
+    color: var(--color-text);
+  }
+  .case-label {
+    font-size: var(--text-label);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    font-style: normal;
+    font-weight: 400;
+  }
+  .link-u {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms ease-out;
+  }
+  .link-u:hover,
+  .link-u:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+
+  /* ---- grid: title / dossier / story -------------------------------- */
   .case-grid {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
-    gap: 40px clamp(40px, 6vw, 88px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 24px;
+  }
+  .case-title-wrap {
+    padding-top: 8px;
+  }
+  .case-title {
+    font-size: var(--text-h1);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    max-width: 24ch;
+    text-wrap: balance;
   }
 
-  /* ---- the dossier rail ---- */
-  .rail {
-    position: sticky;
-    top: 32px;
-    display: grid;
-  }
-  .rail-block {
-    display: grid;
-    gap: 8px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .rail-block:first-child {
-    padding-top: 0;
-  }
-  .rail-block:last-child {
-    border-bottom: 0;
-  }
-  .back {
-    justify-self: start;
-    color: var(--color-muted);
-  }
-  .rail-client {
-    justify-self: start;
-    font-size: 14px;
-    color: var(--color-ink);
-  }
-  a.rail-client:hover {
-    color: var(--color-accent);
-  }
-  .rail-type {
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-  .rail-val {
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--color-ink);
-  }
-  .rail-tags {
+  .dossier {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    padding-block: var(--space-stack);
   }
-  .rail-outcome {
-    font-size: 17px;
-    line-height: 1.4;
-    letter-spacing: -0.015em;
-    color: var(--color-ink);
-    margin: 0;
+  .dossier-mark,
+  .dossier-back,
+  .dossier-cta {
+    display: none;
   }
-  /* card slot 6 — an attributed quote or a real number, never a filler line.
-     Set as marker-highlighted text (the site's selection sage), not a
-     border-left blockquote: evidence reads as a line someone marked. */
-  .rail-quote {
-    margin: 0;
+  .dossier-id {
+    font-size: var(--text-body);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .facts {
     display: grid;
-    gap: 10px;
-  }
-  .rail-quote p {
-    font-size: 15px;
-    line-height: 1.65;
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
     margin: 0;
   }
-  .rail-quote-hl {
-    background: color-mix(in srgb, var(--color-sage) 60%, transparent);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    padding: 2px 5px;
-    margin-left: -5px;
+  .fact dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.55;
   }
-  .rail-quote cite {
-    font-style: normal;
+  .fact--outcome {
+    grid-column: 1 / -1;
+  }
+  .fact--outcome dd {
+    color: var(--color-accent-text);
   }
 
-  /* ---- the document column ---- */
-  .doc {
+  .story {
     min-width: 0;
   }
-  .doc-title {
-    font-size: clamp(26px, 3.6vw, 40px);
-    letter-spacing: -0.025em;
-    line-height: 1.08;
-    text-wrap: balance;
-    max-width: 22ch;
-    margin: 0;
-  }
-  .doc-summary {
-    font-size: 16px;
-    color: var(--color-ink-2);
-    line-height: 1.65;
-    margin: 20px 0 0;
-    max-width: 58ch;
+  .cover-wrap {
+    margin-top: 8px;
   }
 
-  .cover {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    border-radius: 12px;
-    overflow: hidden;
-    margin: 36px 0 0;
+  @media (min-width: 768px) {
+    .case-grid {
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 48px;
+      padding-inline: 40px;
+    }
+    .case-title-wrap {
+      grid-column: 2;
+      grid-row: 1;
+      padding-top: 36px;
+      padding-bottom: 32px;
+    }
+    .story {
+      grid-column: 2;
+      grid-row: 2;
+      padding-bottom: var(--space-section);
+    }
+    .cover-wrap {
+      margin-top: 0;
+    }
+    .dossier {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      height: 100dvh;
+      padding-block: 40px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .dossier-mark {
+      display: block;
+      font-size: var(--text-h3);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      min-height: 44px;
+      display: flex;
+      align-items: flex-start;
+    }
+    .dossier-back {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      min-height: 44px;
+      font-size: var(--text-body);
+      color: var(--color-ink-2);
+    }
+    .dossier-id {
+      margin-top: 12px;
+    }
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      margin-top: auto;
+      padding-top: 40px;
+    }
+    .dossier-cta {
+      display: block;
+      width: 100%;
+      margin-top: 32px;
+      flex-shrink: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .case-grid {
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+  }
+
+  /* ---- problem_statement --------------------------------------------- */
+  .problem {
     display: flex;
     align-items: center;
-    justify-content: center;
+    padding-block: var(--space-section);
   }
-  .cover-img {
+  .problem-text {
+    font-size: var(--text-display);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-indent: 1.5em;
+    max-width: 34ch;
+  }
+  @media (min-width: 1024px) {
+    .problem {
+      min-height: min(78vh, 720px);
+    }
+    .problem-text {
+      text-indent: 7%;
+      max-width: 36ch;
+    }
+  }
+
+  /* ---- what_i_did · karo services rows ------------------------------- */
+  .steps,
+  .extra {
+    padding-bottom: var(--space-section);
+  }
+  .steps-title {
+    font-size: var(--text-h2);
+    font-weight: 400;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 32px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .step-n {
+    font-size: var(--text-h3);
+    line-height: 1.4;
+  }
+  .step-head {
+    font-size: var(--text-h3);
+    line-height: 1.45;
+    max-width: 52ch;
+  }
+  .step-body {
+    margin-top: 10px;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--color-ink-2);
+    max-width: 58ch;
+  }
+  .extra-p {
+    font-size: var(--text-body);
+    line-height: 1.65;
+    max-width: 62ch;
+    margin-top: 20px;
+  }
+  @media (min-width: 768px) {
+    .step {
+      grid-template-columns: 15% minmax(0, 1fr);
+      gap: 0;
+      padding-block: 48px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .step {
+      grid-template-columns: 34% minmax(0, 1fr);
+      padding-block: 56px 64px;
+    }
+  }
+
+  /* ---- proof_story ----------------------------------------------------- */
+  .proof {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: var(--space-section);
+  }
+
+  /* ---- outcome_evidence · karo editorial quote ------------------------ */
+  .outcome {
+    padding-bottom: var(--space-section);
+  }
+  .outcome-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+    padding: clamp(48px, 9vw, 112px) clamp(20px, 6vw, 96px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-1);
+  }
+  .outcome-quote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+  .outcome-quote p,
+  .outcome-plain {
+    font-size: var(--text-display);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .outcome-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .tile {
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+  }
+  .tile img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .cover-note {
-    color: color-mix(in srgb, var(--color-page) 80%, transparent);
+  .outcome-cta {
+    width: 100%;
+    margin-top: 20px;
+  }
+  @media (min-width: 768px) {
+    .outcome-cta {
+      display: none;
+    }
   }
 
-  .prose {
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--color-line);
-    font-size: 15.5px;
-    line-height: 1.7;
-    color: var(--color-ink);
-    max-width: 62ch;
-  }
-  .prose :global(h2) {
-    font-size: 12px;
-    font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-muted);
-    font-weight: 500;
-    margin: 40px 0 12px;
-  }
-  .prose :global(h2:first-child) {
-    margin-top: 0;
-  }
-  .prose :global(p) {
-    margin: 0 0 16px;
-  }
-  .prose :global(ul) {
-    margin: 0 0 16px;
-    padding-left: 18px;
-  }
-  .prose :global(li) {
-    margin: 0 0 10px;
-  }
-  .prose :global(blockquote) {
-    border-left: 2px solid var(--color-sage);
-    padding-left: 18px;
-    color: var(--color-muted);
-    font-style: italic;
-    margin: 24px 0;
-  }
-  .prose :global(strong) {
-    font-weight: 500;
+  /* ---- next_project ---------------------------------------------------- */
+  .next-inner {
+    border-radius: var(--radius-1);
   }
 
-  .next {
-    display: grid;
-    gap: 6px;
-    margin: 56px 0 0;
-    padding: 28px 0 36px;
-    border-top: 1px solid var(--color-line);
-  }
-  .next-title {
-    font-size: clamp(17px, 2.2vw, 21px);
-    letter-spacing: -0.015em;
-    transition: color 0.2s ease;
-  }
-  .next:hover .next-title {
-    color: var(--color-accent);
-  }
-
-  /* ---- collapse: rail folds above the document ---- */
-  @media (max-width: 900px) {
-    .case-grid {
-      grid-template-columns: 1fr;
+  /* ---- hero entrance (load) -------------------------------------------
+     CSS-only so it starts with first paint; nothing is hidden late. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: case-rise 650ms var(--ease-reveal) both;
+      animation-delay: var(--d, 0ms);
     }
-    .rail {
-      position: static;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 32px;
-    }
-    .rail-block:first-child {
-      grid-column: 1 / -1;
-    }
-    .rail-block:last-child {
-      border-bottom: 1px solid var(--color-line);
+    .hero-list {
+      animation: case-list 500ms var(--ease-reveal) both;
+      animation-delay: calc(min(var(--i, 0) * 60ms, 240ms) + 120ms);
     }
   }
-  @media (max-width: 560px) {
-    .rail {
-      grid-template-columns: 1fr;
+  @keyframes case-rise {
+    from {
+      opacity: 0.01;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes case-list {
+    from {
+      opacity: 0.01;
+      transform: translateY(8px);
     }
   }
 </style>

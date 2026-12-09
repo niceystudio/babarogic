@@ -1,0 +1,119 @@
+---
+/**
+ * Wide next-project teaser: the next case's cover frame with a caption bar
+ * laid over its bottom edge (stacked below it on compact screens). One link.
+ */
+import type { CollectionEntry } from 'astro:content';
+import CaseCoverPanel from './CaseCoverPanel.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { data } = project;
+const image = data.cover ?? data.proof.find((p) => p.image)?.image ?? data.gallery[0];
+const href = data.deck ?? `/work/${project.id}`;
+const right = image && data.capabilities.length ? data.capabilities.join(' · ') : data.title;
+---
+
+<a class="npc" href={href}>
+  <CaseCoverPanel
+    variant="wide"
+    client={data.client}
+    type={data.type}
+    year={data.year}
+    engagement={data.engagement}
+    image={image}
+    alt={data.title}
+  />
+  <span class="npc-bar">
+    <span class="npc-lead">
+      <span class="npc-label">Next project</span>
+      <span class="npc-name">{data.client ?? data.type}<span class="npc-arrow" aria-hidden="true">→</span></span>
+    </span>
+    <span class="npc-rule" aria-hidden="true"></span>
+    <span class="npc-right">{right}</span>
+  </span>
+</a>
+
+<style>
+  .npc {
+    position: relative;
+    display: block;
+    color: var(--color-text);
+    font-family: var(--font-primary);
+    border-radius: var(--radius-1);
+  }
+  .npc :global(.ccp-img) {
+    transition: transform 220ms var(--ease-reveal);
+  }
+  .npc-bar {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 6%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-gutter);
+    padding: 14px 20px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-1);
+  }
+  .npc-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .npc-label {
+    font-size: var(--text-label);
+    color: var(--color-text-muted);
+  }
+  .npc-name {
+    font-size: var(--text-h2);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    display: inline-flex;
+    gap: 10px;
+    transition: transform 220ms var(--ease-reveal);
+  }
+  .npc-arrow { transition: transform 220ms var(--ease-reveal); }
+  .npc-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--color-line-strong);
+    min-width: 24px;
+  }
+  .npc-right {
+    font-size: var(--text-body);
+    max-width: 46%;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .npc:hover .npc-name,
+  .npc:focus-visible .npc-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .npc:hover .npc-name,
+    .npc:focus-visible .npc-name { transform: translateX(4px); }
+    .npc:hover .npc-arrow { transform: translateX(4px); }
+    .npc:hover :global(.ccp-img) { transform: scale(1.02); }
+  }
+  @media (max-width: 899px) {
+    .npc-rule { display: none; }
+    .npc-right { max-width: 60%; }
+  }
+  @media (max-width: 767px) {
+    .npc-bar {
+      position: static;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px 0 0;
+      background: none;
+      border: 0;
+    }
+    .npc-right { text-align: left; max-width: none; }
+  }
+</style>

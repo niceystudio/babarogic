@@ -113,8 +113,15 @@ const href = 'https://www.toptal.com/designers/resume/goran-babarogic#Bxen6v';
     align-items: center;
     justify-content: center;
     padding: 0.25em 1.25em;
-    border-radius: 0.375em;
-    background: #296bff;
+    /* 44px hit area without changing the drawn pill: a transparent border
+       grows the box, a matching negative margin keeps the layout, and the
+       background stays clipped to the visible pill */
+    border: 13px solid transparent;
+    margin: -13px;
+    background-clip: padding-box;
+    min-height: 44px;
+    border-radius: calc(0.375em + 13px);
+    background-color: #296bff;
     color: #fff;
     font-size: 1em;
     font-weight: 500;
@@ -122,6 +129,6 @@ const href = 'https://www.toptal.com/designers/resume/goran-babarogic#Bxen6v';
     text-underline-offset: 2px;
   }
   .cta:hover {
-    background: #204ecf;
+    background-color: #204ecf;
   }
 </style>
