@@ -9,6 +9,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://babarogic.com',
   output: 'static',
+  // The dev toolbar injects its own h1s and sub-44px buttons into every page,
+  // which fails the accessibility audit of local previews. It never ships to
+  // production; turn it back on here when needed.
+  devToolbar: { enabled: false },
   integrations: [
     react(),
     mdx(),

@@ -126,12 +126,29 @@ const personLd = {
         white-space: nowrap;
         border: 0;
       }
+      /* the skip link keeps a real 44px target and parks above the viewport
+         until focused, instead of collapsing to a 1px box */
+      a.sr-only {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        width: auto;
+        height: auto;
+        min-height: 44px;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        clip: auto;
+        overflow: visible;
+        transform: translateY(-200%);
+      }
       a.sr-only:focus {
         position: fixed;
         top: 12px;
         left: 12px;
         width: auto;
         height: auto;
+        transform: none;
         padding: 8px 14px;
         background: var(--color-ink);
         color: #fff;

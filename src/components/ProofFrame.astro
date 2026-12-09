@@ -1,0 +1,116 @@
+---
+/**
+ * One proof item as a large framed media story: real image with caption below,
+ * or (until the file exists) a warm typographic panel carrying the same label
+ * and caption. Never prints the pending filename.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  image?: ImageMetadata;
+  label?: string;
+  caption: string;
+  year: number;
+  alt: string;
+}
+
+const { image, label, caption, year, alt } = Astro.props;
+---
+
+<figure class:list={['pf', { 'pf--text': !image }]}>
+  {
+    image ? (
+      <div class="pf-frame">
+        <div class="pf-inner" data-reveal="media">
+          <Image
+            src={image}
+            alt={alt}
+            widths={[640, 1120, 1600]}
+            sizes="(min-width: 1024px) 74vw, 100vw"
+            class="pf-img"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    ) : (
+      /* no screenshot yet: a compact text figure on the page, not an empty frame */
+      <div class="pf-text" data-reveal="list">
+        <span class="pf-cap-row">
+          {label && <span class="pf-cap-label">{label}</span>}
+          <span class="pf-cap-year">{year}</span>
+        </span>
+        <span class="pf-cap-text">{caption}</span>
+      </div>
+    )
+  }
+  {
+    image && (
+      <figcaption class="pf-cap" data-reveal="list" data-reveal-delay="80">
+        <span class="pf-cap-row">
+          {label && <span class="pf-cap-label">{label}</span>}
+          <span class="pf-cap-year">{year}</span>
+        </span>
+        <span class="pf-cap-text">{caption}</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .pf {
+    margin: 0;
+    font-family: var(--font-primary);
+  }
+  .pf-frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-1);
+  }
+  .pf-inner {
+    position: absolute;
+    inset: 0;
+  }
+  .pf-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .pf-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+  .pf-text .pf-cap-text {
+    max-width: 58ch;
+  }
+  .pf-cap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+  }
+  .pf-cap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .pf-cap-label {
+    font-size: var(--text-h3);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .pf-cap-year,
+  .pf-cap-text {
+    font-size: var(--text-body);
+    color: var(--color-ink-2);
+  }
+  @media (max-width: 479px) {
+    .pf-frame { aspect-ratio: 4 / 3; }
+  }
+</style>

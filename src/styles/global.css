@@ -101,6 +101,53 @@ html[data-theme='dark'] {
     0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
+/* ------------------------------------------------------------------ *
+ * Case study tokens, mapped onto the site's existing scale: display =
+ * footer headline, h2 = section title, h3 = card title, body 16, small 14,
+ * label 13 (.meta), 10px frame radius as on the work teasers.
+ * --color-surface / --color-accent / --color-accent-hover are NOT
+ * redeclared here: the protected sheet palette above already owns them
+ * (warm #ece7db surface, same violet accent), and overriding them would
+ * repaint the whole site.
+ * ------------------------------------------------------------------ */
+:root {
+  --color-canvas: #ffffff;
+  --color-surface-alt: #fffcf4;
+  --color-text: #26251f;
+  --color-text-muted: #78756a;
+  --color-divider: #dbd8cb;
+  --color-control-border: #6c695e;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #402f89;
+  --color-focus-ring: #5a4ca9;
+  --font-primary: "Geist Variable", sans-serif;
+  --text-display: clamp(26px, 3.2vw, 40px);
+  --text-h1: clamp(26px, 3.2vw, 40px);
+  --text-h2: clamp(20px, 2.4vw, 26px);
+  --text-h3: 16px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --text-label: 13px;
+  --radius-1: 10px;
+  --radius-2: 6px;
+  --radius-pill: 999px;
+  --space-section: clamp(4rem, 8vw, 7.5rem);
+  --space-gutter: clamp(1.5rem, 3vw, 2.5rem);
+  --space-stack: clamp(1.25rem, 1.5vw, 1.5rem);
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme='dark'] {
+  --color-canvas: #141410;
+  --color-surface-alt: #1d1b12;
+  --color-text: #ece7db;
+  --color-text-muted: #8f8c81;
+  --color-divider: #302e25;
+  --color-control-border: #89867b;
+  --color-on-accent: #000000;
+  --color-accent-text: #a498e7;
+  --color-focus-ring: #9e92e0;
+}
+
 /* Ease the automatic sunset flip instead of snapping it. */
 @media (prefers-reduced-motion: no-preference) {
   body,
