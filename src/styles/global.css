@@ -37,14 +37,8 @@
 /* Pastel gradients + layout vars */
 :root {
   color-scheme: light;
-  /* the "desk" the paper sheet lies on — the sheet's old cream, pushed
-     outside so the whiter sheet lifts off it */
-  --color-desk: #f3f0e9;
-  /* the sheet's lift off the desk — a tight contact line plus a wide soft
-     ambient falloff, warm ink rather than plain black */
-  --sheet-shadow:
-    0 1px 2px rgba(38, 37, 31, 0.05),
-    0 16px 48px rgba(38, 37, 31, 0.08);
+  /* Near-white page canvas with just enough warmth to preserve the palette. */
+  --color-desk: #faf9f6;
   --sheet-max: 1024px;
   --sheet-gap: clamp(10px, 1.8vw, 24px);
   --grad-cover: linear-gradient(150deg, #d9d2ef 0%, #f6d9c4 52%, #cbdac4 100%);
@@ -96,9 +90,6 @@ html[data-theme='dark'] {
   --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #4a4183 100%);
   --grad-soft: linear-gradient(160deg, #1d1c16 0%, #141410 100%);
   --line-guide: rgba(236, 231, 219, 0.1);
-  --sheet-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
 /* Ease the automatic sunset flip instead of snapping it. */
@@ -109,19 +100,12 @@ html[data-theme='dark'] {
   }
 }
 
-/* ------------------------------------------------------------------ *
- * The paper sheet — the whole site lives on one bounded sheet with a
- * hairline ink border, lying on the darker "desk" (the body). Squared
- * corners on purpose: it's the same pixel language as everything else.
- * ------------------------------------------------------------------ */
+/* The sheet remains a width constraint without appearing as a card. */
 .sheet {
   position: relative;
   max-width: var(--sheet-max);
   margin-inline: auto;
   min-height: calc(100vh - 2 * var(--sheet-gap));
-  background: var(--color-page);
-  border: 1px solid var(--color-line-strong);
-  box-shadow: var(--sheet-shadow);
 }
 
 /* ------------------------------------------------------------------ *
@@ -299,4 +283,3 @@ html[data-theme='dark'] {
     flex-shrink: 0;
   }
 }
-
