@@ -1,0 +1,224 @@
+---
+/* Page navigation for the homepage, in two forms that never show together:
+   - >= 1300px: a contents list fixed to the left edge, beside the sheet.
+   - < 1300px: a floating bar at the top with the same jump links and the
+     "Start a project" button on the right.
+   The section you are reading is marked with aria-current in both. */
+import Button from './Button.astro';
+
+interface Item {
+  id: string;
+  label: string;
+  /** shown indented under the item in the left contents list */
+  children?: { id: string; label: string }[];
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="section-nav" aria-label="On this page">
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`} data-section-link={item.id}>
+            {item.label}
+          </a>
+          {item.children && (
+            <ol class="section-nav-sub">
+              {item.children.map((child) => (
+                <li>
+                  <a href={`#${child.id}`} data-section-link={child.id}>
+                    {child.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<div class="section-bar">
+  <nav class="section-bar-links" aria-label="Jump to section">
+    {
+      items.map((item) => (
+        <a href={`#${item.id}`} data-section-link={item.id}>
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+  <Button class="section-bar-cta" onclick="window.dispatchEvent(new Event('open-intake'))">
+    Start a project
+  </Button>
+</div>
+
+<script>
+  function initSectionNav() {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
+    if (!links.length) return;
+    const ids = [...new Set(links.map((a) => a.dataset.sectionLink!))];
+    // document order, so a project is checked after its section
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((s): s is HTMLElement => !!s)
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+
+    const list = document.querySelector<HTMLElement>('.section-nav');
+    const top = new Set(
+      [...document.querySelectorAll<HTMLAnchorElement>('.section-nav > ol > li > a')].map(
+        (a) => a.dataset.sectionLink!,
+      ),
+    );
+
+    // marks the current section, and the current project inside it
+    const setCurrent = (section: string | null, child: string | null) => {
+      links.forEach((a) => {
+        const id = a.dataset.sectionLink;
+        if (id === section || id === child) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    // the current section/project is the last one whose top has passed 40% of
+    // the viewport. The left list only shows once Selected work is reached.
+    const update = () => {
+      const line = window.innerHeight * 0.4;
+      let section: string | null = null;
+      let child: string | null = null;
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top > line) continue;
+        if (top.has(s.id)) {
+          section = s.id;
+          child = null;
+        } else child = s.id;
+      }
+      // a project only counts while its section is the current one
+      if (child && !child.startsWith(`${section}-`)) child = null;
+      setCurrent(section, child);
+      list?.classList.toggle('is-visible', section !== null);
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  }
+
+  initSectionNav();
+  document.addEventListener('astro:page-load', initSectionNav);
+</script>
+
+<style>
+  /* ---- contents list, wide screens ---- */
+  .section-nav {
+    display: none;
+  }
+  @media (min-width: 1300px) {
+    .section-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: fixed;
+      top: 104px;
+      left: 24px;
+      width: 150px;
+      z-index: 20;
+      font-size: var(--text-label);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+    .section-nav.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+  /* the 4 projects, indented under Selected work */
+  .section-nav-sub {
+    margin-top: 8px !important;
+    padding-left: 12px !important;
+  }
+  .section-nav ol {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .section-nav a {
+    display: inline-block;
+    color: var(--color-muted);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+  .section-nav a:hover {
+    color: var(--color-ink);
+  }
+  .section-nav a[aria-current] {
+    color: var(--color-ink);
+    transform: translateX(8px);
+  }
+
+  /* ---- floating bar, below 1300px ---- */
+  .section-bar {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 32px), 800px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-page) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  @media (min-width: 1300px) {
+    .section-bar {
+      display: none;
+    }
+  }
+  .section-bar-links {
+    display: flex;
+    gap: 20px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: var(--text-caption);
+    white-space: nowrap;
+  }
+  .section-bar-links::-webkit-scrollbar {
+    display: none;
+  }
+  .section-bar-links a {
+    color: var(--color-muted);
+    transition: color 0.2s ease;
+  }
+  .section-bar-links a:hover,
+  .section-bar-links a[aria-current] {
+    color: var(--color-ink);
+  }
+  /* compact, to sit inside the bar */
+  .section-bar :global(.section-bar-cta) {
+    flex-shrink: 0;
+    font-size: var(--text-caption);
+    padding: 6px 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-nav a,
+    .section-bar-links a {
+      transition: none;
+    }
+  }
+</style>
