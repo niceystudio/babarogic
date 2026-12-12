@@ -406,9 +406,8 @@ If a state is missing here, it does not exist. Ask, do not add.</code></pre>
 </BaseLayout>
 
 <style is:global>
-  /* No sheet here. The layout shell puts every page on a bounded paper
-     sheet on a desk; Nicey runs edge to edge, so the shell is switched off
-     for this page only. */
+  /* Nicey runs edge to edge, so the layout shell's measurement guides are
+     switched off for this page only. */
   body:has(.ny) {
     padding: 0;
     background: var(--color-page);
@@ -416,8 +415,13 @@ If a state is missing here, it does not exist. Ask, do not add.</code></pre>
   body:has(.ny) .sheet {
     max-width: none;
     min-height: 0;
+    background-image: none;
     border: 0;
     box-shadow: none;
+  }
+  body:has(.ny) .sheet::before,
+  body:has(.ny) .sheet::after {
+    content: none;
   }
 </style>
 
