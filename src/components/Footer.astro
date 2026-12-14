@@ -109,15 +109,15 @@ const elsewhere = [
     align-items: flex-start;
   }
   .foot-head {
-    font-size: clamp(26px, 3.2vw, 40px);
-    line-height: 1.12;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
     letter-spacing: -0.025em;
     margin: 0 0 22px;
     max-width: 18ch;
   }
   .foot-bio {
-    font-size: 16px;
-    line-height: 1.65;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--color-ink);
     max-width: 46ch;
   }
@@ -142,7 +142,7 @@ const elsewhere = [
     gap: 4px;
   }
   .person-name {
-    font-size: 14px;
+    font-size: var(--text-body);
     font-weight: 550;
     letter-spacing: -0.01em;
   }
@@ -170,13 +170,13 @@ const elsewhere = [
     flex-direction: column;
     gap: 10px;
     align-items: flex-start;
-    font-size: 14px;
+    font-size: var(--text-body);
   }
   .col-label { margin-bottom: 6px; }
   /* an interpunct, not wide word-spacing: in sentence case the gap alone can't
      say whether "Tokens Studio" is one tool or two */
   .stack-list {
-    line-height: 1.9;
+    line-height: var(--leading-body);
   }
 
   /* the badge sits in the colophon row as a fourth, credential column — its

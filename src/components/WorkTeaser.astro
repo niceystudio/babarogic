@@ -196,7 +196,7 @@ const { projects } = Astro.props;
     position: absolute;
     left: 16px;
     bottom: 14px;
-    font-size: var(--text-label);
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
   .teaser-slider-nav {
@@ -219,7 +219,7 @@ const { projects } = Astro.props;
     background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   }
   .teaser-count {
-    font-size: var(--text-label);
+    font-size: var(--text-small);
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -249,23 +249,23 @@ const { projects } = Astro.props;
   }
   .teaser-facts div {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     align-content: start;
   }
   /* labels match the value under them */
   .teaser-facts dt {
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
   }
   .teaser-facts dd {
     margin: 0;
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     line-height: var(--leading-body);
-    color: var(--color-ink);
+    color: var(--color-ink-2);
   }
 
   .teaser-block {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     max-width: 62ch;
   }
   .teaser-block h4 {
@@ -290,14 +290,15 @@ const { projects } = Astro.props;
     gap: 4px;
   }
   .teaser-metrics dt {
-    font-size: var(--text-heading);
-    line-height: var(--leading-heading);
+    font-size: var(--text-metric);
+    line-height: var(--leading-metric);
     letter-spacing: -0.02em;
     color: var(--color-ink);
   }
   .teaser-metrics dd {
     margin: 0;
-    font-size: var(--text-caption);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
     color: var(--color-muted);
   }
   .teaser-results {

@@ -9,27 +9,28 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* Typography scale. Display sizes are fluid, text sizes are fixed.
-     --text-display is a share of the hero column (cqw), so the headline
-     always breaks in two lines on desktop. */
+  /* Typography scale: six roles, modelled on davidluft.com.
+     - display: hero headline only (share of the hero column, cqw).
+     - heading: section and project titles.
+     - metric: the big impact numbers.
+     - body: body text AND labels. A label is body size, weight 500 and
+       the darkest ink; body is weight 400 in ink-2.
+     - small: meta lines, captions, attributions, in muted.
+     Text uses two line heights only: body (24px) and small (20px). */
   --text-display: clamp(34px, 7.8cqw, 52px);
-  --text-section: clamp(32px, 4.6vw, 72px);
-  --text-heading: clamp(24px, 2.2vw, 32px);
-  --text-title: clamp(17px, 1.3vw, 20px);
-  --text-body-lg: 17px;
+  --text-heading: clamp(26px, 2.4vw, 32px);
+  --text-metric: 28px;
   --text-body: 16px;
-  --text-ui: 15px;
-  --text-caption: 14px;
-  --text-label: 13px;
+  --text-small: 13px;
 
   --leading-display: 0.98;
-  --leading-section: 1;
   --leading-heading: 1.15;
-  --leading-body: 1.6;
+  --leading-metric: 1.2;
+  --leading-body: 1.5;
+  --leading-small: 1.54;
 
   --tracking-display: -0.04em;
   --tracking-title: -0.015em;
-  --tracking-label: 0;
 
   /* Soft pastel system (Teamway-inspired) */
   --color-page: #ffffff;
@@ -155,7 +156,7 @@ html[data-theme='dark'] {
   background: var(--color-desk);
   color: var(--color-muted);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: var(--text-small);
   font-weight: 500;
   line-height: 1;
   pointer-events: none;
@@ -203,7 +204,7 @@ html[data-theme='dark'] {
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;
-    line-height: 1.6;
+    line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -253,14 +254,15 @@ html[data-theme='dark'] {
     padding-inline: var(--wrap-pad);
   }
 
-  /* small label — section indexes, column headers, field labels. Sentence
-     case, no uppercase anywhere on the site.
-     For strings the reader has to actually READ, use .meta instead. */
+  /* label: same size and line height as body text, set apart by weight
+     and the darkest ink. Sentence case, no uppercase anywhere.
+     For quiet secondary text use .meta instead. */
   .mono {
     font-family: var(--font-sans);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    color: var(--color-muted);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: 0;
+    color: var(--color-ink);
     font-weight: 500;
   }
 
@@ -270,7 +272,8 @@ html[data-theme='dark'] {
      texture and costs the reader the very thing they're scanning for. */
   .meta {
     font-family: var(--font-sans);
-    font-size: var(--text-label);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
     letter-spacing: 0;
     color: var(--color-muted);
     font-weight: 400;
@@ -279,7 +282,7 @@ html[data-theme='dark'] {
   /* component-like meta tag */
   .tag {
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--text-small);
     letter-spacing: 0.01em;
     font-weight: 450;
     color: var(--color-ink-2);
@@ -309,7 +312,7 @@ html[data-theme='dark'] {
     align-items: center;
     gap: 8px;
     font-family: var(--font-sans);
-    font-size: var(--text-ui);
+    font-size: var(--text-body);
     font-weight: 500;
     padding: 8px 14px;
     border-radius: 999px;
