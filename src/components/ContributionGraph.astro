@@ -94,21 +94,7 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
 <div class="practice" data-practice-root data-user={GITHUB_USER}>
   <header class="practice-head">
     <div class="practice-statement">
-      <span class="mono">Code practice</span>
       <h3>Designing in the medium,<br />not around it.</h3>
-    </div>
-
-    <div class="practice-total">
-      <strong data-stat="total">{total.toLocaleString('en-US')}</strong>
-      <span>contributions across six months</span>
-      <a
-        href={`https://github.com/${GITHUB_USER}`}
-        target="_blank"
-        rel="noopener"
-        aria-label={`View ${GITHUB_USER}'s source activity`}
-      >
-        View source <span aria-hidden="true">↗</span>
-      </a>
     </div>
   </header>
 
@@ -147,23 +133,6 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
     </div>
   </div>
 
-  <dl class="practice-facts">
-    <div>
-      <dt><span>01</span> Active days</dt>
-      <dd data-stat="active">{activeDays}</dd>
-      <p>Days spent moving an idea forward.</p>
-    </div>
-    <div>
-      <dt><span>02</span> Longest run</dt>
-      <dd><span data-stat="streak">{longestStreak}</span> <small>days</small></dd>
-      <p>Consistency, without mistaking it for impact.</p>
-    </div>
-    <div>
-      <dt><span>03</span> Strongest week</dt>
-      <dd data-stat="strongest">{strongestWeek}</dd>
-      <p>Changes shipped in one focused stretch.</p>
-    </div>
-  </dl>
 </div>
 
 <style>
@@ -187,9 +156,9 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
 
   .practice-statement h3 {
     max-width: 16ch;
-    font-size: clamp(28px, 4.8vw, 48px);
-    line-height: 1.04;
-    letter-spacing: -0.045em;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.02em;
   }
 
   .practice-total {
