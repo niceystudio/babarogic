@@ -185,19 +185,19 @@ const workLd = {
   }
   .rail-client {
     justify-self: start;
-    font-size: 14px;
+    font-size: var(--text-body);
     color: var(--color-ink);
   }
   a.rail-client:hover {
     color: var(--color-accent);
   }
   .rail-type {
-    font-size: 13px;
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
   .rail-val {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--color-ink);
   }
   .rail-tags {
@@ -206,8 +206,8 @@ const workLd = {
     gap: 6px;
   }
   .rail-outcome {
-    font-size: 17px;
-    line-height: 1.4;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     letter-spacing: -0.015em;
     color: var(--color-ink);
     margin: 0;
@@ -221,8 +221,8 @@ const workLd = {
     gap: 10px;
   }
   .rail-quote p {
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     letter-spacing: -0.01em;
     color: var(--color-ink);
     margin: 0;
@@ -243,17 +243,17 @@ const workLd = {
     min-width: 0;
   }
   .doc-title {
-    font-size: clamp(26px, 3.6vw, 40px);
+    font-size: var(--text-heading);
     letter-spacing: -0.025em;
-    line-height: 1.08;
+    line-height: var(--leading-heading);
     text-wrap: balance;
     max-width: 22ch;
     margin: 0;
   }
   .doc-summary {
-    font-size: 16px;
+    font-size: var(--text-body);
     color: var(--color-ink-2);
-    line-height: 1.65;
+    line-height: var(--leading-body);
     margin: 20px 0 0;
     max-width: 58ch;
   }
@@ -281,17 +281,15 @@ const workLd = {
     margin-top: 48px;
     padding-top: 24px;
     border-top: 1px solid var(--color-line);
-    font-size: 15.5px;
-    line-height: 1.7;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--color-ink);
     max-width: 62ch;
   }
   .prose :global(h2) {
-    font-size: 12px;
+    font-size: var(--text-body);
     font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-muted);
+    color: var(--color-ink);
     font-weight: 500;
     margin: 40px 0 12px;
   }
@@ -327,7 +325,7 @@ const workLd = {
     border-top: 1px solid var(--color-line);
   }
   .next-title {
-    font-size: clamp(17px, 2.2vw, 21px);
+    font-size: var(--text-body);
     letter-spacing: -0.015em;
     transition: color 0.2s ease;
   }

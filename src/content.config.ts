@@ -30,6 +30,12 @@ const projects = defineCollection({
           set, the homepage teaser sends the row here instead of to the case
           page — the deck IS the case study for projects that have one. */
       deck: z.string().optional(),
+      /** Homepage teaser: the situation before the problem, one or two sentences. */
+      context: z.string().optional(),
+      /** Homepage teaser impact row: big number + label. */
+      metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      /** Homepage teaser impact bullets. */
+      results: z.array(z.string()).default([]),
       /** Card slot 6. An attributed quote or a real metric — never both, never
           invented. Omit the field entirely until a real value exists. */
       evidence: z

@@ -6,10 +6,24 @@ import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
+import SectionNav from '../components/SectionNav.astro';
 
-const projects = (await getCollection('projects', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 5);
+// The four projects shown on the homepage, in this order.
+const featured = ['flyr-hospitality', 'qbench-design-system', 'finiti-legal', 'clerky-design-system'];
+const allProjects = await getCollection('projects', ({ data }) => !data.draft);
+const projects = featured
+  .map((id) => allProjects.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const sections = [
+  {
+    id: 'work',
+    label: 'Selected work',
+    children: projects.map((p) => ({ id: `work-${p.id}`, label: p.data.client ?? p.data.title })),
+  },
+  { id: 'capabilities', label: 'What I can help with' },
+  { id: 'experience', label: "Where I've worked" },
+  { id: 'activity', label: 'Activity' },
+];
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
 const experience = [
@@ -42,6 +56,7 @@ const skills = [
 ---
 
 <BaseLayout showHeader={false}>
+  <SectionNav items={sections} />
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
@@ -76,7 +91,7 @@ const skills = [
   </section>
 
   <!-- 01 / Selected work -->
-  <Section id="work" label="work" title="Selected work">
+  <Section id="work" label="work">
     <WorkTeaser projects={projects} />
   </Section>
 
@@ -115,7 +130,7 @@ const skills = [
     </a>
   </Section>
 
-  <!-- 04 / Activity — live GitHub contribution graph in the site's pixel language -->
+  <!-- 04 / Activity — live coding practice, expressed as a weekly making rhythm -->
   <Section id="activity" label="activity">
     <ContributionGraph />
   </Section>
@@ -177,17 +192,18 @@ const skills = [
        small label it looks like. Everything the h1/h2 base rule would impose
        (500 weight, 1.25 leading, -0.02em tracking) is restated here at the
        label's own values, so the tag change is invisible on screen. */
-    font-size: 14px;
-    font-weight: 550;
-    line-height: 1.6;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--leading-body);
     letter-spacing: -0.01em;
   }
   .hero-sub {
     /* see .hero-lead — last-baseline alignment puts this on the heading's
        closing line instead of hanging from the top of the row */
     align-self: last baseline;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--color-ink-2);
     /* even lines rather than a full measure and a one-word last line — same
        treatment the heading gets, and the reason the column can be sized for
@@ -206,9 +222,9 @@ const skills = [
        gets when the sub column is at full width. The 34px floor is still
        reached right as the grid collapses at 820px, so mobile is free to wrap
        to as many lines as it needs. */
-    font-size: clamp(34px, 7.8cqw, 52px);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
     /* even out the two lines rather than leaving a long/short pair */
     text-wrap: balance;
     max-width: 22ch;
@@ -352,11 +368,11 @@ const skills = [
     border-bottom: none;
   }
   .cap-num { padding-top: 3px; }
-  .cap-title { font-size: 16px; letter-spacing: -0.01em; }
+  .cap-title { font-size: var(--text-body); letter-spacing: var(--tracking-title); }
   .cap-summary {
     color: var(--color-muted);
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     margin-top: 6px;
     max-width: 60ch;
   }
@@ -378,7 +394,7 @@ const skills = [
   .exp-row:last-child {
     border-bottom: none;
   }
-  .exp-role { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .exp-role { font-size: var(--text-body); font-weight: 500; letter-spacing: -0.01em; }
   .exp-org { color: var(--color-muted); }
   /* right-aligned date column — tabular figures so the years stack cleanly
      instead of shifting with each digit's natural width */
@@ -387,7 +403,7 @@ const skills = [
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .exp-link { display: inline-block; margin-top: 24px; font-size: 14px; color: var(--color-accent); }
+  .exp-link { display: inline-block; margin-top: 24px; font-size: var(--text-body); color: var(--color-accent); }
   @media (max-width: 640px) {
     .exp-row { grid-template-columns: 1fr; gap: 4px; }
     .exp-span { text-align: left; }
@@ -422,14 +438,14 @@ const skills = [
     const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: TZ }).format(now);
     const isWeekend = weekday === 'Sat' || weekday === 'Sun';
     const available = !isWeekend && hour >= OPEN_HOUR && hour < CLOSE_HOUR;
-    // Anything between Friday close and Monday open reads "Back Monday".
+    // Anything between Friday close and Monday open reads "until Monday".
     const backMonday = isWeekend || (weekday === 'Fri' && hour >= CLOSE_HOUR);
     root.classList.toggle('is-available', available);
     availEl.textContent = available
-      ? 'Available now'
+      ? 'Online now'
       : backMonday
-        ? `Back Monday at ${OPEN_HOUR}:00`
-        : `Back at ${OPEN_HOUR}:00`;
+        ? `Offline until Monday, ${OPEN_HOUR}:00`
+        : `Offline until ${OPEN_HOUR}:00`;
   }
 
   let timer: ReturnType<typeof setInterval> | undefined;
