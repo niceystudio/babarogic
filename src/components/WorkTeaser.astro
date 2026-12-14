@@ -20,21 +20,38 @@ const { projects } = Astro.props;
   {
     projects.map((p) => {
       const href = p.data.deck ?? `/work/${p.id}`;
-      const hasImpact = p.data.outcome || p.data.evidence;
+      const hasImpact = p.data.outcome || p.data.evidence || p.data.metrics.length || p.data.results.length;
+      // slider: the project's proof shots, or the cover alone when there are none
+      const slides = p.data.proof.length ? p.data.proof : [{ image: p.data.cover, label: undefined, caption: '' }];
       return (
         <li class="teaser-item" id={`work-${p.id}`}>
-          <a class="teaser-cover" href={href} tabindex="-1" aria-hidden="true">
-            {p.data.cover ? (
-              <Image src={p.data.cover} alt="" width={1200} height={675} />
-            ) : (
-              /* hero shot pending — hold the slot rather than collapse it */
-              <span class="teaser-empty grad-cover grid-bg" />
+          <div class="teaser-slider" data-teaser-slider>
+            <div class="teaser-track" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
+              {slides.map((sl, i) => (
+                <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
+                  {sl.image ? (
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={675} />
+                  ) : (
+                    /* screenshot pending: hold the slot rather than collapse it */
+                    <span class="teaser-empty grad-cover grid-bg" />
+                  )}
+                  {sl.label && <figcaption class="teaser-slide-label">{sl.label}</figcaption>}
+                </figure>
+              ))}
+            </div>
+            {slides.length > 1 && (
+              <div class="teaser-slider-nav">
+                <button type="button" class="teaser-arrow" data-dir="-1" aria-label="Previous screenshot">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <span class="teaser-count" data-count>1 / {slides.length}</span>
+                <button type="button" class="teaser-arrow" data-dir="1" aria-label="Next screenshot">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
             )}
-          </a>
+          </div>
 
-          <p class="mono teaser-meta">
-            {[p.data.client, p.data.type, p.data.year].filter(Boolean).join(' · ')}
-          </p>
           <h3 class="teaser-title">
             <a href={href}>{p.data.title}</a>
           </h3>
@@ -50,17 +67,18 @@ const { projects } = Astro.props;
                 <dd>{p.data.engagement}</dd>
               </div>
             )}
-            {p.data.capabilities.length > 0 && (
-              <div>
-                <dt class="mono">Capabilities</dt>
-                <dd>
-                  {p.data.capabilities.map((c) => (
-                    <span class="teaser-cap">{c}</span>
-                  ))}
-                </dd>
-              </div>
-            )}
+            <div>
+              <dt class="mono">Industry</dt>
+              <dd>{p.data.type}</dd>
+            </div>
           </dl>
+
+          {p.data.context && (
+            <div class="teaser-block">
+              <h4 class="mono">Context</h4>
+              <p>{p.data.context}</p>
+            </div>
+          )}
 
           <div class="teaser-block">
             <h4 class="mono">Problem</h4>
@@ -70,7 +88,22 @@ const { projects } = Astro.props;
           {hasImpact && (
             <div class="teaser-block">
               <h4 class="mono">Impact</h4>
-              {p.data.outcome && <p class="teaser-outcome">{p.data.outcome}</p>}
+              {p.data.metrics.length > 0 && (
+                <dl class="teaser-metrics">
+                  {p.data.metrics.map((m) => (
+                    <div>
+                      <dt>{m.value}</dt>
+                      <dd>{m.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {p.data.outcome && !p.data.metrics.length && <p class="teaser-outcome">{p.data.outcome}</p>}
+              {p.data.results.length > 0 && (
+                <ul class="teaser-results">
+                  {p.data.results.map((r) => <li>{r}</li>)}
+                </ul>
+              )}
               {p.data.evidence && (
                 <blockquote class="teaser-quote">
                   <p>“{p.data.evidence.text}”</p>
@@ -89,6 +122,31 @@ const { projects } = Astro.props;
   }
 </ol>
 
+<script>
+  function initTeaserSliders() {
+    document.querySelectorAll<HTMLElement>('[data-teaser-slider]').forEach((slider) => {
+      if (slider.dataset.ready) return;
+      slider.dataset.ready = 'true';
+      const track = slider.querySelector<HTMLElement>('.teaser-track')!;
+      const count = slider.querySelector<HTMLElement>('[data-count]');
+      const total = track.children.length;
+      const index = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i: number) =>
+        track.scrollTo({ left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth, behavior: 'smooth' });
+      slider.querySelectorAll<HTMLButtonElement>('.teaser-arrow').forEach((b) =>
+        b.addEventListener('click', () => go(index() + Number(b.dataset.dir))),
+      );
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+      });
+      track.addEventListener('scroll', () => { if (count) count.textContent = `${index() + 1} / ${total}`; }, { passive: true });
+    });
+  }
+  initTeaserSliders();
+  document.addEventListener('astro:page-load', initTeaserSliders);
+</script>
+
 
 <style>
   .teaser {
@@ -101,28 +159,75 @@ const { projects } = Astro.props;
     gap: 20px;
     scroll-margin-top: 80px;
   }
-  .teaser-cover {
-    display: block;
-    aspect-ratio: 16 / 9;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    background: var(--color-surface);
+  .teaser-slider {
+    display: grid;
+    gap: 12px;
     margin-bottom: 8px;
   }
-  .teaser-cover img {
+  .teaser-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  }
+  .teaser-track::-webkit-scrollbar {
+    display: none;
+  }
+  .teaser-track:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .teaser-slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .teaser-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .teaser-slide-label {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    font-size: var(--text-label);
+    color: var(--color-muted);
+  }
+  .teaser-slider-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .teaser-arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .teaser-arrow:hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  .teaser-count {
+    font-size: var(--text-label);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
   }
   .teaser-empty {
     display: block;
     width: 100%;
     height: 100%;
     opacity: 0.55;
-  }
-  .teaser-meta {
-    margin: 0;
   }
   .teaser-title {
     margin: 0;
@@ -157,9 +262,6 @@ const { projects } = Astro.props;
     line-height: var(--leading-body);
     color: var(--color-ink);
   }
-  .teaser-cap {
-    display: block;
-  }
 
   .teaser-block {
     display: grid;
@@ -169,6 +271,7 @@ const { projects } = Astro.props;
   .teaser-block h4 {
     margin: 0;
     font-size: var(--text-body);
+    color: var(--color-ink);
   }
   .teaser-block p {
     margin: 0;
@@ -176,9 +279,39 @@ const { projects } = Astro.props;
     line-height: var(--leading-body);
     color: var(--color-ink-2);
   }
-  .teaser-block .teaser-outcome {
+  .teaser-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 8px 0;
+  }
+  .teaser-metrics div {
+    display: grid;
+    gap: 4px;
+  }
+  .teaser-metrics dt {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.02em;
     color: var(--color-ink);
-    font-weight: 500;
+  }
+  .teaser-metrics dd {
+    margin: 0;
+    font-size: var(--text-caption);
+    color: var(--color-muted);
+  }
+  .teaser-results {
+    list-style: disc;
+    margin: 4px 0 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+  .teaser-results li::marker {
+    color: var(--color-muted);
   }
   .teaser-quote {
     margin: 8px 0 0;
