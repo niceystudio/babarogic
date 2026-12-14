@@ -19,16 +19,33 @@ const experience = [
   { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — 2026' },
   { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
+
+// one is dealt to each island the hero field grows; read on hover
+const skills = [
+  'Design Systems',
+  'Design Tokens',
+  'Figma Variables',
+  'Component Libraries',
+  'Storybook',
+  'Accessibility',
+  'Design Engineering',
+  'React',
+  'SwiftUI',
+  'Framer',
+  'Prototyping',
+  'Motion',
+  'Product Design',
+  'Product Strategy',
+  'AI Product Design',
+  'B2B SaaS',
+];
 ---
 
 <BaseLayout showHeader={false}>
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
-      <PixelField />
-      <div class="band-tags" aria-hidden="true">
-        {services.map((s, i) => <span class="band-tag" data-pos={i}>{s.data.title}</span>)}
-      </div>
+      <PixelField skills={skills} />
     </div>
 
     <div class="wrap hero-content">
@@ -120,49 +137,6 @@ const experience = [
     position: relative;
     isolation: isolate;
     height: clamp(300px, 52vh, 560px);
-  }
-
-  /* the four pillars — pixel-blocks in the field's own visual language:
-     squared corners, a solid cell swatch, and a hard offset shadow that reads
-     like a displaced pixel. Ripples emanate from these (see PixelField). */
-  .band-tags { position: absolute; inset: 0; pointer-events: none; }
-  .band-tag {
-    --pillar-c: var(--color-sage);
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: var(--color-page);
-    border: 1px solid var(--color-line-strong);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 500;
-    color: var(--color-ink-2);
-    white-space: nowrap;
-    box-shadow: 5px 5px 0 var(--pillar-c);
-    pointer-events: auto;
-    cursor: default;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  /* leading cell swatch — one "pixel" of the field carried into the label */
-  .band-tag::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: var(--pillar-c);
-  }
-  .band-tag:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0 var(--pillar-c);
-  }
-  .band-tag[data-pos='0'] { left: 9%; top: 34%; --pillar-c: var(--color-sage); }
-  .band-tag[data-pos='1'] { left: 34%; bottom: 22%; --pillar-c: var(--color-lavender); }
-  .band-tag[data-pos='2'] { left: 60%; top: 26%; --pillar-c: var(--color-peach); }
-  .band-tag[data-pos='3'] { right: 6%; bottom: 34%; --pillar-c: var(--color-butter); }
-  @media (max-width: 640px) {
-    .band-tag { display: none; }
   }
 
   /* copy zone — the mirror of the section grid below: the display heading
