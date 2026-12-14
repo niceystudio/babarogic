@@ -33,6 +33,26 @@ const experience = [
   { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — 2026' },
   { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
+
+// one is dealt to each island the hero field grows; read on hover
+const skills = [
+  'Design Systems',
+  'Design Tokens',
+  'Figma Variables',
+  'Component Libraries',
+  'Storybook',
+  'Accessibility',
+  'Design Engineering',
+  'React',
+  'SwiftUI',
+  'Framer',
+  'Prototyping',
+  'Motion',
+  'Product Design',
+  'Product Strategy',
+  'AI Product Design',
+  'B2B SaaS',
+];
 ---
 
 <BaseLayout showHeader={false}>
@@ -40,7 +60,7 @@ const experience = [
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
-      <PixelField />
+      <PixelField skills={skills} />
     </div>
 
     <div class="wrap hero-content">
