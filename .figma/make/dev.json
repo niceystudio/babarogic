@@ -1,3 +1,4 @@
 {
-  "installOn": ["package.json", "package-lock.json"]
+  "installOn": ["package.json", "package-lock.json"],
+  "restartOn": ["astro.config.mjs"]
 }
