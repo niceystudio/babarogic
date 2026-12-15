@@ -7,6 +7,10 @@
  * without re-deriving anything: every control maps to a parameter of
  * src/lib/pixel-field.ts, and every output is reproducible from its seed.
  *
+ * World view: the same field lifted into 3D terrain with lighting, walked
+ * in first person (src/lib/pixel-world-three.ts, three.js, loaded only when
+ * picked).
+ *
  * Unlisted: not in the nav, noindex — a studio tool, not a page.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -26,7 +30,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </header>
 
     <div class="lab-grid">
-      <form class="panel" id="controls">
+      <form class="panel" id="controls" data-view="flat">
+        <fieldset>
+          <legend class="mono">WORLD</legend>
+          <label>View
+            <select name="view">
+              <option value="flat" selected>Flat · 2D pattern</option>
+              <option value="world">3D · first-person world</option>
+            </select>
+          </label>
+          <label data-world="any">Light direction <output>220</output>
+            <input type="range" name="azimuth" min="0" max="360" value="220" />
+          </label>
+          <label data-world="any">Light height <output>38</output>
+            <input type="range" name="elevation" min="8" max="85" value="38" />
+          </label>
+          <label data-world="any">Terrain height <output>4</output>
+            <input type="range" name="terrain" min="1" max="8" step="0.5" value="4" />
+          </label>
+          <label class="check" data-world="any"><input type="checkbox" name="stroll" checked /> Stroll on its own when idle</label>
+          <p class="hint" data-world="any">Drag to look around. WASD or arrow keys to walk, shift to run. On touch, hold two fingers to walk. Click sends a wave. Theme follows Pattern › Theme: light is day, dark is night. Seed sets the terrain.</p>
+        </fieldset>
+
         <fieldset>
           <legend class="mono">PRESETS</legend>
           <label>Preset
@@ -148,6 +173,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <div class="stage">
         <canvas id="field"></canvas>
+        <div class="world" id="world" hidden>
+          <div id="world-three"></div>
+          <span class="world-skill meta" id="world-skill"></span>
+        </div>
         <p class="mono stage-note" id="stage-note"></p>
       </div>
     </div>
@@ -221,6 +250,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     cursor: crosshair;
   }
   .stage-note { margin-top: 10px; color: var(--color-muted); font-size: 12px; }
+
+  /* world view — replaces the 2D canvas while a 3D direction is picked */
+  .stage.is-world #field { display: none; }
+  .world {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .world > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* undo the 2D canvas frame: the world box carries the border */
+  .stage .world canvas { height: 100%; border: 0; border-radius: 0; }
+  #world-three { cursor: grab; }
+  /* the hovered island's skill — same plain text as the hero's */
+  .world > .world-skill {
+    inset: auto;
+    left: 0;
+    top: 0;
+    width: auto;
+    height: auto;
+    color: var(--color-ink);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .world > .world-skill.is-on { opacity: 1; }
+  #world-three:active { cursor: grabbing; }
+  #controls [data-world] { display: none; }
+  #controls:not([data-view='flat']) [data-world='any'] { display: grid; }
 </style>
 
 <script>
@@ -523,6 +583,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const loop = (ms: number) => {
       if (!running) return;
       requestAnimationFrame(loop);
+      if (!canvas.offsetParent) return; // hidden behind the world view
       const t = ms / 1000;
       while (ripples.length && t - ripples[0].t0 > HERO_RIPPLE.life) ripples.shift();
       draw(t);
@@ -767,4 +828,142 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   document.addEventListener('astro:page-load', setup);
+</script>
+
+<script>
+  // ---- world view: the field as 3D terrain ---------------------------------
+  import { createWorld, DAY, NIGHT, type Light, type World } from '../lib/pixel-world';
+  import type { ThreeRenderer } from '../lib/pixel-world-three';
+  import { HERO_SKILLS } from '../consts';
+
+  type View = 'flat' | 'world';
+  const KEY = 'field:world';
+  const AUTO_WAVE_EVERY = 7000;
+
+  function setupWorld() {
+    const form = document.getElementById('controls') as HTMLFormElement | null;
+    const stage = document.querySelector<HTMLElement>('.stage');
+    const host = document.getElementById('world');
+    const threeHost = document.getElementById('world-three');
+    const note = document.getElementById('stage-note');
+    if (!form || !stage || !host || !threeHost || !note || host.dataset.ready) return;
+    host.dataset.ready = '1';
+    const f = form.elements as any;
+
+    const s = { view: 'flat' as View, azimuth: 220, elevation: 38, terrain: 4, stroll: true };
+    try {
+      Object.assign(s, JSON.parse(localStorage.getItem(KEY) ?? '{}'));
+    } catch {}
+    if (s.view !== 'flat') s.view = 'world'; // older saves: iso / three
+    f.view.value = s.view;
+    f.azimuth.value = String(s.azimuth);
+    f.elevation.value = String(s.elevation);
+    f.terrain.value = String(s.terrain);
+    f.stroll.checked = s.stroll;
+    form.querySelectorAll<HTMLInputElement>('[data-world] input[type=range]').forEach((r) => {
+      const out = r.closest('label')?.querySelector('output');
+      if (out) out.textContent = r.value;
+    });
+
+    const theme = () => (f.theme.value === 'light' ? DAY : NIGHT);
+    const light = (): Light => ({ azimuth: s.azimuth, elevation: s.elevation });
+
+    let world: World | null = null;
+    let seed = NaN;
+    let three: ThreeRenderer | null = null;
+    let loadingThree = false;
+
+    // a new seed is a new world; renderers are rebuilt around it
+    const ensureWorld = () => {
+      const sd = parseInt(f.seed.value, 10) || 0;
+      if (!world || sd !== seed) {
+        seed = sd;
+        world = createWorld({ seed: sd, skills: HERO_SKILLS });
+        three?.dispose();
+        three = null;
+      }
+      world.heightScale = s.terrain;
+      return world;
+    };
+
+    let raf = 0;
+    const loop = (ms: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!world) return;
+      const t = ms / 1000;
+      if (s.view === 'world' && three) {
+        world.update(t);
+        three.render(t);
+      }
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    // the world waves on its own now and then, like the hero
+    const autoWave = () => {
+      if (s.view === 'flat' || !world) return;
+      world.ripple(Math.random() * world.cols, Math.random() * world.rows, performance.now() / 1000);
+    };
+    window.setInterval(autoWave, AUTO_WAVE_EVERY);
+
+    const apply = async () => {
+      form.dataset.view = s.view;
+      stage.classList.toggle('is-world', s.view !== 'flat');
+      host.hidden = s.view === 'flat';
+      localStorage.setItem(KEY, JSON.stringify(s));
+      if (s.view === 'flat') return stop();
+
+      ensureWorld();
+      if (!three && !loadingThree) {
+        loadingThree = true;
+        note.textContent = 'Loading three.js…';
+        const { createThreeRenderer } = await import('../lib/pixel-world-three');
+        loadingThree = false;
+        if (s.view !== 'world') return;
+        three = createThreeRenderer(threeHost, ensureWorld(), theme, light, {
+          label: document.getElementById('world-skill'),
+        });
+      }
+      three?.setAutoWalk(s.stroll);
+      three?.resize();
+      note.textContent = 'First-person world · three.js · drag to look, WASD to walk · day/night follows theme';
+      start();
+    };
+
+    form.addEventListener('input', () => {
+      s.view = f.view.value;
+      s.azimuth = Number(f.azimuth.value);
+      s.elevation = Number(f.elevation.value);
+      s.terrain = Number(f.terrain.value);
+      s.stroll = f.stroll.checked;
+      apply();
+    });
+
+    // click sends a wave from the block under the pointer
+    const wave = (renderer: { pick(x: number, y: number): { x: number; y: number } | null }, e: PointerEvent, el: HTMLElement) => {
+      if (!world) return;
+      const rect = el.getBoundingClientRect();
+      const hit = renderer.pick(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) world.ripple(hit.x, hit.y, performance.now() / 1000);
+    };
+    // a click, not the end of a look-around drag
+    let down = { x: 0, y: 0 };
+    threeHost.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+    threeHost.addEventListener('pointerup', (e) => {
+      if (three && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) wave(three, e, threeHost);
+    });
+
+    new ResizeObserver(() => {
+      if (s.view === 'world') three?.resize();
+    }).observe(host);
+
+    apply();
+  }
+
+  document.addEventListener('astro:page-load', setupWorld);
 </script>

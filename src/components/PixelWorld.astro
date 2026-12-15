@@ -1,0 +1,156 @@
+---
+/**
+ * The hero's pixel field as a world you stand in — the 3D side of the hero
+ * band's 2D/3D switch. Same palette, motion and skill islands as
+ * PixelField.astro, walked in first person (src/lib/pixel-world-three.ts).
+ *
+ * Starts empty: three.js is only fetched the first time a visitor picks 3D,
+ * so the homepage stays as light as the 2D field. The band's switch flips
+ * `data-view` on the nearest `.hero-band`; this component follows it.
+ *
+ * Drag to look (horizontal drags only on touch, so the page still scrolls),
+ * click into the band and WASD or the arrow keys walk. Strolls on its own
+ * when idle. Day/night follows the site theme. Under prefers-reduced-motion
+ * the world holds still and doesn't stroll. Edges dissolve like the 2D band.
+ */
+interface Props {
+  /** one is dealt to each island; shown on hover */
+  skills?: string[];
+}
+const { skills = [] } = Astro.props;
+---
+
+<div class="pixel-world" data-pixel-world data-skills={JSON.stringify(skills)}>
+  <div class="pixel-world-scene" data-world-scene></div>
+  <span class="world-skill meta" data-world-skill aria-hidden="true"></span>
+</div>
+
+<style>
+  .pixel-world {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  :global(.hero-band[data-view='3d']) .pixel-world {
+    display: block;
+  }
+  /* dissolve toward every edge, like the 2D band's EDGE_FADE */
+  .pixel-world-scene {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    --fade: 80px;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-composite: intersect;
+  }
+  .pixel-world-scene:active {
+    cursor: grabbing;
+  }
+  .pixel-world-scene :global(canvas) {
+    display: block;
+  }
+  /* the hovered island's skill — the same plain text as the 2D band's */
+  .world-skill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--color-ink);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: transform;
+  }
+  .world-skill:global(.is-on) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import { createWorld, DAY, NIGHT, type World } from '../lib/pixel-world';
+  import type { ThreeRenderer } from '../lib/pixel-world-three';
+
+  const LIGHT = { azimuth: 220, elevation: 38 };
+  const AUTO_WAVE_EVERY = 7000; // ms
+
+  function setup(root: HTMLElement) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const band = root.closest<HTMLElement>('.hero-band') ?? root.parentElement!;
+    const scene = root.querySelector<HTMLElement>('[data-world-scene]')!;
+    const label = root.querySelector<HTMLElement>('[data-world-skill]');
+    const skills: string[] = JSON.parse(root.dataset.skills || '[]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const theme = () => (document.documentElement.dataset.theme === 'dark' ? NIGHT : DAY);
+
+    let world: World | null = null;
+    let three: ThreeRenderer | null = null;
+    let loading = false;
+    let raf = 0;
+    let visible = true;
+    let waveTimer = 0;
+
+    const loop = (ms: number) => {
+      raf = 0;
+      if (!root.isConnected || band.dataset.view !== '3d') return;
+      raf = requestAnimationFrame(loop);
+      if (!visible || !world || !three) return;
+      const t = ms / 1000;
+      // reduced motion: the world holds its shape; looking around still works
+      world.update(reduced ? 0 : t);
+      three.render(t);
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    const open = async () => {
+      if (!world) world = createWorld({ skills });
+      if (!three && !loading) {
+        loading = true;
+        const { createThreeRenderer } = await import('../lib/pixel-world-three');
+        loading = false;
+        three = createThreeRenderer(scene, world, theme, () => LIGHT, { label, touchAction: 'pan-y' });
+        three.setAutoWalk(!reduced);
+        three.canvas.setAttribute('aria-label', '3D pixel world. Drag to look around, arrow keys to walk.');
+      }
+      three?.resize();
+      if (!reduced && !waveTimer) {
+        waveTimer = window.setInterval(() => {
+          if (!world || band.dataset.view !== '3d' || !visible) return;
+          world.ripple(Math.random() * world.cols, Math.random() * world.rows, performance.now() / 1000);
+        }, AUTO_WAVE_EVERY);
+      }
+      start();
+    };
+
+    // the switch flips data-view on the band; follow it
+    new MutationObserver(() => {
+      if (band.dataset.view === '3d') open();
+    }).observe(band, { attributes: true, attributeFilter: ['data-view'] });
+    if (band.dataset.view === '3d') open();
+
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(band);
+    new ResizeObserver(() => three?.resize()).observe(root);
+
+    // a click (not the end of a look-around drag) sends a wave
+    let down = { x: 0, y: 0 };
+    scene.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+    scene.addEventListener('pointerup', (e) => {
+      if (reduced || !three || !world || Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 4) return;
+      const rect = scene.getBoundingClientRect();
+      const hit = three.pick(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) world.ripple(hit.x, hit.y, performance.now() / 1000);
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-pixel-world]').forEach(setup);
+  });
+</script>

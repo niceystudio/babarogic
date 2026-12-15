@@ -4,6 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
+import PixelWorld from '../components/PixelWorld.astro';
+import { HERO_SKILLS as skills } from '../consts';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 
@@ -20,32 +22,19 @@ const experience = [
   { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
 
-// one is dealt to each island the hero field grows; read on hover
-const skills = [
-  'Design Systems',
-  'Design Tokens',
-  'Figma Variables',
-  'Component Libraries',
-  'Storybook',
-  'Accessibility',
-  'Design Engineering',
-  'React',
-  'SwiftUI',
-  'Framer',
-  'Prototyping',
-  'Motion',
-  'Product Design',
-  'Product Strategy',
-  'AI Product Design',
-  'B2B SaaS',
-];
 ---
 
 <BaseLayout showHeader={false}>
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
-    <div class="hero-band">
+    <div class="hero-band" data-view="2d">
       <PixelField skills={skills} />
+      <PixelWorld skills={skills} />
+      <div class="view-switch meta" role="radiogroup" aria-label="Hero view" data-view-switch>
+        <button type="button" role="radio" aria-checked="true" data-view="2d">2D</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-view="3d">3D</button>
+      </div>
     </div>
 
     <div class="wrap hero-content">
@@ -137,6 +126,36 @@ const skills = [
     position: relative;
     isolation: isolate;
     height: clamp(300px, 52vh, 560px);
+  }
+  /* 3D replaces the 2D field inside the band */
+  .hero-band[data-view='3d'] :global(.pixel-band) {
+    display: none;
+  }
+
+  /* 2D · 3D — plain meta text in the band's bottom-right corner; the picked
+     view reads in ink, the other stays muted */
+  .view-switch {
+    position: absolute;
+    right: 24px;
+    bottom: 20px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .view-switch button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 4px 2px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .view-switch button:hover,
+  .view-switch button[aria-checked='true'] {
+    color: var(--color-ink);
   }
 
   /* copy zone — the mirror of the section grid below: the display heading
@@ -431,6 +450,39 @@ const skills = [
         ? `Back Monday at ${OPEN_HOUR}:00`
         : `Back at ${OPEN_HOUR}:00`;
   }
+
+  // 2D · 3D switch in the hero band — flips data-view on the band; the 3D
+  // world (PixelWorld.astro) follows it. Not remembered between visits.
+  function setupViewSwitch() {
+    const sw = document.querySelector<HTMLElement>('[data-view-switch]');
+    const band = sw?.closest<HTMLElement>('.hero-band');
+    if (!sw || !band || sw.dataset.ready) return;
+    sw.dataset.ready = '1';
+    const buttons = [...sw.querySelectorAll<HTMLButtonElement>('button[data-view]')];
+    const pick = (view: string, focus = false) => {
+      band.dataset.view = view;
+      for (const b of buttons) {
+        const on = b.dataset.view === view;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      }
+    };
+    for (const b of buttons) {
+      b.addEventListener('click', () => pick(b.dataset.view!));
+      // radio group: arrows move the choice
+      b.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const i = buttons.indexOf(b);
+        const next = buttons[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + buttons.length) % buttons.length];
+        pick(next.dataset.view!, true);
+      });
+    }
+    // clicks on the switch shouldn't send a 2D ripple
+    sw.addEventListener('pointerdown', (e) => e.stopPropagation());
+  }
+  document.addEventListener('astro:page-load', setupViewSwitch);
 
   let timer: ReturnType<typeof setInterval> | undefined;
   document.addEventListener('astro:page-load', () => {
