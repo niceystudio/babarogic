@@ -55,9 +55,6 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
   const AUTO_RIPPLE_FIRST = 5000; // ms after load for the first ripple
   const AUTO_RIPPLE_EVERY = 10500; // ms between auto ripples
 
-  // Islands — cells above this (post-offset) value fuse into one solid shape
-  const ISLAND_LEVEL = 0.32;
-
   // Dominant island — a slow boost zone that inflates whichever island it sits
   // on; it swells in, peaks, shrinks away, then reappears somewhere else
   const BOOST_CYCLE = 14; // sec per dominant-island lifecycle
@@ -235,9 +232,8 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
           ctx.globalAlpha = f < 1 ? smooth(Math.max(0, f)) : 1;
 
           ctx.fillStyle = colorAt(v, S);
-          // island cells render at full size so neighbours touch and fuse
-          const size = v > ISLAND_LEVEL ? CELL : CELL - 1;
-          ctx.fillRect(cx * CELL, cy * CELL, size, size);
+          // Every cell fills its grid slot so neighbouring rectangles touch.
+          ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
         }
       }
       ctx.globalAlpha = 1;

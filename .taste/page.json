@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "page": {
+    "title": "People lose track of where their money actually goes — Goran Babarogić",
+    "route": "/work/fintelli",
+    "description": "Case study template for src/pages/work/[...slug].astro, shown with the Fintelli project. One template renders all 7 MDX projects from their frontmatter and body. Media slots show real project images from frontmatter when present and a designed typographic panel when not, so no page depends on files that do not exist yet."
+  },
+  "architecture": {
+    "contract": "This page helps hiring managers, design leads and founders screening a senior product designer decide, in about a minute, whether Goran solved a real problem with good judgment and shipped it. The business outcome is a qualified enquiry, and the primary conversion is opening the existing IntakeModal through 'Start a project'.",
+    "mode": "read_understand",
+    "novelty": "low",
+    "grid": "Two-column split dossier on desktop (1024px and up): a sticky left column of 280px at a 40px page inset, a 48px gap, then a fluid right column (about 74% of the 1505px anchor width, x 333-1449) with prose capped at 62ch and media at full column width. Medium (768-1023px): left column 220px, same structure. Compact (under 768px): one column at 24px inset, the dossier becomes a stacked header. Vertical rhythm uses designTokens.spacing; stacked media keep a constant 20px gap.",
+    "signatureRule": "From karo-template-01-hero: the left column holds only identity, grey-labelled fact lists and one button pinned at the bottom of the viewport, while the right column carries tall, full-width media frames stacked with a constant 20px gap. Nothing in the right column gets a shadow; frames are 2px radius and are either a real project image or a warm surface panel set in ink type.",
+    "rhythm": "Statement, frame, text, frame: every text block in the right column is followed by a full-width frame, so a reader scrolling at frame pace still sees problem, decisions, proof and outcome in order. Dense moments (numbered decisions, outcome quote) alternate with quiet large frames, and the page ends with one wide next-project card and a contact panel."
+  },
+  "navigation": [
+    {
+      "label": "All work",
+      "target": "/#work"
+    },
+    {
+      "label": "Start a project",
+      "target": "#intake"
+    },
+    {
+      "label": "Next project: Finiti Legal",
+      "target": "/work/finiti-legal"
+    }
+  ],
+  "navigationDesign": {
+    "layoutCase": "reference-navigation",
+    "layout": "Follows karo-template-01-hero: no top bar on desktop; the sticky left column is the navigation. From the top: 'Goran Babarogić' wordmark linking home (h3 step, ink), 'All work' link, the dossier fact groups, and the accent 'Start a project' button pinned at the column bottom (anchor button at y 951-1000 of a 1045px viewport, about 91-96%). The existing Header is hidden on case routes at medium and expanded widths; the theme toggle moves into the left column under the wordmark.",
+    "behavior": [
+      "Left column: position sticky, top 0, height 100dvh, flex column; the button group uses margin-top auto",
+      "If the dossier is taller than the viewport, the column scrolls internally (overflow-y auto, overscroll-behavior contain)",
+      "Links underline on hover and focus in 150ms; focus is a 2px accent ring with 2px offset",
+      "No transforms on the sticky column or its ancestors"
+    ],
+    "transformation": {
+      "compact": "As in the karo mobile reference: the existing Header bar with wordmark left and menu button right. The dossier renders as a static stacked header in case_hero; 'Start a project' appears after the outcome and in contact_close.",
+      "medium": "Sticky 220px column, same order, capabilities wrap.",
+      "expanded": "Sticky 280px column with wordmark, links, fact groups and the pinned accent button."
+    }
+  },
+  "sections": [
+    {
+      "id": "case_hero",
+      "layoutFamily": "hero",
+      "layoutCases": [
+        "karo-template-01-hero"
+      ],
+      "referenceDirectionId": "karo-template-01-hero",
+      "purpose": "Orient the reader: name the problem, who it was for, Goran's role, and fill the first frame with the work or the project's identity.",
+      "userQuestion": "What was this project, what was Goran's part, and what does the work look like?",
+      "stage": "orient",
+      "dependencies": [],
+      "evidence": [
+        "src/content/projects/fintelli.mdx frontmatter: title, summary, client 'Fintelli', type 'Fintech', role 'UX and UI designer', engagement 'October 2021 — October 2022', capabilities '0 to 1 product design', 'Mobile', 'Research', outcome '60% user retention (self-reported)'"
+      ],
+      "copy": {
+        "heading": "People lose track of where their money actually goes",
+        "body": [
+          "Money apps are built for people who already understand money. Everyone else opens one, sees a wall of transactions, and closes it.",
+          "Client: Fintelli",
+          "Industry: Fintech",
+          "Role: UX and UI designer",
+          "Engagement: October 2021 to October 2022",
+          "Capabilities: 0 to 1 product design, Mobile, Research",
+          "Outcome: 60% user retention (self-reported)"
+        ],
+        "callsToAction": [
+          {
+            "label": "Start a project",
+            "target": "#intake"
+          },
+          {
+            "label": "All work",
+            "target": "/#work"
+          }
+        ]
+      },
+      "layout": "Reference karo-template-01-hero desktop 1505x1045. Left column x 41-291 (17% width): wordmark at y 42-66, summary at body size across 5 lines at y 82-200, a gap of about 38% of the viewport, then grey-labelled groups from y 598: Client (Fintelli, linked with ↗ when externalLink exists) and Industry; Role; Engagement; Team and Platform when present; Capabilities one per line; Outcome with its value in accentText. 28px between groups, 26px line height inside. Accent primary button at y 951-1000, full column width. Right column x 333-1449 (74%): problem-statement title as h1 (2-3 lines, 62ch max, ink, 400) with 36px top padding, then the case_cover_panel component at full column width, 16:10 (anchor box 1116x628), 2px radius, 32px below the title. A second frame follows 20px below (anchor y 685): the first proof_frame. case_cover_panel renders frontmatter cover when present, otherwise the first proof image that has a file, otherwise its typographic state: warm surface fill (#ece7db light, #1d1c16 dark), the client name 'Fintelli' at display step and 'Fintech, mobile app, 2021 to 2022' at body size, both ink, bottom-left at 6% inset, with the year '2021' top-right at label size in ink. No placeholder wording. For Fintelli today the typographic state renders. Compact (anchor mobile 783x2009): header bar, summary at body across 3 lines, title, two-column definition list of facts, then the panel at full width, 4:3 (mobile image 683x582).",
+      "motion": {
+        "purpose": "spatial_continuity",
+        "trigger": "load",
+        "behavior": "Rise reveal: title then cover panel move from translateY(16px), opacity 0.01 to final, 80ms stagger. Inside the panel, an image scales 1.04 to 1 with opacity (media reveal); the typographic state instead rises its client name 12px. Left fact groups use the list reveal: 8px rise, 60ms stagger, capped at 240ms. Only elements below the fold at init are prepared hidden.",
+        "durationMs": 650,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "All elements render in their final state immediately."
+      },
+      "componentNeeds": [
+        "case_cover_panel"
+      ],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Single column: header bar, summary, title, fact list, cover panel at 4:3. The button moves after the outcome.",
+        "medium": "220px left column, title over 3 lines, panel 16:10.",
+        "expanded": "Full split dossier as mapped from the anchor."
+      }
+    },
+    {
+      "id": "problem_statement",
+      "layoutFamily": "about",
+      "layoutCases": [
+        "karo-template-06-about"
+      ],
+      "referenceDirectionId": "karo-template-06-about",
+      "purpose": "Frame the problem as one large statement so the decisions that follow make sense.",
+      "userQuestion": "Why was this a hard or worthwhile problem?",
+      "stage": "qualify",
+      "dependencies": [
+        "case_hero"
+      ],
+      "evidence": [
+        "fintelli.mdx summary and 'What I did' body text"
+      ],
+      "copy": {
+        "heading": "The problem",
+        "body": [
+          "Money apps are built for people who already understand money. Everyone else opens one, sees a wall of transactions, and closes it. Fintelli needed a first screen that answers the one question people open the app to ask: where did my money go."
+        ],
+        "callsToAction": []
+      },
+      "layout": "Reference karo-template-06-about desktop 1800x875. Statement in the right column starting at x 502 (28%), vertically centered with about 31% space above and 40% below. Display step, ink, 400, 5 lines at about 62-66ch, first line indented about 7% of the column (x 502 to 628). 'where did my money go' at 600 weight, echoing the anchor's bold 'work'. Heading 'The problem' is sr-only. Section height about 85% of a desktop viewport. Template rule: summary plus the first sentence of the MDX body. Compact (mobile 1208x1305): 9 lines at display step, about 18% top space, 24px inset, first-line indent 6%.",
+      "motion": {
+        "purpose": "explanation",
+        "trigger": "scroll_enter",
+        "behavior": "Rise reveal on the paragraph (IntersectionObserver, threshold 0, rootMargin 0px 0px 10% 0px, unobserve after first fire): translateY(16px) to 0 with opacity, once.",
+        "durationMs": 650,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "Paragraph visible immediately."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Full-width paragraph, 8-10 lines, indent kept at 1.5em.",
+        "medium": "Right column, 6 lines.",
+        "expanded": "Right column, 5 lines, centered in a tall section."
+      }
+    },
+    {
+      "id": "what_i_did",
+      "layoutFamily": "feature",
+      "layoutCases": [
+        "karo-template-07-services"
+      ],
+      "referenceDirectionId": "karo-template-07-services",
+      "purpose": "Show the concrete design decisions as a numbered sequence with their reasoning.",
+      "userQuestion": "What did Goran actually decide, and why?",
+      "stage": "explain",
+      "dependencies": [
+        "problem_statement"
+      ],
+      "evidence": [
+        "fintelli.mdx 'What I did' section: accounts in one view, automatic categorisation with manual tags, spending analysis, payday budgets, subscription tracking"
+      ],
+      "copy": {
+        "heading": "What I did",
+        "body": [
+          "01 One view for every account. All accounts and cards on the first screen, so it answers the only question people open the app to ask.",
+          "02 Categories that can be corrected. Transactions are categorised automatically by merchant, with manual tags for the cases automation gets wrong.",
+          "03 Spending you can slice. Analysis by category, merchant and tag.",
+          "04 Budgets on payday. Budget periods follow payday, not the calendar month, because that is how people are actually paid.",
+          "05 Subscriptions in sight. Upcoming charges and spend history for each service."
+        ],
+        "callsToAction": []
+      },
+      "layout": "Reference karo-template-07-services desktop 1435x1100. In the right column: 'What I did' at h2 step at the top, then a 1px --color-line divider. Each row: number at the column start (h3 step, ink), content starting about 34% into the column with the step heading at h3 and the reasoning at body size in ink-2 across 2-3 lines at 58ch. Rows about 325px tall with 1px dividers between them. The reference's check-mark sub-items are dropped because the MDX has no sub-lists. MDX paragraphs under 'What I did' map to rows; for other projects without split headings, the paragraph renders as the row body. Matching proof_frame items may be inserted directly after their row (02 Categorisation, 04 Payday budgets). No mobile reference: rows stack, number above heading, dividers kept.",
+      "motion": {
+        "purpose": "explanation",
+        "trigger": "scroll_enter",
+        "behavior": "List reveal per row, each observed separately (threshold 0, rootMargin 0px 0px 10% 0px): 8px rise with opacity, 60ms stagger for rows entering together, capped at 240ms. Dividers static.",
+        "durationMs": 500,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "Rows visible immediately."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Number and heading on one line, paragraph below, dividers between rows.",
+        "medium": "Number column 15%, content 85%.",
+        "expanded": "Number at column start, content at 34%, about 325px rows."
+      }
+    },
+    {
+      "id": "proof_story",
+      "layoutFamily": "feature",
+      "layoutCases": [
+        "creatiie-03-projects"
+      ],
+      "referenceDirectionId": "creatiie-03-projects",
+      "purpose": "Show the proof large and legible, each frame tied to the decision it supports.",
+      "userQuestion": "Can I see the actual work?",
+      "stage": "prove",
+      "dependencies": [
+        "what_i_did"
+      ],
+      "evidence": [
+        "fintelli.mdx proof items: 'Payday budgets' (Budgets follow the payday cycle instead of the calendar month.), 'Categorisation' (Automatic categorisation with a manual override, so the system can be wrong without being useless.), 'Shipped' (Live on the App Store and Google Play.); none has an image file yet"
+      ],
+      "copy": {
+        "heading": "The work",
+        "body": [
+          "Payday budgets. Budgets follow the payday cycle instead of the calendar month.",
+          "Categorisation. Automatic categorisation with a manual override, so the system can be wrong without being useless.",
+          "Shipped. Live on the App Store and Google Play."
+        ],
+        "callsToAction": []
+      },
+      "layout": "Reference creatiie-03-projects mobile 783x2009 (stacked list; its desktop fanned collage is not used because tilted cards conflict with the brand's flat media rule). Each proof item is a proof_frame: frame first at full right-column width, 16:10 (reference box 711x448), 2px radius; caption block 12px below on the page: label at h3 in ink left, project year at body size right-aligned on the same baseline (as 'Morrow ... 2026'), caption at body size in ink-2, 2 lines max. 20px between items plus caption height. proof_frame renders the frontmatter image when present (Astro Image, width and height set, lazy). Without an image it renders its typographic state: warm surface fill, the step number that the proof supports (for example '04' for Payday budgets, '02' for Categorisation, none for Shipped) at label size top-left in ink, the label at display step and the caption at body size, both ink, left aligned at 6% inset, vertically centered. No filename, 'pending' or 'replace' wording; the caption below the frame is suppressed in this state to avoid repeating text. For Fintelli today all three render the typographic state.",
+      "motion": {
+        "purpose": "spatial_continuity",
+        "trigger": "scroll_enter",
+        "behavior": "Media reveal: each frame observed individually (threshold 0, rootMargin 0px 0px 15% 0px, unobserve after first fire). Image frames scale their image 1.04 to 1 with opacity inside a fixed box; typographic frames fade in and rise their label 12px. Caption block follows with the rise reveal 80ms later.",
+        "durationMs": 750,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "Frames and captions render immediately at final state."
+      },
+      "componentNeeds": [
+        "proof_frame"
+      ],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "One column, frame then caption, 24px inset, 16:10 kept, label and year on one line.",
+        "medium": "Right column, same structure.",
+        "expanded": "Right column at full width, frames up to about 1116px wide."
+      }
+    },
+    {
+      "id": "outcome_evidence",
+      "layoutFamily": "social_proof",
+      "layoutCases": [
+        "karo-template-08-testimonials-editorial"
+      ],
+      "referenceDirectionId": "karo-template-08-testimonials-editorial",
+      "purpose": "State the result exactly as recorded, with its attribution.",
+      "userQuestion": "Did it work, and how do we know?",
+      "stage": "prove",
+      "dependencies": [
+        "proof_story"
+      ],
+      "evidence": [
+        "fintelli.mdx evidence: text '60 percent user retention', attribution 'Self-reported'; outcome '60% user retention (self-reported)'"
+      ],
+      "copy": {
+        "heading": "Outcome",
+        "body": [
+          "“60 percent user retention”",
+          "Self-reported",
+          "Fintelli, Fintech, October 2021 to October 2022"
+        ],
+        "callsToAction": [
+          {
+            "label": "Start a project",
+            "target": "#intake"
+          }
+        ]
+      },
+      "layout": "Reference karo-template-08-testimonials-editorial desktop 1505x1045. The reference's three person cards are removed (no real attributed people). Right column: a quote block about 43% of the section height, white page with 1px --color-line border. Centered inside: context line at label size in textMuted at about 18% of the block, evidence at display step in ink across 1-4 lines, attribution at label size in textMuted. Below the block, the reference's three-tile strip (each about 33% width, 3:2, 8px gaps) renders only when at least three proof images with files exist; otherwise it is omitted, as for Fintelli today. Heading 'Outcome' sr-only. Projects without evidence show only the outcome line at display step; projects with neither omit the section. Compact (mobile 830x1930): full-width block, quote across 6-7 lines centered, attribution, then the strip if present, then a full-width 'Start a project' button.",
+      "motion": {
+        "purpose": "explanation",
+        "trigger": "scroll_enter",
+        "behavior": "Rise reveal on the quote block; tiles, when present, use the media reveal with 60ms stagger (max 180ms).",
+        "durationMs": 650,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "Quote and tiles render immediately."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Full-width bordered block, centered quote, attribution, button below.",
+        "medium": "Right column, quote over 2-3 lines.",
+        "expanded": "Right column, quote over 1-2 lines with about 18% vertical padding."
+      }
+    },
+    {
+      "id": "next_project",
+      "layoutFamily": "feature",
+      "layoutCases": [
+        "avoora-03-work-4"
+      ],
+      "referenceDirectionId": "avoora-03-work-4",
+      "purpose": "Move a qualified reader to the next case study with one large teaser.",
+      "userQuestion": "What else has Goran done?",
+      "stage": "continue",
+      "dependencies": [
+        "outcome_evidence"
+      ],
+      "evidence": [
+        "src/content/projects/finiti-legal.mdx: title 'Small companies face the same SEC scrutiny as giants', client 'Finiti Legal', order 1 (next after Fintelli, order 7, wraps to the first)"
+      ],
+      "copy": {
+        "heading": "Next project",
+        "body": [
+          "Finiti Legal",
+          "Small companies face the same SEC scrutiny as giants"
+        ],
+        "callsToAction": [
+          {
+            "label": "Read the Finiti Legal case study",
+            "target": "/work/finiti-legal"
+          }
+        ]
+      },
+      "layout": "Reference avoora-03-work-4 desktop 1633x963. One wide next_project_card in the right column, about 2.07:1 (reference 1566x756), 2px radius. Its media layer reuses the next project's case_cover_panel: the real cover or first proof image when present, otherwise the typographic state (warm surface, client name at display step, ink). A caption bar overlays near the bottom, inset 4% left, right and bottom, about 12% of card height (reference bar y 705-797): white page fill with a 1px --color-line border and ink text; left 'Next project' at label size in ink and the client name at h2; a 1px --color-line-strong rule between; right the problem-statement title (when no image) or capabilities joined by ' · ' at body size. Whole card is one link. For Finiti Legal today the typographic state renders, so the title line shows. No mobile reference: card at 4:3 with the bar moved below as a stacked caption.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "hover",
+        "behavior": "On hover and focus-visible: client name and arrow shift 4px right; an image layer scales 1 to 1.02 inside its clip (typographic state does not scale). Entrance uses the media reveal once on scroll.",
+        "durationMs": 220,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "No movement or scaling; underline only."
+      },
+      "componentNeeds": [
+        "next_project_card"
+      ],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Card 4:3, caption stacked below: label, client at h2, title at body.",
+        "medium": "2:1 card with overlay bar; capabilities replaced by the title if they wrap.",
+        "expanded": "2.07:1 card with full overlay bar."
+      }
+    },
+    {
+      "id": "contact_close",
+      "layoutFamily": "footer",
+      "layoutCases": [
+        "karo-template-09-footer"
+      ],
+      "referenceDirectionId": "karo-template-09-footer",
+      "purpose": "Give the reader a direct way to start a conversation and close the page.",
+      "userQuestion": "How do I talk to Goran about my product?",
+      "stage": "act",
+      "dependencies": [
+        "next_project"
+      ],
+      "evidence": [
+        "src/components/IntakeModal.tsx exists; existing Footer links"
+      ],
+      "copy": {
+        "heading": "Have a product that needs this kind of work?",
+        "body": [
+          "Tell me what you are building and where it is stuck, and I will reply with how I would approach it.",
+          "Product design, design systems and design engineering. Independent practice."
+        ],
+        "callsToAction": [
+          {
+            "label": "Start a project",
+            "target": "#intake"
+          },
+          {
+            "label": "All work",
+            "target": "/#work"
+          },
+          {
+            "label": "Next project",
+            "target": "/work/finiti-legal"
+          },
+          {
+            "label": "LinkedIn",
+            "target": "existing footer LinkedIn URL"
+          }
+        ]
+      },
+      "layout": "Reference karo-template-09-footer desktop 1586x992. Spans the full page width below the split. The reference's top image strip (16% of section height, up to four crops) renders from the current project's real images when at least two exist; otherwise it is replaced by an equal-height strip of warm surface fill so the panel overlap and proportions stay intact. A white panel with 1px --color-line border, inset 2.5% each side, starts at about 16% height and overlaps the strip. Inside: top-left the intro at h2 step across 3 lines (left 50%) with the first sentence as the h2, then the accent 'Start a project' button 48px tall; top-right two link columns with arrow icons from the existing icon set: 'All work', 'Next project' and 'Email', 'LinkedIn' from existing footer destinations. Empty space to about 58% height, the statement at small size, then 'Babarogić' as monumental Geist 600 text fitted to about 86% of the panel width (about 30% of section height), '2026' at small size bottom-right. Existing Footer row (Toptal badge, theme toggle) sits under the panel. Compact (mobile 783x2009): strip of two, panel overlapping, paragraph 4 lines, button full width, stacked links, statement, wordmark full width, year centered.",
+      "motion": {
+        "purpose": "spatial_continuity",
+        "trigger": "scroll_enter",
+        "behavior": "Strip uses the media reveal; the panel rises 16px with opacity as one group; the wordmark rises 24px 80ms after the panel. Each group observed separately, once.",
+        "durationMs": 700,
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "reducedMotion": "All visible immediately."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Two-piece strip, panel overlapping, paragraph, full-width button, single link list, statement, wordmark at 100% width, year centered.",
+        "medium": "Three-piece strip, links in two columns below the paragraph.",
+        "expanded": "Four-piece strip, paragraph and links side by side, monumental wordmark."
+      }
+    }
+  ],
+  "responsive": [
+    "Breakpoints: compact under 768px, medium 768-1023px, expanded 1024px and up; content order identical across all three",
+    "Sticky left column only at medium and expanded; at compact its facts render in the hero definition list",
+    "All frames reserve aspect ratios (16:10 cover and proof, 2.07:1 next card on desktop, 4:3 on mobile) so image and typographic states occupy identical boxes and nothing shifts when an image is later added",
+    "Display-step text in typographic frames uses clamp() sizes and must not overflow at 320px width",
+    "Test at 1440x900, 1280x800, 1024x768, 768x1024, 390x844 and 320x640 in light and dark themes"
+  ],
+  "interactions": [
+    "'Start a project' (left column, after outcome on compact, contact panel) opens the existing IntakeModal; focus moves in and returns to the trigger on close",
+    "Next-project card is one link with a visible focus ring; hover shift and image scale are supplemental",
+    "Links underline on hover and focus in 150ms; buttons shift to accentHover in 150-200ms and move 1px on press",
+    "Frames are not lightboxed or dragged",
+    "Theme toggle keeps both themes; typographic frames swap to dark surface with dark ink tokens"
+  ],
+  "acceptanceCriteria": [
+    "No visible '[ cover image — replace ]', 'pending', filename or TODO on any of the 7 case pages",
+    "When a project adds cover or proof image files to frontmatter, they replace the typographic state in the same frame without layout change",
+    "Typographic frames contain only real frontmatter text (client, type, engagement years, proof label and caption) set in ink on the warm surface, at least 4.5:1 contrast in both themes",
+    "Outcome and evidence text match frontmatter exactly, including '(self-reported)' and 'Self-reported'",
+    "Split dossier at 1024px and up keeps the button visible without scrolling at a 900px-tall viewport",
+    "Hero entrance runs on load; problem statement, what_i_did rows and proof frames reveal once on scroll and never replay on scroll-up, resize or mid-page reload (verified in browser)",
+    "With prefers-reduced-motion every section is visible immediately",
+    "JSON-LD CreativeWork remains; BaseLayout used; /nicey, /present and the playground unchanged",
+    "Homepage work teasers and the work index reuse proof_frame's image-or-typographic frame with label, year and caption order, with no other homepage sections rebuilt"
+  ]
+}

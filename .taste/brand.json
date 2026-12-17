@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "foundation": {
+    "strategy": "preserve",
+    "existingAssets": [
+      "src/styles/global.css (@theme tokens: Geist Variable, page #ffffff, surface #ece7db/#e3dccd, ink #26251f, ink-2 #4d4a40, muted #78756a, accent #6b5fbe/#574baa, pastels sage/lavender/peach/butter, dark theme page #141410 / ink #ece7db / accent #a79bea)",
+      "src/styles/global.css .mono label class (actually set in Geist sans, quiet register)",
+      "src/styles/global.css radii 2px, 6px, 999px; --sheet-shadow, --color-desk paper-on-desk metaphor",
+      "src/components/PixelField.astro and PixelSphere.astro generative pixel motifs",
+      "src/components/ContributionGraph.astro",
+      "src/components/ToptalBadge.astro",
+      "src/components/ProofRail.astro",
+      "src/components/IntakeModal.tsx",
+      "--grad-cover pastel gradient and grid-bg utility",
+      "public/favicon.svg, public/og"
+    ],
+    "assetActions": [
+      {
+        "asset": "Geist Variable typeface",
+        "action": "protect",
+        "reason": "Verified existing brand typeface used site-wide; the anchor's plain neo-grotesque sans matches it, so no drawn family replaces it"
+      },
+      {
+        "asset": "Light and dark color tokens in global.css",
+        "action": "protect",
+        "reason": "Explicit brand constraint; text contrast on the page is already tuned (muted at 4.61:1 on white)"
+      },
+      {
+        "asset": "Warm surfaces #ece7db / #e3dccd",
+        "action": "preserve",
+        "reason": "Existing brand fills kept for buttons, pending-proof frames and the next-project block, carrying ink text only because muted text drops to 3.74:1 and 3.38:1 on them"
+      },
+      {
+        "asset": "Violet accent #6b5fbe / #a79bea",
+        "action": "preserve",
+        "reason": "Existing identity color; given a larger job on case study pages (primary CTA, active states, outcome emphasis)"
+      },
+      {
+        "asset": ".mono label class",
+        "action": "preserve",
+        "reason": "Already rendered in Geist sans as a quiet grey label, which matches the anchor's grey sidebar headings ('Projects', 'Socials')"
+      },
+      {
+        "asset": "PixelField / PixelSphere motifs",
+        "action": "protect",
+        "reason": "Homepage hero identity; brief keeps it and the user has uncommitted work in PixelField.astro"
+      },
+      {
+        "asset": "Pastel gradient cover placeholder with '[ cover image — replace ]' text",
+        "action": "retire",
+        "reason": "It leaks a raw internal placeholder into published pages, which the brief explicitly rules out"
+      },
+      {
+        "asset": "ProofRail drag track placed after all prose",
+        "action": "evolve",
+        "reason": "Proof becomes large stacked, captioned frames interleaved with the story, following the anchor's tall full-width image column"
+      },
+      {
+        "asset": "Sticky dossier rail of case study facts",
+        "action": "evolve",
+        "reason": "Becomes the anchor's quiet left column: short identity text, grouped grey-labelled lists and one button, instead of a dense stack of blocks"
+      },
+      {
+        "asset": "Paper sheet on desk (--color-desk, --sheet-shadow)",
+        "action": "preserve",
+        "reason": "Existing surface metaphor across the site; case studies keep the same sheet"
+      },
+      {
+        "asset": "Logo",
+        "action": "preserve",
+        "reason": "No logo mark exists; the site uses the text name 'Goran Babarogić', matching the anchor's plain wordmark ('Aven')"
+      }
+    ],
+    "lockedDecisions": [
+      "Typeface is Geist Variable for every role; no drawn family is added",
+      "Light tokens locked for contrast validation: canvas #ffffff, text #26251f, textMuted #78756a, accent #6b5fbe, accentHover #574baa",
+      "Dark tokens locked for contrast validation: canvas #141410, text #ece7db, textMuted #8f8c81, accent #a79bea",
+      "Existing surface hexes (#ece7db, #e3dccd light; #1d1c16, #26251e dark) stay in global.css unchanged but carry only ink text, never muted text",
+      "Text name as wordmark, with no invented logo",
+      "Keep the PixelField hero, JSON-LD, BaseLayout and frontmatter schema",
+      "Outcome and evidence copy appears verbatim from frontmatter, including '(self-reported)'"
+    ],
+    "assumptions": [
+      "The anchor's 'style' metadata says no type is visible, but the inspected pixels show a single plain neo-grotesque sans (wordmark, sidebar lists, grey group labels, a flat light-grey 'Start a Project' button), so those observations set the interface language",
+      "Muted #78756a fails 4.5:1 on the warm surfaces (3.74:1 and 3.38:1), so surface and surfaceAlt are left unlocked for the runtime and the brand rule is that any text on a surface fill uses ink #26251f (or ink-2 #4d4a40) instead of muted",
+      "The anchor's composition (narrow fixed left column of identity, lists and button beside a wide column of tall stacked images) maps directly onto a case study: facts on the left, story and proof on the right",
+      "Pastel tints stay supporting fills for pending-proof fallbacks only, not card colors",
+      "The same-site about reference adds a large indented statement paragraph; the services reference adds numbered rows with hairline rules. Both are used for composition only"
+    ]
+  },
+  "creativeDirection": {
+    "summary": "A quiet, photographic case study: a narrow left column carries the facts like a gallery label, and a wide right column lets real product work fill the frame at large size, with prose set as calm, oversized statements between images. The violet accent appears only where a decision or action matters.",
+    "traits": [
+      {
+        "quality": "Image-led: product screens fill the wide column at full width",
+        "boundary": "not small thumbnails, device mockups, or drag carousels hiding the work"
+      },
+      {
+        "quality": "Quiet labels: grey sentence-case group names over plain ink lists",
+        "boundary": "not uppercase tracked kickers, chips everywhere, or icons on every fact"
+      },
+      {
+        "quality": "Editorial statements: one large indented paragraph frames the problem",
+        "boundary": "not marketing hero slogans or multi-line display shouting"
+      },
+      {
+        "quality": "Honest proof: verbatim outcomes with their attribution",
+        "boundary": "not counters, invented stats, or star ratings"
+      }
+    ],
+    "productiveTension": "A still, almost gallery-like layout against the hard evidence of shipped product work: very little interface chrome, but every image and number has to earn its place.",
+    "signatureDevice": {
+      "description": "The split dossier: a narrow fixed column on the left (name, one-line context, grey-labelled lists of role, engagement, team, platform, capabilities, then a flat 'Start a project' button pinned at the bottom) beside a wide column of tall, edge-aligned work images separated by a narrow consistent gap, as in the anchor's sidebar plus stacked photographs",
+      "status": "candidate",
+      "invariants": [
+        "Left column is 240-300px wide on desktop and holds only facts, navigation and one button",
+        "Images fill the full width of the right column, no rounded frames beyond 2px",
+        "Gap between stacked images is a constant 20-24px",
+        "Group labels are grey sentence case at label size on the white page only; values are ink",
+        "On mobile the column collapses into a stacked header (title, then meta lists) above the images, and the button moves to the end"
+      ]
+    },
+    "restraint": "Accent violet is used only for the primary button, focus rings, active project in navigation and the outcome line; hairline rules appear only between numbered story steps, never around cards or images.",
+    "avoid": [
+      "Raw placeholder text in a published frame",
+      "Muted grey text on warm surface fills",
+      "Uppercase letterspaced kickers",
+      "Pastel gradient boxes as decoration",
+      "Drag carousels for primary proof",
+      "Cards wrapping plain prose",
+      "Device mockups and floating shadows on screenshots",
+      "More than one button style per view",
+      "Icons drawn by hand"
+    ]
+  },
+  "colorPalette": [
+    {
+      "name": "Light Canvas",
+      "value": "#FFFFFF",
+      "usage": "Dominant. canvas token in the light theme."
+    },
+    {
+      "name": "Light Surface",
+      "value": "#FFFDF8",
+      "usage": "Dominant. surface token in the light theme."
+    },
+    {
+      "name": "Light Surface alt",
+      "value": "#FFFCF4",
+      "usage": "Supporting. surface alt token in the light theme."
+    },
+    {
+      "name": "Light Text",
+      "value": "#26251F",
+      "usage": "Semantic. text token in the light theme."
+    },
+    {
+      "name": "Light Text muted",
+      "value": "#78756A",
+      "usage": "Semantic. text muted token in the light theme."
+    },
+    {
+      "name": "Light Divider",
+      "value": "#DBD8CB",
+      "usage": "Semantic. divider token in the light theme."
+    },
+    {
+      "name": "Light Control border",
+      "value": "#6C695E",
+      "usage": "Semantic. control border token in the light theme."
+    },
+    {
+      "name": "Light Accent",
+      "value": "#6B5FBE",
+      "usage": "Sparse accent. accent token in the light theme."
+    },
+    {
+      "name": "Light Accent hover",
+      "value": "#574BAA",
+      "usage": "Semantic. accent hover token in the light theme."
+    },
+    {
+      "name": "Light On accent",
+      "value": "#FFFFFF",
+      "usage": "Semantic. on accent token in the light theme."
+    },
+    {
+      "name": "Light Accent text",
+      "value": "#402F89",
+      "usage": "Sparse accent. accent text token in the light theme."
+    },
+    {
+      "name": "Light Focus ring",
+      "value": "#5A4CA9",
+      "usage": "Semantic. focus ring token in the light theme."
+    },
+    {
+      "name": "Dark Canvas",
+      "value": "#141410",
+      "usage": "Dominant. canvas token in the dark theme."
+    },
+    {
+      "name": "Dark Surface",
+      "value": "#120F07",
+      "usage": "Dominant. surface token in the dark theme."
+    },
+    {
+      "name": "Dark Surface alt",
+      "value": "#1D1B12",
+      "usage": "Supporting. surface alt token in the dark theme."
+    },
+    {
+      "name": "Dark Text",
+      "value": "#ECE7DB",
+      "usage": "Semantic. text token in the dark theme."
+    },
+    {
+      "name": "Dark Text muted",
+      "value": "#8F8C81",
+      "usage": "Semantic. text muted token in the dark theme."
+    },
+    {
+      "name": "Dark Divider",
+      "value": "#302E25",
+      "usage": "Semantic. divider token in the dark theme."
+    },
+    {
+      "name": "Dark Control border",
+      "value": "#89867B",
+      "usage": "Semantic. control border token in the dark theme."
+    },
+    {
+      "name": "Dark Accent",
+      "value": "#A79BEA",
+      "usage": "Sparse accent. accent token in the dark theme."
+    },
+    {
+      "name": "Dark Accent hover",
+      "value": "#BDB2FF",
+      "usage": "Semantic. accent hover token in the dark theme."
+    },
+    {
+      "name": "Dark On accent",
+      "value": "#000000",
+      "usage": "Semantic. on accent token in the dark theme."
+    },
+    {
+      "name": "Dark Accent text",
+      "value": "#A498E7",
+      "usage": "Sparse accent. accent text token in the dark theme."
+    },
+    {
+      "name": "Dark Focus ring",
+      "value": "#9E92E0",
+      "usage": "Semantic. focus ring token in the dark theme."
+    }
+  ],
+  "typefaces": [
+    {
+      "family": "Geist Variable",
+      "source": "Existing project font (@fontsource-variable/geist via src/styles/global.css --font-sans)",
+      "roles": [
+        "wordmark",
+        "display statement",
+        "headings",
+        "body",
+        "labels",
+        "buttons",
+        "captions"
+      ],
+      "weights": [
+        400,
+        500,
+        600
+      ]
+    }
+  ],
+  "interfaceDirection": "One sans family at regular and medium weight, mostly regular. Desktop case study layout: a sticky left column (about 280px wide, 40px from the edge) and a wide right column starting about 330px from the edge, as in the anchor. The left column, from top: 'All work' link, client wordmark line, one summary sentence, grey-labelled groups (Role, Engagement, Team, Platform, Capabilities as plain lines rather than chips), Outcome in accent, then the 'Start a project' button that opens IntakeModal at the bottom. The right column: problem-statement title, a large indented statement paragraph (from the about reference), full-width cover, then MDX prose at a readable 62ch measure with proof images interleaved at full column width, each followed by a caption line on the white page (label in ink, caption in muted). Story steps that are numbered use the services composition: number on the left, heading and text on the right, 1px rule in --color-line between rows. Pending proof shows a warm surface frame with the label and caption set in ink (never muted, for contrast), a reserved aspect ratio, and no placeholder wording. The one label style is grey sentence-case Geist at label size, matching the existing .mono class, and it appears only on the white page or dark canvas. Radii stay square: 2px on images and buttons, 6px only on modal and input fields. No shadows except the existing sheet shadow. Control states: links underline on hover; buttons darken surface on hover and shift 1px on press; focus is a 2px accent ring with 2px offset. The homepage keeps its hero and adopts the same label, list and image treatments in its work teasers.",
+  "designTokens": {
+    "typeScale": {
+      "display": "clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem)",
+      "h1": "clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem)",
+      "h2": "clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem)",
+      "h3": "1.25rem",
+      "body": "1.0625rem",
+      "small": "0.9375rem",
+      "label": "0.9375rem"
+    },
+    "radius": {
+      "scale": [
+        "2px",
+        "6px"
+      ],
+      "pill": "999px"
+    },
+    "spacing": {
+      "section": "clamp(4rem, 8vw, 7.5rem)",
+      "gutter": "clamp(1.5rem, 3vw, 2.5rem)",
+      "stack": "clamp(1.25rem, 1.5vw, 1.5rem)"
+    },
+    "buttons": {
+      "primary": "Flat accent fill (#6b5fbe light / #a79bea dark with dark ink), on-accent text, 2px radius, 48px tall, full left-column width, sentence-case medium label ('Start a project'), hover to accentHover, 1px press shift",
+      "secondary": "Flat warm surface fill (#ece7db light / #1d1c16 dark), ink text, 2px radius, 48px tall, sentence-case regular label as in the anchor's 'Start a Project' block; hover to the deeper surface"
+    },
+    "surfaces": "White page on the warm desk sheet throughout, in both themes, with no alternating dark bands, as in the anchor's single light field. Warm surface fill only for the secondary button, pending-proof frames and the next-project block, and every text on those fills is ink, never muted. Images sit directly on the page with no card. Light theme stays light and dark theme stays dark end to end."
+  },
+  "imageDirection": {
+    "summary": "Real product screenshots and existing project imagery shown large and flat, cropped like the anchor's photographs: full column width, generous height, nothing decorative around them.",
+    "subjects": [
+      "Existing case study covers and proof screenshots from each project",
+      "Design system component sheets for QBench and Clerky where supplied",
+      "Pending proof frames rendered as labelled surface panels until files arrive"
+    ],
+    "treatment": "Full-bleed within the right column, 2px radius, no shadow, no device frame, aspect ratio reserved (16:10 default, tall crops allowed), lazy-loaded with width and height set, caption below in label style",
+    "avoid": [
+      "Stock photography standing in for product work",
+      "Generated fake UI",
+      "Mockup devices and tilted perspectives",
+      "Pastel gradient filler as a cover",
+      "Placeholder strings visible to visitors"
+    ]
+  },
+  "motionDirection": {
+    "summary": "Calm, gallery-paced motion: content settles into the existing columns, images reveal through their frames, and controls give quick, direct feedback. Three reveal types (rise, media, list) share one easing, cubic-bezier(0.22, 1, 0.36, 1).",
+    "principles": [
+      "Hero entrance on load: the title, statement paragraph and cover enter as a group, rising 16px and fading in; 600-700ms with an 80ms stagger and strong ease-out",
+      "Media reveal when each proof image's frame nears the viewport (IntersectionObserver, threshold 0, positive bottom rootMargin, runs once): the image scales from 1.04 to 1 and fades in inside its fixed frame; 700-800ms, strong ease-out, no layout shift",
+      "List reveal when the left-column fact groups and numbered story rows first appear: items rise 8px with a 60ms stagger capped at 240ms total; 450-550ms, ease-out",
+      "Direct feedback on button and link hover, press and focus: background color, underline and a 1px press translate change; 150-200ms, ease-out, never transition: all",
+      "Next-project block hover: the title shifts 4px toward the arrow and the arrow moves; 200-250ms ease-out, with the same information visible without hover",
+      "Reduced motion: all reveals render in their final state immediately, observers disconnect, and only color feedback remains within 150ms linear"
+    ],
+    "avoid": [
+      "Global opacity:0 reveal classes",
+      "Replaying reveals on scroll-up",
+      "Transforms on ancestors of the sticky left column",
+      "Scroll-jacking or pinned horizontal scrolling",
+      "Perpetual floating or parallax on screenshots",
+      "Scale-from-zero entrances",
+      "Hover-only information"
+    ]
+  },
+  "voice": {
+    "summary": "First person, plain and specific, like a designer talking a peer through the work: the problem, what Goran decided and why, what shipped, and what is known about the result. Short sentences, problem-statement titles, sentence case everywhere.",
+    "avoid": [
+      "Invented metrics or testimonials",
+      "Hype words such as 'seamless', 'cutting-edge' or 'delightful'",
+      "Agency-speak 'we' for solo work",
+      "Uppercase labels",
+      "Dropping evidence qualifiers such as '(self-reported)'"
+    ]
+  }
+}

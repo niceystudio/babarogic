@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "case_cover_panel",
+      "kind": "component",
+      "status": "needed",
+      "purpose": "Native Astro component for the case study cover frame. It renders the frontmatter cover image when present, then the first proof image that has a file, and otherwise a typographic panel built only from real frontmatter text.",
+      "requirements": [
+        "Implement locally as src/components/CaseCoverPanel.astro with native HTML/CSS; no download, no generated or mock UI.",
+        "Props: project data (cover, proof, client, type, engagement, year) plus an optional ratio for reuse in next_project_card.",
+        "Image state: Astro Image with explicit width and height, 2px radius, object-fit cover, no shadow or device frame.",
+        "Typographic state: warm surface fill (#ece7db light, #1d1c16 dark), client name at the display step and the type and engagement line at body size, both ink, bottom-left at a 6% inset; start year top-right at label size in ink. Never muted text on the surface, and no 'pending', 'replace' or filename strings.",
+        "Reserve the aspect ratio (16:10 expanded and medium, 4:3 compact) so both states take the same box and adding an image later causes no layout shift.",
+        "Motion hooks: the image state uses the media reveal (scale 1.04 to 1 with opacity); the typographic state rises the client name 12px. Final state by default, and reduced motion shows the final state immediately."
+      ],
+      "role": "component",
+      "sectionIds": [
+        "case_hero"
+      ],
+      "aspectRatio": "16:10",
+      "composition": "Full right-column frame, 16:10 on desktop and 4:3 on mobile. Image state fills edge to edge. Typographic state: client name anchored bottom-left at a 6% inset, the meta line directly under it, the year top-right, and generous empty warm surface above, echoing the anchor's large calm photographic frame."
+    },
+    {
+      "id": "proof_frame",
+      "kind": "component",
+      "status": "needed",
+      "purpose": "Native Astro component for each proof item. It shows the real proof image with a caption below, or a labelled typographic panel when the image file is not yet supplied. Homepage teasers and the work index reuse it too.",
+      "requirements": [
+        "Implement locally as src/components/ProofFrame.astro with native HTML/CSS; it replaces ProofRail on case pages.",
+        "Props: image (optional), label, caption, year, and an optional supported step number.",
+        "Image state: full column width, 16:10, 2px radius, lazy Astro Image with width and height set. The caption block sits 12px below: label at h3 in ink, year right-aligned on the same baseline, caption at body size in ink-2, at most 2 lines.",
+        "Typographic state: warm surface fill; the step number at label size top-left in ink, when given; the label at the display step and the caption at body size, both ink, left-aligned at a 6% inset and vertically centred. The caption below the frame is suppressed so text is not repeated.",
+        "Text comes only from frontmatter. Never render the pending filename or placeholder wording.",
+        "Motion: media reveal per frame (IntersectionObserver, threshold 0, rootMargin 0px 0px 15% 0px, unobserve after the first fire); the caption rises 80ms later. Reduced motion shows the final state."
+      ],
+      "role": "component",
+      "sectionIds": [
+        "proof_story"
+      ],
+      "aspectRatio": "16:10",
+      "composition": "Stacked media story taken from the creatiie mobile list: the frame first at full width, then the label and year on one baseline, then the caption. In the typographic state, the large label sits left-aligned and centred vertically in the warm frame, with the small step number in the top-left corner."
+    },
+    {
+      "id": "next_project_card",
+      "kind": "component",
+      "status": "needed",
+      "purpose": "Native Astro component for the wide next-project teaser link. It reuses case_cover_panel as its media layer and adds an overlaid caption bar.",
+      "requirements": [
+        "Implement locally as src/components/NextProjectCard.astro. The whole card is one link to /work/{slug}.",
+        "Media layer: case_cover_panel at a 2.07:1 ratio on expanded and medium, 4:3 on compact.",
+        "Caption bar overlaid at a 4% inset from left, right and bottom, about 12% of the card height: white page fill, 1px --color-line border, ink text. 'Next project' at label size, client name at h2, a 1px --color-line-strong rule, then the problem-statement title (typographic state) or capabilities joined by ' · ' (image state).",
+        "On compact the bar moves below the media as a stacked caption.",
+        "Hover and focus-visible: the client name and arrow shift 4px; the image layer only scales 1 to 1.02 inside its clip. No information appears only on hover. Visible 2px accent focus ring.",
+        "Reduced motion: no shift or scale, underline only."
+      ],
+      "role": "component",
+      "sectionIds": [
+        "next_project"
+      ],
+      "aspectRatio": "2.07:1",
+      "composition": "Wide card filling the right column, with the media or warm typographic panel behind it and the caption bar along the bottom 12% at a 4% inset, as in the avoora work card. Meaningful content in the media layer stays in the top 80%."
+    },
+    {
+      "id": "geist_variable_latin",
+      "kind": "font",
+      "status": "existing",
+      "purpose": "Geist Variable latin subset (wght 100-900, normal style). It is the single brand typeface for the wordmark, statements, headings, body, labels, buttons and captions at weights 400, 500 and 600.",
+      "requirements": [
+        "Already installed via @fontsource-variable/geist 5.2.9 and imported in src/layouts/BaseLayout.astro. Build must not add another family.",
+        "Verified WOFF2 magic bytes (wOF2). Licensed under the SIL Open Font License 1.1, copyright 2024 The Geist Project Authors.",
+        "Build verifies document.fonts.check for '400 1rem \"Geist Variable\"' and for weight 600 after document.fonts.ready."
+      ],
+      "role": "font",
+      "sectionIds": [
+        "case_hero",
+        "problem_statement",
+        "what_i_did",
+        "proof_story",
+        "outcome_evidence",
+        "next_project",
+        "contact_close"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+        "license": "SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)",
+        "contentType": "font/woff2"
+      },
+      "destination": "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"
+    },
+    {
+      "id": "geist_variable_latin_ext",
+      "kind": "font",
+      "status": "existing",
+      "purpose": "Geist Variable latin-ext subset, needed for the 'ć' in 'Babarogić' in the left-column wordmark and the large footer wordmark.",
+      "requirements": [
+        "Installed with the same package and loaded through the same import via unicode-range.",
+        "Verified WOFF2 magic bytes (wOF2). SIL Open Font License 1.1."
+      ],
+      "role": "font",
+      "sectionIds": [
+        "case_hero",
+        "contact_close"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2",
+        "license": "SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)",
+        "contentType": "font/woff2"
+      },
+      "destination": "node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "originalRequest": "Lets see your thoughts about the babarogic portfolio website overall. Pay attention to case study pages, i dont like them at all at the moment",
+  "subject": "Goran Babarogić's personal portfolio site (Astro), a product designer and design engineer offering product design, design systems, design engineering and strategy/UX services",
+  "pageType": "portfolio",
+  "scope": "Review of the whole portfolio (homepage at src/pages/index.astro, work index, shared header/footer) with a full redesign of the case study template src/pages/work/[...slug].astro used by 7 MDX projects in src/content/projects. Homepage gets critique and targeted refinements only, not a rebuild.",
+  "primaryGoal": "Make case studies read as convincing, well-paced design stories that show the problem, Goran's role and decisions, the work itself and the outcome, so hiring managers and prospective clients trust him and get in touch",
+  "audience": "Hiring managers, design leads, founders and agencies (including Toptal-sourced clients) screening a senior product or design-systems designer, often skimming quickly",
+  "offer": "Senior product designer and design engineer who takes products from 0 to 1 and builds design systems (QBench, Clerky), across fintech, legal, hospitality and safety products",
+  "primaryAction": "Contact Goran via the existing intake modal (IntakeModal) after reading a case study; secondary: move to the next project",
+  "creativeControl": "High for the case study template: free to restructure layout, hierarchy and storytelling within the existing brand tokens. Moderate for the homepage: critique and refine while keeping its identity and hero motif.",
+  "requiredContent": [
+    "Case study hero: problem-statement title from frontmatter (e.g. 'People lose track of where their money actually goes'), summary, client, industry type, and a strong cover image area that never shows a raw '[ cover image — replace ]' placeholder",
+    "Engagement facts: role, engagement dates, team, platform, capabilities tags, presented scannably instead of a long sticky dossier rail",
+    "Outcome and evidence: outcome line and evidence quote with attribution exactly as stated in frontmatter (e.g. '60% user retention (self-reported)'), with no new metrics",
+    "Story body: the MDX prose ('What I did' and following sections) with better typographic rhythm, pull-out decisions and images interleaved with text instead of text then a gallery at the end",
+    "Proof of work: the proof items (label, image, caption) shown as large, legible visuals; proof items still marked pending get a deliberate designed fallback rather than empty frames",
+    "Next project and contact: next case study teaser plus a clear call to get in touch",
+    "Homepage critique: hero with PixelField, Selected work list, 'What I can help with' services, 'Where I've worked' experience, activity contribution graph, Toptal badge, footer; recommend specific refinements and keep work teasers consistent with the new case study design",
+    "Work index: project list aligned with the redesigned case study cards"
+  ],
+  "constraints": [
+    "Keep Astro stack, MDX content collections and the existing project frontmatter schema (title, summary, outcome, client, role, engagement, year, type, capabilities, evidence, proof, cover, gallery, order, draft); additions must be optional",
+    "Support light and dark themes using the existing tokens in src/styles/global.css",
+    "Keep JSON-LD CreativeWork structured data and BaseLayout",
+    "Do not touch the /nicey, /present deck or playground pages",
+    "Respect uncommitted work in PixelField.astro, product-design.mdx and index.astro",
+    "Use only real project facts and existing images; no invented clients, metrics or testimonials",
+    "Responsive desktop and mobile layouts with entrance and scroll animations that respect reduced motion"
+  ],
+  "brandInputs": [
+    "Typography: Geist Variable sans plus a mono label style (src/styles/global.css, .mono usage)",
+    "Light palette: page #ffffff, warm surface #ece7db / #e3dccd, ink #26251f, muted #78756a, accent violet #6b5fbe (global.css)",
+    "Pastel supports: sage #cbdac4, lavender #d9d2ef, peach #f6d9c4, butter #f2e6bc (global.css)",
+    "Dark theme: page #141410, ink #ece7db, accent #a79bea (global.css)",
+    "Visual motifs: PixelField and PixelSphere generative pixel graphics, grid backgrounds, contribution graph, mono uppercase kickers, a calm warm editorial look (components)"
+  ],
+  "assumptions": [
+    "'Thoughts overall' means a design critique of the full site with a redesign focused on case studies, since the user dislikes those most",
+    "Current case study problems inferred from code: a dense sticky left dossier rail competes with the story, the cover can render a placeholder note, and the proof sits in a drag rail after all the prose instead of supporting it",
+    "The single template redesign applies to all 7 projects without rewriting their written content",
+    "Contact CTA reuses the existing intake modal"
+  ],
+  "unresolved": [
+    "Several proof images are still pending files; the final visuals depend on Goran supplying them",
+    "Whether case study titles should stay problem statements or switch to client/project names is left to the design phase (keeping problem statements by default)"
+  ],
+  "explicitAnswers": []
+}
