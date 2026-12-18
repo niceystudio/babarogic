@@ -14,6 +14,7 @@ import { getCollection } from 'astro:content';
 import { interview } from '../../deck/interview';
 import { CAL_URL, EMAIL } from '../../consts';
 import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
 
 const projects = await getCollection('projects');
 const byId = new Map(projects.map((p) => [p.id, p]));
@@ -98,9 +99,9 @@ const meta = (p: NonNullable<ReturnType<typeof byId.get>>) =>
 
       <!-- Presenter chrome -->
       <div class="hud">
-        <button type="button" class="hud-btn" data-prev aria-label="Previous slide">←</button>
+        <button type="button" class="hud-btn" data-prev aria-label="Previous slide"><Icon name="arrow-left" /></button>
         <span class="mono counter" data-counter>01 / 01</span>
-        <button type="button" class="hud-btn" data-next aria-label="Next slide">→</button>
+        <button type="button" class="hud-btn" data-next aria-label="Next slide"><Icon name="arrow-right" /></button>
       </div>
       <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
     </main>

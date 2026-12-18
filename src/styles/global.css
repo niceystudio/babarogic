@@ -301,6 +301,18 @@ html[data-theme='dark'] {
   .btn-ghost:hover { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
   .btn:active { transform: scale(0.98); }
 
+  /* a link with a trailing icon, e.g. a company link with arrow-up-right */
+  .link-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Lucide icons (src/components/Icon.astro) */
+  .icon {
+    flex: none;
+  }
+
   /* animated link underline */
   .link {
     position: relative;

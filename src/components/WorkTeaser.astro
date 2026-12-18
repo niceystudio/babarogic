@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Button from './Button.astro';
+import Icon from './Icon.astro';
 
 /**
  * Homepage work teaser, in short form: one block per project with the few
@@ -14,6 +15,18 @@ interface Props {
   projects: CollectionEntry<'projects'>[];
 }
 const { projects } = Astro.props;
+
+// The teaser only needs the span in years: "May 2024 — November 2024" reads
+// as "2024", "June 2025 — now" as "2025 — now". Case pages keep full dates.
+const yearsOnly = (span: string) => {
+  const [start, end] = span.split('—').map((s) => s.trim());
+  const y1 = start?.match(/\d{4}/)?.[0];
+  if (!y1) return span;
+  if (!end) return y1;
+  const y2 = end.match(/\d{4}/)?.[0];
+  if (!y2) return `${y1} — ${end}`;
+  return y1 === y2 ? y1 : `${y1} — ${y2}`;
+};
 ---
 
 <ol class="teaser">
@@ -42,11 +55,11 @@ const { projects } = Astro.props;
             {slides.length > 1 && (
               <div class="teaser-slider-nav">
                 <button type="button" class="teaser-arrow" data-dir="-1" aria-label="Previous screenshot">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <Icon name="chevron-left" size={14} />
                 </button>
                 <span class="teaser-count" data-count>1 / {slides.length}</span>
                 <button type="button" class="teaser-arrow" data-dir="1" aria-label="Next screenshot">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <Icon name="chevron-right" size={14} />
                 </button>
               </div>
             )}
@@ -64,13 +77,25 @@ const { projects } = Astro.props;
             {p.data.engagement && (
               <div>
                 <dt class="mono">Engagement</dt>
-                <dd>{p.data.engagement}</dd>
+                <dd>{yearsOnly(p.data.engagement)}</dd>
               </div>
             )}
             <div>
               <dt class="mono">Industry</dt>
               <dd>{p.data.type}</dd>
             </div>
+            {p.data.client && (
+              <div>
+                <dt class="mono">Company</dt>
+                <dd>
+                  {p.data.externalLink ? (
+                    <a class="link link-icon" href={p.data.externalLink} target="_blank" rel="noopener">{p.data.client}<Icon name="arrow-up-right" size={14} /></a>
+                  ) : (
+                    p.data.client
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
 
           {p.data.context && (
@@ -243,7 +268,7 @@ const { projects } = Astro.props;
 
   .teaser-facts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     margin: 4px 0;
   }
@@ -279,10 +304,13 @@ const { projects } = Astro.props;
     line-height: var(--leading-body);
     color: var(--color-ink-2);
   }
+  /* metrics always sit side by side in one row; long labels wrap inside
+     their own column instead of pushing the next metric below */
   .teaser-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 48px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 24px;
     margin: 8px 0;
   }
   .teaser-metrics div {

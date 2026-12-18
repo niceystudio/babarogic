@@ -256,7 +256,10 @@ export default function IntakeModal() {
     >
       <div style={{ ...S.dialog, ...anim }}>
         <button type="button" aria-label="Close" style={S.close} onClick={close}>
-          ✕
+          <svg aria-hidden="true" focusable="false" className="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </button>
 
         {failed ? (
@@ -660,7 +663,8 @@ const S: Record<string, CSSProperties> = {
     background: 'transparent',
     cursor: 'pointer',
     color: 'var(--color-muted)',
-    fontSize: 13,
+    display: 'grid',
+    placeItems: 'center',
   },
   progressRow: { display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26, paddingRight: 40 },
   track: { flex: 1, height: 3, background: 'var(--color-surface)', borderRadius: 3, overflow: 'hidden' },

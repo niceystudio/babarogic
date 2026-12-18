@@ -123,9 +123,9 @@ const skills = [
         ))
       }
     </ul>
-    <a class="link exp-link" href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">
+    <Button variant="ghost" class="exp-link" href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">
       View full experience on LinkedIn
-    </a>
+    </Button>
   </Section>
 </BaseLayout>
 
@@ -136,7 +136,7 @@ const skills = [
     padding-bottom: 72px;
   }
   @media (min-width: 768px) {
-    .hero { padding-bottom: 96px; }
+    .hero { padding-bottom: 48px; }
   }
 
   /* the band — the pixel field owns this box edge to edge; the floating
@@ -144,7 +144,9 @@ const skills = [
   .hero-band {
     position: relative;
     isolation: isolate;
-    height: clamp(300px, 52vh, 560px);
+    /* sized off the viewport height minus the copy below it, so the first
+       work always peeks above the fold; short screens get a shorter band */
+    height: clamp(200px, calc(100svh - 520px), 560px);
   }
 
   /* copy zone — the mirror of the section grid below: the display heading
@@ -345,6 +347,18 @@ const skills = [
       white-space: nowrap;
     }
   }
+  /* No rule between the hero and the first work, so the work reads as
+     part of the opening view rather than a new section below the fold */
+  :global(#work) {
+    border-top: none;
+  }
+  /* pull the first work up so its top peeks above the fold on desktop */
+  @media (min-width: 768px) {
+    :global(#work) {
+      padding-top: 48px;
+    }
+  }
+
   /* Capabilities */
   /* dividers between rows only — no rule above the first or below the last */
   .cap-list {
@@ -396,7 +410,7 @@ const skills = [
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .exp-link { display: inline-block; margin-top: 24px; font-size: var(--text-body); color: var(--color-accent); }
+  .exp-link { margin-top: 24px; }
   @media (max-width: 640px) {
     .exp-row { grid-template-columns: 1fr; gap: 4px; }
     .exp-span { text-align: left; }
