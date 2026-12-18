@@ -1,25 +1,18 @@
 ---
 /**
- * GitHub contribution graph — the site's pixel language applied to real data.
- * An unframed block: "GitHub Activity" header with a window pill + GitHub mark,
- * a fluid cell grid that fills the card edge to edge, and a footer with the
- * visible date range and a Less→More legend. Intensity is an accent ramp
- * mixed into the surface token so both themes work automatically.
+ * A platform-neutral view of coding practice.
  *
- * Data: fetched at build time (baked into the static HTML, zero-JS render),
- * then refreshed client-side on load so counts stay live between deploys.
- * Interactive: hover a cell for the day's count; click to send a pixel wave
- * through the grid — the same ripple gesture as the hero band.
+ * The data still comes from the public contribution feed, but the familiar
+ * calendar heatmap is deliberately replaced by a six-month weekly rhythm.
+ * That makes the story about sustained practice rather than a GitHub score.
  */
 import { GITHUB_USER } from '../consts';
 
 type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+type Week = { days: Day[]; total: number; start: string; end: string; month?: string };
 
 const API = `https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=last`;
-
-/** shown window — last 6 months (~26 weeks); the API always returns a year */
 const WINDOW_DAYS = 183;
-const WINDOW_LABEL = '6 Months';
 
 let days: Day[] = [];
 try {
@@ -29,8 +22,9 @@ try {
     days = json.contributions ?? [];
   }
 } catch {
-  /* offline build — render the empty skeleton; the client fetch fills it */
+  /* Offline builds get a truthful empty rhythm; the browser refreshes it. */
 }
+
 if (!days.length) {
   const today = new Date();
   for (let i = WINDOW_DAYS - 1; i >= 0; i--) {
@@ -40,323 +34,497 @@ if (!days.length) {
   }
 }
 days = days.slice(-WINDOW_DAYS);
-const total = days.reduce((n: number, d: Day) => n + d.count, 0);
 
-// grid geometry — column-major weeks, rows are weekdays (Sun first, like GitHub)
-const offset = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
-const weeks = Math.ceil((offset + days.length) / 7);
+const groupWeeks = (source: Day[]): Week[] => {
+  const grouped: Week[] = [];
+  const firstDay = new Date(source[0].date + 'T00:00:00Z').getUTCDay();
+  let previousMonth = '';
+  let cursor = 0;
 
-// visible range, e.g. "Feb 6 – Aug 6, 2026"
-const fmtRange = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const first = new Date(days[0].date + 'T00:00:00Z');
-const last = new Date(days[days.length - 1].date + 'T00:00:00Z');
-const rangeLabel = `${fmtRange.format(first)} – ${fmtRange.format(last)}, ${last.getUTCFullYear()}`;
+  if (firstDay > 0) {
+    const partial = source.slice(0, 7 - firstDay);
+    grouped.push({
+      days: partial,
+      total: partial.reduce((sum, day) => sum + day.count, 0),
+      start: partial[0].date,
+      end: partial.at(-1)!.date,
+    });
+    cursor = partial.length;
+  }
+
+  while (cursor < source.length) {
+    const slice = source.slice(cursor, cursor + 7);
+    grouped.push({
+      days: slice,
+      total: slice.reduce((sum, day) => sum + day.count, 0),
+      start: slice[0].date,
+      end: slice.at(-1)!.date,
+    });
+    cursor += 7;
+  }
+
+  const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short' });
+  for (const week of grouped) {
+    const month = monthFormat.format(new Date(week.start + 'T00:00:00Z'));
+    if (month !== previousMonth) week.month = month;
+    previousMonth = month;
+  }
+  return grouped;
+};
+
+const longestRun = (source: Day[]) => {
+  let longest = 0;
+  let current = 0;
+  for (const day of source) {
+    current = day.count > 0 ? current + 1 : 0;
+    longest = Math.max(longest, current);
+  }
+  return longest;
+};
+
+const weeks = groupWeeks(days);
+const maxWeek = Math.max(1, ...weeks.map((week) => week.total));
+const total = days.reduce((sum, day) => sum + day.count, 0);
+const activeDays = days.filter((day) => day.count > 0).length;
+const longestStreak = longestRun(days);
+const strongestWeek = Math.max(...weeks.map((week) => week.total));
+const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 ---
 
-<div class="contrib" data-contrib-root data-user={GITHUB_USER}>
-  <div class="gc-head">
-    <span class="gc-title">GitHub Activity</span>
-    <span class="gc-head-right">
-      <span class="gc-pill">{WINDOW_LABEL}</span>
-      <a
-        class="gc-gh"
-        href={`https://github.com/${GITHUB_USER}`}
-        target="_blank"
-        rel="noopener"
-        aria-label={`@${GITHUB_USER} on GitHub`}
-      >
-        <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
-          <path
-            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-          ></path>
-        </svg>
-      </a>
-    </span>
+<div class="practice" data-practice-root data-user={GITHUB_USER}>
+  <header class="practice-head">
+    <div class="practice-statement">
+      <h3>Designing in the medium,<br />not around it.</h3>
+    </div>
+  </header>
+
+  <div class="rhythm">
+    <div class="rhythm-key">
+      <span>Weekly making rhythm</span>
+      <span>Quiet <i></i> Intense</span>
+    </div>
+
+    <div
+      class="rhythm-bars"
+      role="img"
+      aria-label={`${total} code contributions over the last six months, shown by week`}
+      style={`--week-count: ${weeks.length}`}
+    >
+      {
+        weeks.map((week, index) => (
+          <div
+            class="week"
+            data-week={index}
+            data-count={week.total}
+            data-start={week.start}
+            data-end={week.end}
+            style={`--height: ${Math.max(4, (week.total / maxWeek) * 100)}%; --tone: ${26 + (week.total / maxWeek) * 55}%`}
+            tabindex="0"
+            aria-label={`${week.total} contributions, ${dayFormat.format(new Date(week.start + 'T00:00:00Z'))} to ${dayFormat.format(new Date(week.end + 'T00:00:00Z'))}`}
+          >
+            <span class="month" aria-hidden="true">{week.month}</span>
+            <span class="bar">
+              <span class="bar-top" />
+            </span>
+          </div>
+        ))
+      }
+      <div class="rhythm-tip" role="tooltip" hidden></div>
+    </div>
   </div>
 
-  <div
-    class="gc-grid"
-    role="img"
-    aria-label={`GitHub contribution graph: ${total} contributions in the last 6 months`}
-    style={`grid-template-columns: repeat(${weeks}, minmax(0, 1fr))`}
-  >
-    {Array.from({ length: offset }).map(() => <span class="gc-pad" />)}
-    {
-      days.map((d) => (
-        <span
-          data-date={d.date}
-          data-count={d.count > 0 ? d.count : undefined}
-          style={d.level > 0 ? `--lv: ${d.level}` : undefined}
-        />
-      ))
-    }
-  </div>
-
-  <div class="gc-foot">
-    <span class="gc-range" data-stat="range">{rangeLabel}</span>
-    <p class="gc-legend" aria-hidden="true">
-      Less
-      {[0, 1, 2, 3, 4].map((l) => <span class="gc-sw" style={`--lv: ${l}`} />)}
-      More
-    </p>
-  </div>
-
-  <div class="gc-tip" role="tooltip" hidden></div>
 </div>
 
 <style>
-  /* the block — squared corners, no frame: a pixel-block, not a bubble */
-  .contrib {
-    --g: 3px;
+  .practice {
+    --chart-height: 220px;
     position: relative;
-    padding: 20px;
-    background: var(--color-page);
   }
 
-  .gc-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
+  .practice-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(180px, 0.75fr);
+    gap: 40px;
+    align-items: end;
+    padding-bottom: 52px;
   }
-  .gc-title {
+
+  .practice-statement {
+    display: grid;
+    gap: 18px;
+  }
+
+  .practice-statement h3 {
+    max-width: 16ch;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.02em;
+  }
+
+  .practice-total {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 12px;
+    align-items: baseline;
+    padding-bottom: 5px;
+  }
+
+  .practice-total strong {
+    grid-row: 1 / 3;
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 450;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .practice-total > span {
+    max-width: 16ch;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .practice-total a {
+    width: max-content;
+    margin-top: 12px;
     font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--color-ink-2);
+    border-bottom: 1px solid var(--color-line-strong);
   }
-  .gc-head-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
+
+  .practice-total a:hover {
+    color: var(--color-accent);
+    border-color: currentColor;
   }
-  .gc-pill {
+
+  .rhythm {
+    padding-top: 14px;
+    border-top: 1px solid var(--color-line-strong);
+  }
+
+  .rhythm-key {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 36px;
+    color: var(--color-muted);
     font-size: 11px;
-    font-weight: 500;
+  }
+
+  .rhythm-key span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .rhythm-key i {
+    display: inline-block;
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-surface-2), var(--color-accent));
+  }
+
+  .rhythm-bars {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--week-count, 27), minmax(5px, 1fr));
+    gap: clamp(3px, 0.7vw, 7px);
+    height: var(--chart-height);
+    border-bottom: 1px solid var(--color-line-strong);
+    background-image: linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 100% 25%;
+  }
+
+  .week {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    outline: none;
+  }
+
+  .bar {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--height);
+    min-height: 4px;
+    background: color-mix(
+      in srgb,
+      var(--color-accent) var(--tone, 26%),
+      var(--color-surface)
+    );
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+
+  .bar-top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--color-accent);
+    opacity: 0.45;
+  }
+
+  .week:hover .bar,
+  .week:focus-visible .bar {
+    background: var(--color-accent);
+  }
+
+  .week:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .month {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    font-size: 10px;
     letter-spacing: 0.04em;
-    color: var(--color-ink-2);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    padding: 4px 10px;
+    color: var(--color-muted);
+  }
+
+  .rhythm-tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(var(--tip-bottom, 0%) + 10px);
+    left: var(--tip-left, 50%);
+    transform: translateX(-50%);
+    pointer-events: none;
+    padding: 5px 8px;
+    color: var(--color-ink);
+    background: var(--color-page);
+    border: 1px solid var(--color-line-strong);
+    box-shadow: 3px 3px 0 var(--color-lavender);
+    font-size: 11px;
     white-space: nowrap;
   }
-  .gc-gh {
-    display: inline-flex;
-    color: var(--color-ink);
-    transition: color 0.2s ease;
+
+  .practice-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 74px;
+    border-top: 1px solid var(--color-line);
   }
-  .gc-gh:hover {
+
+  .practice-facts > div {
+    min-width: 0;
+    padding: 18px 22px 0 0;
+  }
+
+  .practice-facts > div + div {
+    padding-left: 22px;
+    border-left: 1px solid var(--color-line);
+  }
+
+  .practice-facts dt {
+    display: flex;
+    gap: 10px;
+    color: var(--color-muted);
+    font-size: 11px;
+  }
+
+  .practice-facts dt span {
     color: var(--color-accent);
   }
 
-  /* fluid grid — fills the card; cell size falls out of the column count */
-  .gc-grid {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(7, minmax(0, 1fr));
-    gap: var(--g);
-  }
-  .gc-grid span {
-    width: 100%;
-    aspect-ratio: 1;
-  }
-  .gc-grid span,
-  .gc-sw {
-    --lv: 0;
-    --boost: 0%;
-    background: var(--color-surface);
-    background: color-mix(
-      in srgb,
-      var(--color-accent) min(100%, calc(var(--lv) * 24% + var(--boost))),
-      var(--color-surface)
-    );
-    transition: background-color 0.3s ease;
-  }
-  .gc-grid span:hover {
-    outline: 1px solid var(--color-ink);
-    outline-offset: 0;
-  }
-  .gc-pad {
-    visibility: hidden;
-  }
-  /* the click wave — every cell briefly lifts toward the accent; per-cell
-     transition-delay (set by script, radial from the clicked cell) turns the
-     shared class flip into a travelling ring, same idea as the hero ripples */
-  .gc-grid.is-wave span {
-    --boost: 26%;
+  .practice-facts dd {
+    margin-top: 22px;
+    font-size: clamp(32px, 4.5vw, 46px);
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
 
-  .gc-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 16px;
+  .practice-facts dd small {
     font-size: 12px;
+    letter-spacing: 0;
     color: var(--color-muted);
   }
-  .gc-legend {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--g);
-  }
-  .gc-sw {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-  }
 
-  /* tooltip — a pixel-block, same construction as the hero band tags */
-  .gc-tip {
-    position: absolute;
-    z-index: 5;
-    pointer-events: none;
-    background: var(--color-page);
-    border: 1px solid var(--color-line-strong);
-    box-shadow: 4px 4px 0 var(--color-lavender);
-    padding: 5px 9px;
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-2);
-    white-space: nowrap;
-  }
-  .gc-tip :global(b) {
-    color: var(--color-ink);
-    font-weight: 550;
+  .practice-facts p {
+    max-width: 23ch;
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.45;
   }
 
   @media (max-width: 640px) {
-    .contrib {
-      padding: 14px;
+    .practice {
+      --chart-height: 160px;
+    }
+
+    .practice-head {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-bottom: 44px;
+    }
+
+    .practice-total {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .rhythm-key {
+      margin-bottom: 28px;
+    }
+
+    .rhythm-bars {
+      gap: 2px;
+    }
+
+    .month {
+      writing-mode: vertical-rl;
+      top: calc(100% + 8px);
+    }
+
+    .practice-facts {
+      grid-template-columns: 1fr;
+      margin-top: 70px;
+    }
+
+    .practice-facts > div {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .practice-facts > div + div {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .practice-facts dd {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      margin: 0;
+      font-size: 34px;
+    }
+
+    .practice-facts p {
+      margin-top: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
     }
   }
 </style>
 
 <script>
   const API = 'https://github-contributions-api.jogruber.de/v4/';
-  const WINDOW_DAYS = 183; // keep in sync with the build-time window
+  const WINDOW_DAYS = 183;
 
   type Day = { date: string; count: number; level: number };
+  type Week = { days: Day[]; total: number; start: string; end: string };
+
+  function groupWeeks(source: Day[]): Week[] {
+    const grouped: Week[] = [];
+    const firstDay = new Date(source[0].date + 'T00:00:00Z').getUTCDay();
+    let cursor = 0;
+    if (firstDay > 0) {
+      const partial = source.slice(0, 7 - firstDay);
+      grouped.push({
+        days: partial,
+        total: partial.reduce((sum, day) => sum + day.count, 0),
+        start: partial[0].date,
+        end: partial.at(-1)!.date,
+      });
+      cursor = partial.length;
+    }
+    while (cursor < source.length) {
+      const slice = source.slice(cursor, cursor + 7);
+      grouped.push({
+        days: slice,
+        total: slice.reduce((sum, day) => sum + day.count, 0),
+        start: slice[0].date,
+        end: slice.at(-1)!.date,
+      });
+      cursor += 7;
+    }
+    return grouped;
+  }
+
+  function longestRun(source: Day[]) {
+    let longest = 0;
+    let current = 0;
+    for (const day of source) {
+      current = day.count > 0 ? current + 1 : 0;
+      longest = Math.max(longest, current);
+    }
+    return longest;
+  }
 
   function setup() {
-    const root = document.querySelector<HTMLElement>('[data-contrib-root]');
+    const root = document.querySelector<HTMLElement>('[data-practice-root]');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = '1';
 
-    const grid = root.querySelector<HTMLElement>('.gc-grid')!;
-    const tip = root.querySelector<HTMLElement>('.gc-tip')!;
+    const chart = root.querySelector<HTMLElement>('.rhythm-bars')!;
+    const tip = root.querySelector<HTMLElement>('.rhythm-tip')!;
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('.week'));
+    const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
 
-    const all = Array.from(grid.children) as HTMLElement[];
-    const pos = new Map<HTMLElement, [number, number]>();
-    all.forEach((el, i) => pos.set(el, [Math.floor(i / 7), i % 7]));
-    const byDate = new Map<string, HTMLElement>();
-    for (const el of all) if (el.dataset.date) byDate.set(el.dataset.date, el);
-
-    /* ---- tooltip ---- */
-    const fmtDay = new Intl.DateTimeFormat('en-GB', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
-    grid.addEventListener('pointerover', (e) => {
-      const cell = (e.target as HTMLElement).closest<HTMLElement>('span[data-date]');
-      if (!cell) return;
-      const n = Number(cell.dataset.count ?? 0);
-      const label = n === 0 ? 'No contributions' : `${n} contribution${n === 1 ? '' : 's'}`;
-      tip.innerHTML = `<b>${label}</b> · ${fmtDay.format(new Date(cell.dataset.date + 'T00:00:00Z'))}`;
+    const showTip = (bar: HTMLElement) => {
+      const count = Number(bar.dataset.count ?? 0);
+      const start = dateFormat.format(new Date(bar.dataset.start + 'T00:00:00Z'));
+      const end = dateFormat.format(new Date(bar.dataset.end + 'T00:00:00Z'));
+      tip.textContent = `${count} changes · ${start}–${end}`;
+      tip.style.setProperty('--tip-left', `${bar.offsetLeft + bar.offsetWidth / 2}px`);
+      tip.style.setProperty('--tip-bottom', bar.style.getPropertyValue('--height'));
       tip.hidden = false;
-      const rootRect = root.getBoundingClientRect();
-      const r = cell.getBoundingClientRect();
-      const x = r.left - rootRect.left + r.width / 2;
-      const w = tip.offsetWidth;
-      const left = Math.min(Math.max(x, w / 2 + 2), rootRect.width - w / 2 - 2);
-      tip.style.left = `${left - w / 2}px`;
-      const above = r.top - rootRect.top - tip.offsetHeight - 7;
-      tip.style.top = above > 0 ? `${above}px` : `${r.bottom - rootRect.top + 7}px`;
-    });
-    grid.addEventListener('pointerleave', () => (tip.hidden = true));
-
-    /* ---- pixel waves (skipped under reduced motion) ----
-       one mechanism, two triggers — a click sends a wave from the clicked
-       cell, and auto waves fire from real contribution days on the hero
-       band's cadence, paused while the graph is offscreen */
-    const AUTO_FIRST = 4000; // ms until the first self-emitted wave
-    const AUTO_EVERY = 10500; // ms between waves — same rhythm as the hero
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let waving = false;
-
-    const ripple = (at: [number, number]) => {
-      if (reduced || waving) return;
-      let max = 0;
-      for (const el of all) {
-        const [x, y] = pos.get(el)!;
-        const d = Math.hypot(x - at[0], y - at[1]);
-        max = Math.max(max, d);
-        el.style.transitionDelay = `${(d * 14) | 0}ms`;
-      }
-      waving = true;
-      grid.classList.add('is-wave');
-      setTimeout(() => grid.classList.remove('is-wave'), 300);
-      setTimeout(() => {
-        for (const el of all) el.style.transitionDelay = '';
-        waving = false;
-      }, max * 14 + 900);
     };
 
-    grid.addEventListener('pointerdown', (e) => {
-      const cell = (e.target as HTMLElement).closest('span');
-      const at = cell && pos.get(cell as HTMLElement);
-      if (at) ripple(at);
-    });
-
-    if (!reduced) {
-      let visible = false;
-      new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(grid);
-      const emitAuto = () => {
-        if (!visible) return;
-        // waves originate where the work happened — a random active day
-        // (any cell as fallback so an empty graph still breathes)
-        const lit = all.filter((el) => el.dataset.count);
-        const from = lit.length ? lit : all;
-        const at = pos.get(from[(Math.random() * from.length) | 0]);
-        if (at) ripple(at);
-      };
-      setTimeout(() => {
-        emitAuto();
-        setInterval(emitAuto, AUTO_EVERY);
-      }, AUTO_FIRST);
+    for (const bar of bars) {
+      bar.addEventListener('pointerenter', () => showTip(bar));
+      bar.addEventListener('focus', () => showTip(bar));
+      bar.addEventListener('pointerleave', () => (tip.hidden = true));
+      bar.addEventListener('blur', () => (tip.hidden = true));
     }
 
-    /* ---- refresh the baked data so counts stay live between deploys ---- */
     fetch(API + root.dataset.user + '?y=last')
-      .then((r) => (r.ok ? r.json() : null))
+      .then((response) => (response.ok ? response.json() : null))
       .then((json) => {
         const days: Day[] = json?.contributions?.slice(-WINDOW_DAYS);
         if (!days?.length) return;
-        for (const d of days) {
-          const el = byDate.get(d.date);
-          if (!el) continue;
-          if (d.level > 0) el.style.setProperty('--lv', String(d.level));
-          else el.style.removeProperty('--lv');
-          if (d.count > 0) el.dataset.count = String(d.count);
-          else delete el.dataset.count;
-        }
-        const total = days.reduce((n: number, d: Day) => n + d.count, 0);
-        grid.setAttribute(
+
+        const weeks = groupWeeks(days);
+        const max = Math.max(1, ...weeks.map((week) => week.total));
+        weeks.forEach((week, index) => {
+          const bar = bars[index];
+          if (!bar) return;
+          const height = Math.max(4, (week.total / max) * 100);
+          bar.style.setProperty('--height', `${height}%`);
+          bar.style.setProperty('--tone', `${26 + (week.total / max) * 55}%`);
+          bar.dataset.count = String(week.total);
+          bar.dataset.start = week.start;
+          bar.dataset.end = week.end;
+          bar.setAttribute(
+            'aria-label',
+            `${week.total} contributions, ${dateFormat.format(new Date(week.start + 'T00:00:00Z'))} to ${dateFormat.format(new Date(week.end + 'T00:00:00Z'))}`,
+          );
+        });
+
+        const total = days.reduce((sum, day) => sum + day.count, 0);
+        const active = days.filter((day) => day.count > 0).length;
+        const strongest = Math.max(...weeks.map((week) => week.total));
+        const setStat = (name: string, value: string) => {
+          const element = root.querySelector(`[data-stat="${name}"]`);
+          if (element) element.textContent = value;
+        };
+        setStat('total', total.toLocaleString('en-US'));
+        setStat('active', String(active));
+        setStat('streak', String(longestRun(days)));
+        setStat('strongest', String(strongest));
+        chart.setAttribute(
           'aria-label',
-          `GitHub contribution graph: ${total} contributions in the last 6 months`,
+          `${total} code contributions over the last six months, shown by week`,
         );
-        const range = root.querySelector('[data-stat="range"]');
-        if (range) {
-          const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-          const a = new Date(days[0].date + 'T00:00:00Z');
-          const b = new Date(days[days.length - 1].date + 'T00:00:00Z');
-          range.textContent = `${fmt.format(a)} – ${fmt.format(b)}, ${b.getUTCFullYear()}`;
-        }
       })
       .catch(() => {});
   }

@@ -4,10 +4,16 @@
  * canvas: coarse cells, slow drifting value-noise, palette from the moodboard
  * (sage / lavender / peach / butter on the page background).
  *
- * Lives in the hero band, with the service pillars emitting waves. Cells
- * dissolve toward every edge (EDGE_FADE) so the band floats on the page
- * instead of ending in a hard line — same rim treatment as the footer's
- * PixelSphere. The noise grid is tunable per instance via props.
+ * Lives in the hero band. Cells dissolve toward every edge (EDGE_FADE) so the
+ * band floats on the page instead of ending in a hard line — same rim
+ * treatment as the footer's PixelSphere. The noise grid is tunable per
+ * instance via props.
+ *
+ * Skill islands: every island the field grows on its own (the bright cores
+ * above SKILL_LEVEL) is tracked from birth to dissolve and carries one skill from
+ * the `skills` prop, dealt from a shuffled deck so none repeats until all have
+ * been used. Hover an island to read its skill; the island itself is never
+ * restyled. Merges keep the bigger island's skill; splits deal a new one.
  *
  * Interactive: click anywhere in the host to send a ripple — an expanding ring
  * that lifts the cells into brighter colour as it passes. Auto ripples fire on
@@ -21,12 +27,19 @@ interface Props {
   /** density of the value-noise lattice — match roughly to the host's aspect */
   noiseCols?: number;
   noiseRows?: number;
+  /** one is dealt to each island the field grows; shown on hover */
+  skills?: string[];
 }
-const { noiseCols = 10, noiseRows = 5 } = Astro.props;
+const { noiseCols = 10, noiseRows = 5, skills = [] } = Astro.props;
 ---
 
 <div class="pixel-band" aria-hidden="true">
-  <canvas data-pixel-field data-noise-cols={noiseCols} data-noise-rows={noiseRows}></canvas>
+  <canvas
+    data-pixel-field
+    data-noise-cols={noiseCols}
+    data-noise-rows={noiseRows}
+    data-skills={skills.length ? JSON.stringify(skills) : undefined}></canvas>
+  {skills.length > 0 && <span class="field-skill meta" data-field-skill></span>}
 </div>
 
 <style>
@@ -42,10 +55,24 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
     width: 100%;
     height: 100%;
   }
+  /* the hovered island's skill — plain text riding the island's centre */
+  .field-skill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--color-ink);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: transform;
+  }
+  .field-skill.is-on {
+    opacity: 1;
+  }
 </style>
 
 <script>
-  const CELL = 16;
+  const CELL = 14.4; // px — 10% under the original 16
   const FPS_IDLE = 10;
   const FPS_ACTIVE = 30;
   const DRIFT_SPEED = 2; // multiplier on the field's temporal drift
@@ -71,14 +98,22 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
   const RIPPLE_CANVAS_GAIN = 0.5; // how much the wave lifts a cell's value
   const MAX_RIPPLES = 6;
 
+  // Skill islands
+  // islands are the brighter butter-to-peach cores of the field
+  const SKILL_LEVEL = 0.48;
+  const ISLAND_MIN_CELLS = 10; // smaller clumps don't count as islands
+  const ISLAND_MIN_FADE = 0.5; // cells this far into the edge dissolve are ignored
+  const ISLAND_MATCH = CELL * 4; // px a centroid may jump between frames and keep its identity
+  const LABEL_EASE = 8; // per-sec easing of the label toward its island's centre
+
   // [r, g, b, alpha] stops across the noise value range — soft pastels on cream
   const STOPS_LIGHT: [number, number, number, number][] = [
     [243, 240, 233, 0],
     [203, 218, 196, 0.4], // sage
     [217, 210, 239, 0.5], // lavender
-    [246, 217, 196, 0.52], // peach
     [242, 230, 188, 0.46], // butter
-    [216, 198, 224, 0.5], // soft mauve
+    [246, 217, 196, 0.52], // peach
+    [246, 217, 196, 0.85], // peach, emphasized — the island tops
   ];
 
   // after dark: the same hues pulled down to deep tints on near-black
@@ -86,9 +121,9 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
     [20, 20, 16, 0],
     [78, 101, 71, 0.34], // sage
     [88, 80, 132, 0.44], // lavender
-    [126, 88, 64, 0.4], // peach
     [120, 104, 58, 0.36], // butter
-    [104, 74, 110, 0.42], // soft mauve
+    [126, 88, 64, 0.4], // peach
+    [126, 88, 64, 0.72], // peach, emphasized — the island tops
   ];
 
   const stops = () =>
@@ -96,10 +131,16 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
 
   const smooth = (t: number) => t * t * (3 - 2 * t);
 
+  // where each stop sits on the value range: cool to warm, lavender through
+  // butter into peach, so island tops (values around 0.75 and up) deepen into
+  // emphasized peach instead of fading out on pale butter
+  const STOP_AT = [0, 0.2, 0.4, 0.52, 0.64, 0.8];
+
   function colorAt(v: number, S: [number, number, number, number][]): string {
-    const pos = Math.min(0.9999, Math.max(0, v)) * (S.length - 1);
-    const i = Math.floor(pos);
-    const t = pos - i;
+    const c = Math.min(STOP_AT[STOP_AT.length - 1], Math.max(0, v));
+    let i = 0;
+    while (i < STOP_AT.length - 2 && c > STOP_AT[i + 1]) i++;
+    const t = (c - STOP_AT[i]) / (STOP_AT[i + 1] - STOP_AT[i]);
     const a = S[i];
     const b = S[i + 1];
     const mix = (x: number, y: number) => x + (y - x) * t;
@@ -107,6 +148,19 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
   }
 
   type Ripple = { x: number; y: number; t0: number };
+
+  // an island being tracked across frames
+  type Island = { skill: string; x: number; y: number; size: number };
+  // one connected clump of island cells found this frame
+  type Clump = { x: number; y: number; size: number; owner: Island | null };
+
+  const shuffle = <T>(a: T[]) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
 
   function setup(canvas: HTMLCanvasElement) {
     if (canvas.dataset.ready) return;
@@ -175,22 +229,156 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
       if (ripples.length > MAX_RIPPLES) ripples.shift();
     });
 
-    // the four pillars on the hero band — waves originate here, not from
-    // random points: auto ripples cycle through them, and hovering one emits
-    // a wave. Hosts without pillars (the footer panel) fall back to random.
-    const pillars = Array.from(band.querySelectorAll<HTMLElement>('.band-tag'));
-    const emitFromEl = (el: HTMLElement) => {
-      const rect = canvas.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      if (r.width === 0) return false; // hidden (small screens) — caller falls back
-      ripples.push({
-        x: r.left - rect.left + r.width / 2,
-        y: r.top - rect.top + r.height / 2,
-        t0: performance.now() / 1000,
-      });
-      if (ripples.length > MAX_RIPPLES) ripples.shift();
-      return true;
+    // ---- skill islands -----------------------------------------------------
+    // every bright clump of cells the field grows is tracked across frames and
+    // carries one skill; the label only shows for the island under the pointer
+    const skills: string[] = canvas.dataset.skills ? JSON.parse(canvas.dataset.skills) : [];
+    const label = band.querySelector<HTMLElement>('[data-field-skill]');
+    const tracking = skills.length > 0 && !!label;
+
+    let islands: Island[] = [];
+    let clumps: Clump[] = [];
+    let mask = new Uint8Array(0); // 1 where a cell is part of an island this frame
+    let grid = new Int32Array(0); // clump index per cell, -1 for none
+
+    // shuffled deck: no skill repeats until the rest have been dealt, and a
+    // skill an island is still holding isn't dealt twice
+    let deck: string[] = [];
+    const deal = () => {
+      if (!deck.length) {
+        const held = new Set(islands.map((i) => i.skill));
+        deck = shuffle(skills.filter((s) => !held.has(s)));
+        if (!deck.length) deck = shuffle([...skills]);
+      }
+      return deck.pop()!;
     };
+
+    const findIslands = () => {
+      grid.fill(-1);
+      clumps = [];
+      const stack: number[] = [];
+      for (let i = 0; i < mask.length; i++) {
+        if (!mask[i] || grid[i] >= 0) continue;
+        const id = clumps.length;
+        grid[i] = id;
+        stack.push(i);
+        let sx = 0;
+        let sy = 0;
+        let n = 0;
+        while (stack.length) {
+          const j = stack.pop()!;
+          const x = j % cols;
+          const y = (j / cols) | 0;
+          sx += x;
+          sy += y;
+          n++;
+          if (x > 0 && mask[j - 1] && grid[j - 1] < 0) (grid[j - 1] = id), stack.push(j - 1);
+          if (x < cols - 1 && mask[j + 1] && grid[j + 1] < 0) (grid[j + 1] = id), stack.push(j + 1);
+          if (y > 0 && mask[j - cols] && grid[j - cols] < 0) (grid[j - cols] = id), stack.push(j - cols);
+          if (y < rows - 1 && mask[j + cols] && grid[j + cols] < 0) (grid[j + cols] = id), stack.push(j + cols);
+        }
+        clumps.push({ x: (sx / n + 0.5) * CELL, y: (sy / n + 0.5) * CELL, size: n, owner: null });
+      }
+
+      // carry identities over: biggest islands claim first, so on a merge the
+      // bigger one keeps its skill; on a split the other piece is dealt a new one
+      const next: Island[] = [];
+      for (const isl of islands.sort((a, b) => b.size - a.size)) {
+        const cx = Math.min(cols - 1, Math.max(0, Math.floor(isl.x / CELL)));
+        const cy = Math.min(rows - 1, Math.max(0, Math.floor(isl.y / CELL)));
+        let c: Clump | null = clumps[grid[cy * cols + cx]] ?? null;
+        if (!c || c.size < ISLAND_MIN_CELLS || c.owner) {
+          c = null;
+          let best = ISLAND_MATCH;
+          for (const k of clumps) {
+            if (k.size < ISLAND_MIN_CELLS || k.owner) continue;
+            const d = Math.hypot(k.x - isl.x, k.y - isl.y);
+            if (d < best) (best = d), (c = k);
+          }
+        }
+        if (!c) continue; // dissolved, or swallowed by a bigger island
+        c.owner = isl;
+        isl.x = c.x;
+        isl.y = c.y;
+        isl.size = c.size;
+        next.push(isl);
+      }
+      for (const c of clumps) {
+        if (c.size < ISLAND_MIN_CELLS || c.owner) continue;
+        c.owner = { skill: deal(), x: c.x, y: c.y, size: c.size };
+        next.push(c.owner);
+      }
+      islands = next;
+    };
+
+    // pointer in canvas px — null when it's off the band
+    let pointer: { x: number; y: number } | null = null;
+    const islandUnderPointer = () => {
+      if (!pointer) return null;
+      const cx = Math.floor(pointer.x / CELL);
+      const cy = Math.floor(pointer.y / CELL);
+      if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) return null;
+      return clumps[grid[cy * cols + cx]]?.owner ?? null;
+    };
+
+    let shown: Island | null = null;
+    let labelX = 0;
+    let labelY = 0;
+    let labelW = 0;
+    let labelH = 0;
+    // k = easing share toward the island this frame (1 snaps)
+    const updateLabel = (k: number) => {
+      if (!label) return;
+      const isl = islandUnderPointer();
+      if (!isl) {
+        label.classList.remove('is-on');
+        shown = null;
+        return;
+      }
+      if (isl !== shown) {
+        label.textContent = isl.skill;
+        labelW = label.offsetWidth;
+        labelH = label.offsetHeight;
+        if (!shown) k = 1; // appear on the island, glide only between islands
+        shown = isl;
+      }
+      labelX += (isl.x - labelX) * k;
+      labelY += (isl.y - labelY) * k;
+      const x = Math.min(canvas.width - labelW - 8, Math.max(8, labelX - labelW / 2));
+      const y = Math.min(canvas.height - labelH - 8, Math.max(8, labelY - labelH / 2));
+      label.style.transform = `translate(${x | 0}px, ${y | 0}px)`;
+      label.classList.add('is-on');
+    };
+
+    let touchClear = 0;
+    const setPointer = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    if (tracking) {
+      band.addEventListener('pointermove', (e) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType !== 'mouse') return;
+        setPointer(pe);
+        updateLabel(0);
+      });
+      band.addEventListener('pointerleave', () => {
+        pointer = null;
+        updateLabel(0);
+      });
+      // touch has no hover: a tap reads the island under the finger for a moment
+      band.addEventListener('pointerdown', (e) => {
+        const pe = e as PointerEvent;
+        if (pe.pointerType === 'mouse') return;
+        setPointer(pe);
+        updateLabel(1);
+        clearTimeout(touchClear);
+        touchClear = window.setTimeout(() => {
+          pointer = null;
+          updateLabel(0);
+        }, 2500);
+      });
+    }
 
     let cols = 0;
     let rows = 0;
@@ -220,6 +408,9 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
           let v = sample(cx / cols, cy / rows, t);
           const d = Math.hypot(px - boostX, py - boostY);
           if (d < boostR) v += BOOST_GAIN * swell * smooth(1 - d / boostR);
+          // islands are read before the ripple lifts the cells, so a passing
+          // wave doesn't fuse every island into one and reshuffle the skills
+          const calm = v - 0.18;
           if (live) v += waveAt(px, py, t) * RIPPLE_CANVAS_GAIN;
           v -= 0.18;
 
@@ -232,15 +423,21 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
             (canvas.height - py) / EDGE_FADE,
             1,
           );
-          ctx.globalAlpha = f < 1 ? smooth(Math.max(0, f)) : 1;
+          const fade = f < 1 ? smooth(Math.max(0, f)) : 1;
+          ctx.globalAlpha = fade;
 
           ctx.fillStyle = colorAt(v, S);
-          // island cells render at full size so neighbours touch and fuse
-          const size = v > ISLAND_LEVEL ? CELL : CELL - 1;
-          ctx.fillRect(cx * CELL, cy * CELL, size, size);
+          if (tracking) mask[cy * cols + cx] = calm > SKILL_LEVEL && fade >= ISLAND_MIN_FADE ? 1 : 0;
+          // edges snap to whole pixels so the fractional cell size stays crisp;
+          // a 1px gap draws the grid, and island cells drop it so neighbours fuse
+          const x0 = Math.round(cx * CELL);
+          const y0 = Math.round(cy * CELL);
+          const gap = v > ISLAND_LEVEL ? 0 : 1;
+          ctx.fillRect(x0, y0, Math.round((cx + 1) * CELL) - x0 - gap, Math.round((cy + 1) * CELL) - y0 - gap);
         }
       }
       ctx.globalAlpha = 1;
+      if (tracking) findIslands();
     };
 
     const resize = () => {
@@ -249,6 +446,9 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
       rows = Math.ceil(rect.height / CELL);
       canvas.width = rect.width;
       canvas.height = rect.height;
+      mask = new Uint8Array(cols * rows);
+      grid = new Int32Array(cols * rows);
+      islands = [];
       draw(performance.now() / 1000);
     };
     resize();
@@ -267,14 +467,8 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
     let visible = true;
     new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
 
-    // hover a pillar → wave from that pillar
-    pillars.forEach((p) => p.addEventListener('pointerenter', () => emitFromEl(p)));
-
-    // self-emitting ripples — cycle through the pillars (random point when the
-    // host has none, e.g. the footer panel, or the pillars are hidden)
-    let pillarIdx = 0;
+    // self-emitting ripples from random points
     const emitAuto = () => {
-      if (pillars.length && emitFromEl(pillars[pillarIdx++ % pillars.length])) return;
       ripples.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
@@ -288,10 +482,13 @@ const { noiseCols = 10, noiseRows = 5 } = Astro.props;
     }, AUTO_RIPPLE_FIRST);
 
     let last = 0;
+    let lastFrame = 0;
     const loop = (ms: number) => {
       requestAnimationFrame(loop);
       if (!visible) return;
       const t = ms / 1000;
+      if (tracking) updateLabel(Math.min(1, ((ms - lastFrame) / 1000) * LABEL_EASE));
+      lastFrame = ms;
       while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
       const fps = ripples.length ? FPS_ACTIVE : FPS_IDLE;
       if (ms - last < 1000 / fps) return;

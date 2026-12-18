@@ -1,133 +1,340 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import Button from './Button.astro';
 
 /**
- * Homepage work teaser — the "trailer".
- * Leads with the OUTCOME, not the title. Deliberately shallow: it teases a few
- * projects and links out to the case pages, but the deep storytelling lives in
- * the in-person presentation deck, not here.
+ * Homepage work teaser, in short form: one block per project with the few
+ * facts that matter. Problem (summary), the facts row (role, engagement,
+ * capabilities), and impact (outcome and a quote) only where the content
+ * has a real value. Nothing here is filled in when the data is missing.
+ * The deep story still lives on the case page or the presentation deck.
  */
 interface Props {
   projects: CollectionEntry<'projects'>[];
 }
 const { projects } = Astro.props;
-
-const name = (title: string) => title.split(' — ')[0];
 ---
 
 <ol class="teaser">
   {
-    projects.map((p, i) => (
-      <li>
-        <a class="teaser-row" href={p.data.deck ?? `/work/${p.id}`}>
-          <span class="teaser-cover">
-            {p.data.cover ? (
-              <Image src={p.data.cover} alt={name(p.data.title)} width={640} height={400} />
-            ) : (
-              /* hero shot pending — hold the slot rather than collapse the row */
-              <span class="teaser-empty grad-cover grid-bg" aria-hidden="true" />
+    projects.map((p) => {
+      const href = p.data.deck ?? `/work/${p.id}`;
+      const hasImpact = p.data.outcome || p.data.evidence || p.data.metrics.length || p.data.results.length;
+      // slider: the project's proof shots, or the cover alone when there are none
+      const slides = p.data.proof.length ? p.data.proof : [{ image: p.data.cover, label: undefined, caption: '' }];
+      return (
+        <li class="teaser-item" id={`work-${p.id}`}>
+          <div class="teaser-slider" data-teaser-slider>
+            <div class="teaser-track" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
+              {slides.map((sl, i) => (
+                <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
+                  {sl.image ? (
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={675} />
+                  ) : (
+                    /* screenshot pending: hold the slot rather than collapse it */
+                    <span class="teaser-empty" />
+                  )}
+                  {sl.label && <figcaption class="teaser-slide-label">{sl.label}</figcaption>}
+                </figure>
+              ))}
+            </div>
+            {slides.length > 1 && (
+              <div class="teaser-slider-nav">
+                <button type="button" class="teaser-arrow" data-dir="-1" aria-label="Previous screenshot">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <span class="teaser-count" data-count>1 / {slides.length}</span>
+                <button type="button" class="teaser-arrow" data-dir="1" aria-label="Next screenshot">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
             )}
-          </span>
-          <span class="teaser-text">
-            <span class="mono teaser-meta">
-              {p.data.client ? `${p.data.client} · ${p.data.type}` : `${p.data.type} · ${p.data.year}`}
-              {/* this row leaves for a deck, not a case page — say so before
-                  the click rather than after it */}
-              {p.data.deck && <span class="teaser-deck">Presentation</span>}
-            </span>
-            {/* the case-study title IS the hook — lead with it, and let the
-                outcome (where one is confirmed) sit under it as the payoff */}
-            <span class="teaser-outcome">{p.data.client ? p.data.title : (p.data.outcome ?? p.data.summary)}</span>
-            <span class="teaser-name">
-              {p.data.client ? (p.data.outcome ?? p.data.capabilities.join(' · ')) : name(p.data.title)}
-            </span>
-          </span>
-        </a>
-      </li>
-    ))
+          </div>
+
+          <h3 class="teaser-title">
+            <a href={href}>{p.data.title}</a>
+          </h3>
+
+          <dl class="teaser-facts">
+            <div>
+              <dt class="mono">Role</dt>
+              <dd>{p.data.role}</dd>
+            </div>
+            {p.data.engagement && (
+              <div>
+                <dt class="mono">Engagement</dt>
+                <dd>{p.data.engagement}</dd>
+              </div>
+            )}
+            <div>
+              <dt class="mono">Industry</dt>
+              <dd>{p.data.type}</dd>
+            </div>
+          </dl>
+
+          {p.data.context && (
+            <div class="teaser-block">
+              <h4 class="mono">Context</h4>
+              <p>{p.data.context}</p>
+            </div>
+          )}
+
+          <div class="teaser-block">
+            <h4 class="mono">Problem</h4>
+            <p>{p.data.summary}</p>
+          </div>
+
+          {hasImpact && (
+            <div class="teaser-block">
+              <h4 class="mono">Impact</h4>
+              {p.data.metrics.length > 0 && (
+                <dl class="teaser-metrics">
+                  {p.data.metrics.map((m) => (
+                    <div>
+                      <dt>{m.value}</dt>
+                      <dd>{m.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {p.data.outcome && !p.data.metrics.length && <p class="teaser-outcome">{p.data.outcome}</p>}
+              {p.data.results.length > 0 && (
+                <ul class="teaser-results">
+                  {p.data.results.map((r) => <li>{r}</li>)}
+                </ul>
+              )}
+              {p.data.evidence && (
+                <blockquote class="teaser-quote">
+                  <p>“{p.data.evidence.text}”</p>
+                  {p.data.evidence.attribution && <cite class="meta">{p.data.evidence.attribution}</cite>}
+                </blockquote>
+              )}
+            </div>
+          )}
+
+          <Button variant="ghost" href={href} class="teaser-link">
+            {p.data.deck ? 'View presentation' : 'Read case study'}
+          </Button>
+        </li>
+      );
+    })
   }
 </ol>
 
-<a class="link teaser-all" href="/work">All work</a>
+<script>
+  function initTeaserSliders() {
+    document.querySelectorAll<HTMLElement>('[data-teaser-slider]').forEach((slider) => {
+      if (slider.dataset.ready) return;
+      slider.dataset.ready = 'true';
+      const track = slider.querySelector<HTMLElement>('.teaser-track')!;
+      const count = slider.querySelector<HTMLElement>('[data-count]');
+      const total = track.children.length;
+      const index = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i: number) =>
+        track.scrollTo({ left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth, behavior: 'smooth' });
+      slider.querySelectorAll<HTMLButtonElement>('.teaser-arrow').forEach((b) =>
+        b.addEventListener('click', () => go(index() + Number(b.dataset.dir))),
+      );
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
+      });
+      track.addEventListener('scroll', () => { if (count) count.textContent = `${index() + 1} / ${total}`; }, { passive: true });
+    });
+  }
+  initTeaserSliders();
+  document.addEventListener('astro:page-load', initTeaserSliders);
+</script>
+
 
 <style>
   .teaser {
     list-style: none;
-  }
-  .teaser-row {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
-    align-items: center;
-    gap: 24px;
-    padding: 22px;
-    margin-inline: -22px;
-    border-radius: 12px;
-    transition: background 0.15s ease;
+    gap: 96px;
   }
-  .teaser-row:hover {
-    background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  .teaser-item {
+    display: grid;
+    gap: 20px;
+    scroll-margin-top: 80px;
   }
-  .teaser-cover {
-    display: block;
-    aspect-ratio: 16 / 10;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
+  .teaser-slider {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .teaser-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: 14px;
     background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   }
-  .teaser-cover img {
+  .teaser-track::-webkit-scrollbar {
+    display: none;
+  }
+  .teaser-track:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .teaser-slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .teaser-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
   }
-  .teaser-row:hover .teaser-cover img {
-    transform: scale(1.04);
+  .teaser-slide-label {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  .teaser-slider-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .teaser-arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .teaser-arrow:hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  .teaser-count {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
   }
   .teaser-empty {
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.55;
+    background: var(--color-sage);
   }
-  .teaser-text {
-    display: grid;
-    gap: 10px;
-  }
-  /* marks a row that opens a deck instead of a case page */
-  .teaser-deck {
-    color: var(--color-accent);
-  }
-  .teaser-deck::before {
-    content: " · ";
-    color: var(--color-muted);
-  }
-  .teaser-outcome {
-    font-size: clamp(16px, 1.9vw, 19px);
-    line-height: 1.35;
-    letter-spacing: -0.015em;
+  .teaser-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    letter-spacing: -0.02em;
+    line-height: var(--leading-heading);
     font-weight: 500;
     max-width: 40ch;
-    color: var(--color-ink);
   }
-  .teaser-name {
-    font-size: 13px;
-    color: var(--color-muted);
-    letter-spacing: -0.01em;
-  }
-  .teaser-all {
-    display: inline-block;
-    margin-top: 24px;
-    font-size: 14px;
+  .teaser-title a:hover {
     color: var(--color-accent);
   }
 
+  .teaser-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 4px 0;
+  }
+  .teaser-facts div {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  /* labels match the value under them */
+  .teaser-facts dt {
+    font-size: var(--text-body);
+  }
+  .teaser-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+
+  .teaser-block {
+    display: grid;
+    gap: 4px;
+    max-width: 62ch;
+  }
+  .teaser-block h4 {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--color-ink);
+  }
+  .teaser-block p {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+  .teaser-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 8px 0;
+  }
+  .teaser-metrics div {
+    display: grid;
+    gap: 4px;
+  }
+  .teaser-metrics dt {
+    font-size: var(--text-metric);
+    line-height: var(--leading-metric);
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .teaser-metrics dd {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-muted);
+  }
+  .teaser-results {
+    list-style: disc;
+    margin: 4px 0 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+  .teaser-results li::marker {
+    color: var(--color-muted);
+  }
+  .teaser-quote {
+    margin: 8px 0 0;
+    display: grid;
+    gap: 4px;
+  }
+  .teaser-quote cite {
+    font-style: normal;
+  }
+
+  .teaser-item :global(.teaser-link) {
+    justify-self: start;
+    margin-top: 4px;
+  }
+
   @media (max-width: 640px) {
-    .teaser-row {
+    .teaser {
+      gap: 64px;
+    }
+    .teaser-facts {
       grid-template-columns: 1fr;
       gap: 14px;
-      align-items: start;
     }
   }
 </style>

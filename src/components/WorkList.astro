@@ -6,15 +6,12 @@ interface Props {
 }
 const { projects } = Astro.props;
 
-// Pastel placeholders for thumbnails until real images land [replace].
-// Only the rotation index lives here — the gradients themselves are built from
-// the palette tokens in the stylesheet below, so they follow the theme.
-const GRAD_COUNT = 5;
+// Solid sage placeholders for thumbnails until real images land [replace].
 ---
 
 <div class="work-list">
   {
-    projects.map((p, i) => (
+    projects.map((p) => (
       <div class="work-row">
         <span class="mono row-year">{p.data.year}</span>
         <a class="row-title" href={`/work/${p.id}`}>{p.data.title.split(' — ')[0]}</a>
@@ -25,11 +22,7 @@ const GRAD_COUNT = 5;
         </div>
         <a class="row-thumbs" href={`/work/${p.id}`} tabindex="-1" aria-hidden="true">
           {[0, 1, 2].map((j) => (
-            <span
-              class="thumb"
-              data-grad={(i + j) % GRAD_COUNT}
-              style={`opacity:${1 - j * 0.18}`}
-            />
+            <span class="thumb" style={`opacity:${1 - j * 0.18}`} />
           ))}
         </a>
       </div>
@@ -59,7 +52,7 @@ const GRAD_COUNT = 5;
     color: var(--color-muted);
   }
   .row-title {
-    font-size: 15px;
+    font-size: var(--text-body);
     font-weight: 500;
     letter-spacing: -0.01em;
     transition: color 0.15s ease;
@@ -81,26 +74,8 @@ const GRAD_COUNT = 5;
     height: 42px;
     border-radius: 6px;
     border: 1px solid var(--color-line);
+    background: var(--color-sage);
     transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
-  }
-
-  /* Placeholder pastels, mixed from the palette tokens rather than hardcoded.
-     The tokens already carry deep-tint dark values, so these follow the theme
-     on their own — no post-hoc brightness correction needed. */
-  .thumb[data-grad='0'] {
-    background: linear-gradient(150deg, var(--color-sage), var(--color-lavender));
-  }
-  .thumb[data-grad='1'] {
-    background: linear-gradient(150deg, var(--color-peach), var(--color-butter));
-  }
-  .thumb[data-grad='2'] {
-    background: linear-gradient(150deg, var(--color-lavender), var(--color-peach));
-  }
-  .thumb[data-grad='3'] {
-    background: linear-gradient(150deg, var(--color-sage), var(--color-butter));
-  }
-  .thumb[data-grad='4'] {
-    background: linear-gradient(150deg, var(--color-butter), var(--color-lavender));
   }
   .work-row:hover .thumb {
     transform: translateY(-2px);
