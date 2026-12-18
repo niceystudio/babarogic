@@ -94,7 +94,7 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
 <div class="practice" data-practice-root data-user={GITHUB_USER}>
   <header class="practice-head">
     <div class="practice-statement">
-      <h3>Designing in the medium,<br />not around it.</h3>
+      <h3>Designing in the medium, not around it.</h3>
     </div>
   </header>
 
@@ -143,7 +143,7 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
 
   .practice-head {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(180px, 0.75fr);
+    grid-template-columns: 1fr;
     gap: 40px;
     align-items: end;
     padding-bottom: 52px;
@@ -155,7 +155,6 @@ const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numer
   }
 
   .practice-statement h3 {
-    max-width: 16ch;
     font-size: var(--text-heading);
     line-height: var(--leading-heading);
     letter-spacing: -0.02em;

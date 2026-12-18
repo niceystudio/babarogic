@@ -5,7 +5,6 @@ import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
-import ContributionGraph from '../components/ContributionGraph.astro';
 import SectionNav from '../components/SectionNav.astro';
 
 // The four projects shown on the homepage, in this order.
@@ -22,7 +21,6 @@ const sections = [
   },
   { id: 'capabilities', label: 'What I can help with' },
   { id: 'experience', label: "Where I've worked" },
-  { id: 'activity', label: 'Activity' },
 ];
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
@@ -128,11 +126,6 @@ const skills = [
     <a class="link exp-link" href="https://linkedin.com/in/babarogic" target="_blank" rel="noopener">
       View full experience on LinkedIn
     </a>
-  </Section>
-
-  <!-- 04 / Activity — live coding practice, expressed as a weekly making rhythm -->
-  <Section id="activity" label="activity">
-    <ContributionGraph />
   </Section>
 </BaseLayout>
 
