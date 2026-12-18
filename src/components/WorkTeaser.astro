@@ -33,7 +33,7 @@ const { projects } = Astro.props;
                     <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={675} />
                   ) : (
                     /* screenshot pending: hold the slot rather than collapse it */
-                    <span class="teaser-empty grad-cover grid-bg" />
+                    <span class="teaser-empty" />
                   )}
                   {sl.label && <figcaption class="teaser-slide-label">{sl.label}</figcaption>}
                 </figure>
@@ -227,7 +227,7 @@ const { projects } = Astro.props;
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0.55;
+    background: var(--color-sage);
   }
   .teaser-title {
     margin: 0;

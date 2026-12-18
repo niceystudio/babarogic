@@ -95,7 +95,7 @@ const hasLabels = items.some((it) => it.label);
               draggable="false"
             />
           ) : (
-            <span class="slide-pending grad-cover grid-bg">
+            <span class="slide-pending">
               <span class="mono">{it.pending ?? 'image pending'}</span>
             </span>
           )}
@@ -132,7 +132,7 @@ const hasLabels = items.some((it) => it.label);
 
     <figure class="zoom-figure">
       <img class="zoom-img" data-zoom-img alt="" hidden />
-      <div class="zoom-pending grad-cover grid-bg" data-zoom-pending hidden>
+      <div class="zoom-pending" data-zoom-pending hidden>
         <span class="mono" data-zoom-pending-name></span>
       </div>
       <figcaption class="zoom-caption">
@@ -272,6 +272,7 @@ const hasLabels = items.some((it) => it.label);
     justify-content: center;
     width: 100%;
     height: 100%;
+    background: var(--color-sage);
   }
   .slide-pending .mono {
     color: color-mix(in srgb, var(--color-ink) 55%, transparent);
@@ -390,6 +391,7 @@ const hasLabels = items.some((it) => it.label);
     align-items: center;
     justify-content: center;
     border-radius: 8px;
+    background: var(--color-sage);
   }
   .zoom-caption {
     display: flex;
