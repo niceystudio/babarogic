@@ -69,6 +69,11 @@ Useful ones:
 
 - `order` — controls sort position. The homepage shows the **first 4**.
 - `draft: true` — hides it everywhere without deleting it.
+
+The current public selection is QBench status workflows, QBench design system,
+Everbreed, and FLYR Hospitality, in that order. Everbreed is a starter page awaiting
+the full case study. Clerky, Finiti Legal, Fintelli, and Omnisafe are archived with
+`draft: true`; their source content stays available for future use.
 - `outcome` — the short, result-first hook line on the homepage.
 - `evidence` — a real quote or a real metric. Never both, never invented; leave it out until you have one.
 - `proof` — image + caption blocks, shown as a draggable horizontal rail. Keep it to 4; that's a house rule, not something the schema enforces. A block can have a caption before its image exists and renders as a labelled placeholder — but **never ship a caption without its image** behind it.

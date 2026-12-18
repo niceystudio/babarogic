@@ -15,7 +15,7 @@ import { interview } from '../../deck/interview';
 import { CAL_URL, EMAIL } from '../../consts';
 import Button from '../../components/Button.astro';
 
-const projects = await getCollection('projects');
+const projects = await getCollection('projects', ({ data }) => !data.draft);
 const byId = new Map(projects.map((p) => [p.id, p]));
 
 const featured = interview.featured
