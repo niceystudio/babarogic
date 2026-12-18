@@ -44,6 +44,17 @@ const projects = defineCollection({
           attribution: z.string().optional(),
         })
         .optional(),
+      /** Case page rail: several attributed quotes, shown as a slideshow.
+          When set, it replaces `evidence` on the case page only; the
+          homepage teaser keeps `evidence`. Real quotes only. */
+      quotes: z
+        .array(
+          z.object({
+            text: z.string(),
+            attribution: z.string().optional(),
+          }),
+        )
+        .default([]),
 
       cover: image().optional(),
       /**

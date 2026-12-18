@@ -37,6 +37,7 @@ const tagRow = data.capabilities.length
 
 // Proof blocks are the case-study slot; a legacy flat gallery folds into the
 // same draggable track so nothing renders as a stacked grid anymore.
+const railQuotes = data.quotes.length ? data.quotes : data.evidence ? [data.evidence] : [];
 const proofItems = data.proof.length
   ? data.proof
   : data.gallery.map((image) => ({ image, caption: '', label: undefined, pending: undefined }));
@@ -106,15 +107,26 @@ const workLd = {
         }
 
         {
-          data.evidence && (
-            <div class="rail-block">
+          railQuotes.length > 0 && (
+            <div class="rail-block" data-quotes>
               <span class="mono">Evidence</span>
-              <blockquote class="rail-quote">
-                <p>
-                  <span class="rail-quote-hl">“{data.evidence.text}”</span>
-                </p>
-                {data.evidence.attribution && <cite class="mono">{data.evidence.attribution}</cite>}
-              </blockquote>
+              <div class="rail-quotes">
+                {railQuotes.map((q, i) => (
+                  <blockquote class="rail-quote" data-quote hidden={i > 0}>
+                    <p>
+                      <span class="rail-quote-hl">“{q.text}”</span>
+                    </p>
+                    {q.attribution && <cite class="mono">{q.attribution}</cite>}
+                  </blockquote>
+                ))}
+              </div>
+              {railQuotes.length > 1 && (
+                <div class="rail-quote-nav">
+                  <button type="button" class="mono" data-quote-prev aria-label="Previous quote">←</button>
+                  <span class="mono" data-quote-count>1 / {railQuotes.length}</span>
+                  <button type="button" class="mono" data-quote-next aria-label="Next quote">→</button>
+                </div>
+              )}
             </div>
           )
         }
@@ -127,7 +139,7 @@ const workLd = {
         <div class:list={['cover', { 'cover-pending': !data.cover }]}>
           {
             data.cover ? (
-              <Image src={data.cover} alt={data.title} width={1600} height={900} class="cover-img" />
+              <Image src={data.cover} alt={data.title} width={1600} height={1000} class="cover-img" />
             ) : (
               <span class="mono cover-note">[ cover image — replace ]</span>
             )
@@ -238,6 +250,28 @@ const workLd = {
   .rail-quote cite {
     font-style: normal;
   }
+  .rail-quote[hidden] {
+    display: none;
+  }
+  .rail-quote-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    color: var(--color-muted);
+  }
+  .rail-quote-nav button {
+    background: none;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-ink);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+  .rail-quote-nav button:hover {
+    border-color: var(--color-ink-2);
+  }
 
   /* ---- the document column ---- */
   .doc {
@@ -261,7 +295,7 @@ const workLd = {
 
   .cover {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     border-radius: 12px;
     overflow: hidden;
     margin: 36px 0 0;
@@ -320,6 +354,13 @@ const workLd = {
   .prose :global(strong) {
     font-weight: 500;
   }
+  .prose :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 24px 0;
+  }
 
   .next {
     display: grid;
@@ -360,3 +401,20 @@ const workLd = {
     }
   }
 </style>
+
+<script>
+  // Rail quote slideshow: one quote visible, arrows step through, wraps around.
+  for (const block of document.querySelectorAll<HTMLElement>('[data-quotes]')) {
+    const quotes = [...block.querySelectorAll<HTMLElement>('[data-quote]')];
+    const count = block.querySelector('[data-quote-count]');
+    if (quotes.length < 2) continue;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + quotes.length) % quotes.length;
+      quotes.forEach((q, k) => (q.hidden = k !== i));
+      if (count) count.textContent = `${i + 1} / ${quotes.length}`;
+    };
+    block.querySelector('[data-quote-prev]')?.addEventListener('click', () => show(i - 1));
+    block.querySelector('[data-quote-next]')?.addEventListener('click', () => show(i + 1));
+  }
+</script>
