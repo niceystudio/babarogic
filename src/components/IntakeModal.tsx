@@ -24,7 +24,7 @@ const CONFIGURED = !FORM_ENDPOINT.includes('REPLACE');
 type Choice = { key: string; options: string[] };
 
 const PROJECT_TYPES = [
-  '0→1 product design',
+  'Product design',
   'Design system',
   'Product audit / UX review',
   'Ongoing design partner',
