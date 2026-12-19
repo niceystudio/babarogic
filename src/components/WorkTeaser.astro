@@ -34,8 +34,9 @@ const yearsOnly = (span: string) => {
     projects.map((p) => {
       const href = p.data.deck ?? `/work/${p.id}`;
       const hasImpact = p.data.outcome || p.data.evidence || p.data.metrics.length || p.data.results.length;
-      // slider: the project's proof shots, or the cover alone when there are none
-      const slides = p.data.proof.length ? p.data.proof : [{ image: p.data.cover, label: undefined, caption: '' }];
+      // slider: the cover first (when there is one), then the project's proof shots
+      const coverSlide = { image: p.data.cover, label: undefined, caption: '' };
+      const slides = p.data.proof.length ? (p.data.cover ? [coverSlide, ...p.data.proof] : p.data.proof) : [coverSlide];
       return (
         <li class="teaser-item" id={`work-${p.id}`}>
           <div class="teaser-slider" data-teaser-slider>
