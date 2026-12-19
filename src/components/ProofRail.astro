@@ -33,7 +33,7 @@ const { items, label = 'proof', title = 'Proof' } = Astro.props;
 const zoomed = await Promise.all(
   items.map((it) =>
     it.image
-      ? getImage({ src: it.image, width: Math.min(2200, it.image.width), format: 'webp' })
+      ? getImage({ src: it.image, width: Math.min(3200, it.image.width), format: 'webp' })
       : null,
   ),
 );

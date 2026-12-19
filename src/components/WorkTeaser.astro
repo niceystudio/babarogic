@@ -48,7 +48,7 @@ const yearsOnly = (span: string) => {
               {slides.map((sl, i) => (
                 <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
                   {sl.image ? (
-                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} />
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} densities={[1, 2]} />
                   ) : (
                     /* screenshot pending: hold the slot rather than collapse it */
                     <span class="teaser-empty" />
