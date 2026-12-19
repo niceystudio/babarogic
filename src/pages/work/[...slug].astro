@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import logo from '../../assets/brand/babarogic-logo.png';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProofRail from '../../components/ProofRail.astro';
@@ -8,6 +8,7 @@ import Icon from '../../components/Icon.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import CaseQuotes from '../../components/CaseQuotes.astro';
 import CaseAside from '../../components/CaseAside.astro';
+import ImageLightbox from '../../components/ImageLightbox.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -54,6 +55,9 @@ const proofItems = data.proof.length
   ? data.proof
   : data.gallery.map((image) => ({ image, caption: '', label: undefined, pending: undefined }));
 
+// Full-size cover for the lightbox (the source is exported at 2x).
+const coverFull = data.cover ? await getImage({ src: data.cover, width: data.cover.width, format: 'webp' }) : null;
+
 const workLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -78,7 +82,7 @@ const workLd = {
     <div class:list={['cover', { 'cover-pending': !data.cover }]} id="overview">
       {
         data.cover ? (
-          <Image src={data.cover} alt={data.title} width={1600} height={1000} class="cover-img" />
+          <Image src={data.cover} alt={data.title} width={800} height={500} densities={[1, 2]} class="cover-img" data-lightbox data-full={coverFull?.src} />
         ) : (
           <Image src={logo} alt="" width={160} height={157} class="cover-logo" />
         )
@@ -128,6 +132,7 @@ const workLd = {
       <span class="next-title">{next.data.title}</span>
     </a>
   </article>
+  <ImageLightbox />
 </BaseLayout>
 
 <style>

@@ -1,0 +1,100 @@
+---
+/**
+ * One shared lightbox for single images on a page. Any <img data-lightbox>
+ * (plus every image inside `.prose`) opens full size on click, with an X in
+ * the top right corner. Esc and a click on the backdrop also close it.
+ * `data-full` on the image overrides the source shown, else currentSrc.
+ * ProofRail keeps its own viewer, since that one steps through a set.
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" data-lightbox-dialog aria-label="Image viewer">
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close image">
+    <Icon name="x" size={14} />
+  </button>
+  <img class="lightbox-img" data-lightbox-img alt="" />
+</dialog>
+
+<style>
+  .lightbox {
+    width: min(1400px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    padding: 14px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 14px;
+    background: var(--color-page);
+    overflow: visible;
+  }
+  .lightbox::backdrop {
+    background: color-mix(in srgb, #0c0b08 72%, transparent);
+    backdrop-filter: blur(2px);
+  }
+  .lightbox-img {
+    display: block;
+    width: 100%;
+    max-height: calc(100vh - 64px);
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: color-mix(in srgb, var(--color-page) 88%, transparent);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .lightbox-close:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  :global([data-lightbox]),
+  :global(.prose img) {
+    cursor: zoom-in;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox {
+      padding: 12px;
+    }
+    .lightbox-close {
+      top: 20px;
+      right: 20px;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+  if (dialog) {
+    const view = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+    const close = () => dialog.close();
+
+    document.querySelectorAll<HTMLImageElement>('img[data-lightbox], .prose img').forEach((img) => {
+      img.addEventListener('click', () => {
+        view.src = img.dataset.full || img.currentSrc || img.src;
+        view.alt = img.alt;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-lightbox-close]')!.addEventListener('click', close);
+    // a click outside the panel lands on the dialog itself (the backdrop)
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+    dialog.addEventListener('close', () => view.removeAttribute('src'));
+  }
+</script>
