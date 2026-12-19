@@ -8,7 +8,7 @@ import WorkTeaser from '../components/WorkTeaser.astro';
 import SectionNav from '../components/SectionNav.astro';
 
 // The four projects shown on the homepage, in this order.
-const featured = ['flyr-hospitality', 'qbench-design-system', 'finiti-legal', 'clerky-design-system'];
+const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal', 'clerky-design-system'];
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))

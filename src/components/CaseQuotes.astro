@@ -1,0 +1,109 @@
+---
+/* Attributed quotes on a case page. One quote shows at a time; with more
+   than one, arrows step through and wrap around. Real quotes only. */
+interface Quote {
+  text: string;
+  attribution?: string;
+}
+interface Props {
+  items?: Quote[];
+}
+const { items = [] } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div class="case-quotes" data-quotes>
+      {items.map((q, i) => (
+        <blockquote class="case-quote" data-quote hidden={i > 0}>
+          <p>
+            <span class="case-quote-hl">“{q.text}”</span>
+          </p>
+          {q.attribution && <cite class="mono">{q.attribution}</cite>}
+        </blockquote>
+      ))}
+      {items.length > 1 && (
+        <div class="case-quote-nav">
+          <button type="button" class="mono" data-quote-prev aria-label="Previous quote">←</button>
+          <span class="mono" data-quote-count>1 / {items.length}</span>
+          <button type="button" class="mono" data-quote-next aria-label="Next quote">→</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .case-quotes {
+    display: grid;
+    gap: 10px;
+    margin: 32px 0;
+  }
+  /* marker-highlighted text (the site's selection sage), not a border-left
+     blockquote: evidence reads as a line someone marked. */
+  .case-quotes .case-quote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 10px;
+    font-style: normal;
+  }
+  .case-quotes .case-quote[hidden] {
+    display: none;
+  }
+  .case-quotes .case-quote p {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .case-quote-hl {
+    background: color-mix(in srgb, var(--color-sage) 60%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 2px 5px;
+    margin-left: -5px;
+  }
+  .case-quote cite {
+    font-style: normal;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  .case-quote-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+    color: var(--color-muted);
+  }
+  .case-quote-nav button {
+    background: none;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-ink);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+  .case-quote-nav button:hover {
+    border-color: var(--color-ink-2);
+  }
+</style>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>('[data-quotes]')) {
+    const quotes = [...block.querySelectorAll<HTMLElement>('[data-quote]')];
+    const count = block.querySelector('[data-quote-count]');
+    if (quotes.length < 2) continue;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + quotes.length) % quotes.length;
+      quotes.forEach((q, k) => (q.hidden = k !== i));
+      if (count) count.textContent = `${i + 1} / ${quotes.length}`;
+    };
+    block.querySelector('[data-quote-prev]')?.addEventListener('click', () => show(i - 1));
+    block.querySelector('[data-quote-next]')?.addEventListener('click', () => show(i + 1));
+  }
+</script>

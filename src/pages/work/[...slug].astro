@@ -1,9 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
+import logo from '../../assets/brand/babarogic-logo.png';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProofRail from '../../components/ProofRail.astro';
 import Icon from '../../components/Icon.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import CaseQuotes from '../../components/CaseQuotes.astro';
+import CaseAside from '../../components/CaseAside.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -17,15 +21,21 @@ export async function getStaticPaths() {
 
 const { project, next } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 
-// The dossier rail — everything a screener needs, always on screen.
-const meta = [
+// Facts row under the title, same shape as the homepage teaser.
+const facts: { k: string; v: string; href?: string; sub?: string; lines?: string[] }[] = [
+  ...(data.client ? [{ k: 'Company', v: data.client, href: data.externalLink }] : []),
   { k: 'Role', v: data.role },
-  { k: 'Engagement', v: data.engagement ?? String(data.year) },
-  { k: 'Team', v: data.team },
-  { k: 'Platform', v: data.platform },
-].filter((m) => m.v);
+  // one role per line: the team field is a comma-separated list
+  ...(data.team ? [{ k: 'Team', v: data.team, lines: data.team.split(',').map((r) => r.trim()) }] : []),
+];
+
+// Contents list outside the sheet, built from the page's own h2 headings.
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
+];
 
 // Capabilities are the case-study slot; `tools` is the older field. Whichever
 // exists gets the same tag row.
@@ -37,6 +47,8 @@ const tagRow = data.capabilities.length
 
 // Proof blocks are the case-study slot; a legacy flat gallery folds into the
 // same draggable track so nothing renders as a stacked grid anymore.
+// A case study can place <Quotes /> in its own text; otherwise they follow it.
+const quotesInBody = (project.body ?? '').includes('<Quotes');
 const railQuotes = data.quotes.length ? data.quotes : data.evidence ? [data.evidence] : [];
 const proofItems = data.proof.length
   ? data.proof
@@ -53,244 +65,143 @@ const workLd = {
 };
 ---
 
-<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article">
+<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article" showHeader={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
+  <SectionNav items={sections} />
   <article class="case wrap">
-    <div class="case-grid">
-      <aside class="rail">
-        <div class="rail-block">
-          <a href="/#work" class="link back mono">All work</a>
-        </div>
+    <a href="/" class="link link-icon back">
+      <Icon name="arrow-left" size={14} />Home
+    </a>
+    <p class="doc-type">{data.type}</p>
+    <h1 class="doc-title">{data.title}</h1>
 
-        <div class="rail-block">
-          <span class="mono">Client</span>
-          {
-            data.client && data.externalLink && (
-              <a class="link link-icon rail-client" href={data.externalLink} target="_blank" rel="noopener">
-                {data.client}<Icon name="arrow-up-right" size={14} />
-              </a>
-            )
-          }
-          {data.client && !data.externalLink && <span class="rail-client">{data.client}</span>}
-          <span class="rail-type">{data.type}</span>
-        </div>
-
-        {
-          meta.map((m) => (
-            <div class="rail-block">
-              <span class="mono">{m.k}</span>
-              <span class="rail-val">{m.v}</span>
-            </div>
-          ))
-        }
-
-        {
-          tagRow && (
-            <div class="rail-block">
-              <span class="mono">{tagRow.k}</span>
-              <div class="rail-tags">
-                {tagRow.v.map((t) => (
-                  <span class="tag">{t}</span>
-                ))}
-              </div>
-            </div>
-          )
-        }
-
-        {
-          data.outcome && (
-            <div class="rail-block">
-              <span class="mono">Outcome</span>
-              <p class="rail-outcome">{data.outcome}</p>
-            </div>
-          )
-        }
-
-        {
-          railQuotes.length > 0 && (
-            <div class="rail-block" data-quotes>
-              <span class="mono">Evidence</span>
-              <div class="rail-quotes">
-                {railQuotes.map((q, i) => (
-                  <blockquote class="rail-quote" data-quote hidden={i > 0}>
-                    <p>
-                      <span class="rail-quote-hl">“{q.text}”</span>
-                    </p>
-                    {q.attribution && <cite class="mono">{q.attribution}</cite>}
-                  </blockquote>
-                ))}
-              </div>
-              {railQuotes.length > 1 && (
-                <div class="rail-quote-nav">
-                  <button type="button" class="mono" data-quote-prev aria-label="Previous quote">←</button>
-                  <span class="mono" data-quote-count>1 / {railQuotes.length}</span>
-                  <button type="button" class="mono" data-quote-next aria-label="Next quote">→</button>
-                </div>
-              )}
-            </div>
-          )
-        }
-      </aside>
-
-      <div class="doc">
-        <h1 class="doc-title">{data.title}</h1>
-        <p class="doc-summary">{data.summary}</p>
-
-        <div class:list={['cover', { 'cover-pending': !data.cover }]}>
-          {
-            data.cover ? (
-              <Image src={data.cover} alt={data.title} width={1600} height={1000} class="cover-img" />
-            ) : (
-              <span class="mono cover-note">[ cover image — replace ]</span>
-            )
-          }
-        </div>
-
-        <div class="prose">
-          <Content />
-        </div>
-
-        {proofItems.length > 0 && <ProofRail items={proofItems} />}
-
-        <a href={`/work/${next.id}`} class="next">
-          <span class="mono">Next project</span>
-          <span class="next-title">{next.data.title}</span>
-        </a>
-      </div>
+    <div class:list={['cover', { 'cover-pending': !data.cover }]} id="overview">
+      {
+        data.cover ? (
+          <Image src={data.cover} alt={data.title} width={1600} height={1000} class="cover-img" />
+        ) : (
+          <Image src={logo} alt="" width={160} height={157} class="cover-logo" />
+        )
+      }
     </div>
+
+    <dl class="facts">
+      {facts.map((m) => (
+        <div>
+          <dt class="mono">{m.k}</dt>
+          <dd>
+            {m.lines ? (
+              m.lines.map((l) => <span class="facts-line">{l}</span>)
+            ) : m.href ? (
+              <a class="link link-icon" href={m.href} target="_blank" rel="noopener">{m.v}<Icon name="arrow-up-right" size={14} /></a>
+            ) : (
+              m.v
+            )}
+            {m.sub && <span class="facts-sub">{m.sub}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="prose">
+      <Content components={{ Quotes: CaseQuotes, Aside: CaseAside }} />
+      {!quotesInBody && <CaseQuotes items={railQuotes} />}
+    </div>
+
+    {
+      tagRow && (
+        <div class="capabilities">
+          <span class="mono">{tagRow.k}</span>
+          <div class="tags">
+            {tagRow.v.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    {proofItems.length > 0 && <ProofRail items={proofItems} />}
+
+    <a href={`/work/${next.id}`} class="next">
+      <span class="mono">Next project</span>
+      <span class="next-title">{next.data.title}</span>
+    </a>
   </article>
 </BaseLayout>
 
 <style>
   .case {
+    max-width: 800px;
+    margin-inline: auto;
     padding-top: 48px;
     padding-bottom: 32px;
   }
 
-  .case-grid {
+  .facts {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
-    gap: 40px clamp(40px, 6vw, 88px);
-    align-items: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 32px 0 0;
   }
-
-  /* ---- the dossier rail ---- */
-  .rail {
-    position: sticky;
-    top: 32px;
+  .facts div {
     display: grid;
+    gap: 4px;
+    align-content: start;
   }
-  .rail-block {
-    display: grid;
-    gap: 8px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .rail-block:first-child {
-    padding-top: 0;
-  }
-  .rail-block:last-child {
-    border-bottom: 0;
-  }
-  .back {
-    justify-self: start;
-    color: var(--color-muted);
-  }
-  .rail-client {
-    justify-self: start;
+  .facts dt {
     font-size: var(--text-body);
-    color: var(--color-ink);
   }
-  a.rail-client:hover {
-    color: var(--color-accent);
-  }
-  .rail-type {
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-  .rail-val {
+  .facts dd {
+    margin: 0;
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    color: var(--color-ink);
+    color: var(--color-ink-2);
   }
-  .rail-tags {
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
-  .rail-outcome {
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: -0.015em;
-    color: var(--color-ink);
-    margin: 0;
+  .facts-line {
+    display: block;
   }
-  /* card slot 6 — an attributed quote or a real number, never a filler line.
-     Set as marker-highlighted text (the site's selection sage), not a
-     border-left blockquote: evidence reads as a line someone marked. */
-  .rail-quote {
-    margin: 0;
-    display: grid;
-    gap: 10px;
-  }
-  .rail-quote p {
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
-    letter-spacing: -0.01em;
-    color: var(--color-ink);
-    margin: 0;
-  }
-  .rail-quote-hl {
-    background: color-mix(in srgb, var(--color-sage) 60%, transparent);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    padding: 2px 5px;
-    margin-left: -5px;
-  }
-  .rail-quote cite {
-    font-style: normal;
-  }
-  .rail-quote[hidden] {
-    display: none;
-  }
-  .rail-quote-nav {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 14px;
+  .facts-sub {
+    display: block;
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
-  .rail-quote-nav button {
-    background: none;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    color: var(--color-ink);
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
+  .capabilities {
+    display: grid;
+    gap: 10px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
   }
-  .rail-quote-nav button:hover {
-    border-color: var(--color-ink-2);
-  }
-
   /* ---- the document column ---- */
-  .doc {
-    min-width: 0;
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 32px;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  .back:hover {
+    color: var(--color-ink);
+  }
+  .doc-type {
+    margin: 0 0 12px;
+    font-size: var(--text-small);
+    color: var(--color-muted);
   }
   .doc-title {
     font-size: var(--text-heading);
     letter-spacing: -0.025em;
     line-height: var(--leading-heading);
-    text-wrap: balance;
-    max-width: 22ch;
-    margin: 0;
-  }
-  .doc-summary {
-    font-size: var(--text-body);
-    color: var(--color-ink-2);
-    line-height: var(--leading-body);
-    margin: 20px 0 0;
-    max-width: 58ch;
+    max-width: 40ch;
+    text-wrap: pretty;
+    margin: 0 0 40px;
   }
 
   .cover {
@@ -298,7 +209,8 @@ const workLd = {
     aspect-ratio: 16 / 10;
     border-radius: 12px;
     overflow: hidden;
-    margin: 36px 0 0;
+    margin: 0;
+    scroll-margin-top: 80px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -311,8 +223,9 @@ const workLd = {
     height: 100%;
     object-fit: cover;
   }
-  .cover-note {
-    color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  .cover-logo {
+    width: 80px;
+    height: auto;
   }
 
   .prose {
@@ -322,9 +235,9 @@ const workLd = {
     font-size: var(--text-body);
     line-height: var(--leading-body);
     color: var(--color-ink);
-    max-width: 62ch;
   }
   .prose :global(h2) {
+    scroll-margin-top: 80px;
     font-size: var(--text-body);
     font-family: var(--font-sans);
     color: var(--color-ink);
@@ -378,43 +291,11 @@ const workLd = {
     color: var(--color-accent);
   }
 
-  /* ---- collapse: rail folds above the document ---- */
-  @media (max-width: 900px) {
-    .case-grid {
+  @media (max-width: 640px) {
+    .facts {
       grid-template-columns: 1fr;
-    }
-    .rail {
-      position: static;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 32px;
-    }
-    .rail-block:first-child {
-      grid-column: 1 / -1;
-    }
-    .rail-block:last-child {
-      border-bottom: 1px solid var(--color-line);
-    }
-  }
-  @media (max-width: 560px) {
-    .rail {
-      grid-template-columns: 1fr;
+      gap: 14px;
     }
   }
 </style>
 
-<script>
-  // Rail quote slideshow: one quote visible, arrows step through, wraps around.
-  for (const block of document.querySelectorAll<HTMLElement>('[data-quotes]')) {
-    const quotes = [...block.querySelectorAll<HTMLElement>('[data-quote]')];
-    const count = block.querySelector('[data-quote-count]');
-    if (quotes.length < 2) continue;
-    let i = 0;
-    const show = (n: number) => {
-      i = (n + quotes.length) % quotes.length;
-      quotes.forEach((q, k) => (q.hidden = k !== i));
-      if (count) count.textContent = `${i + 1} / ${quotes.length}`;
-    };
-    block.querySelector('[data-quote-prev]')?.addEventListener('click', () => show(i - 1));
-    block.querySelector('[data-quote-next]')?.addEventListener('click', () => show(i + 1));
-  }
-</script>

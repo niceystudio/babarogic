@@ -43,7 +43,7 @@ const yearsOnly = (span: string) => {
               {slides.map((sl, i) => (
                 <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
                   {sl.image ? (
-                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={675} />
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} />
                   ) : (
                     /* screenshot pending: hold the slot rather than collapse it */
                     <span class="teaser-empty" />
@@ -65,25 +65,12 @@ const yearsOnly = (span: string) => {
             )}
           </div>
 
+          <p class="teaser-type">{p.data.type}</p>
           <h3 class="teaser-title">
             <a href={href}>{p.data.title}</a>
           </h3>
 
           <dl class="teaser-facts">
-            <div>
-              <dt class="mono">Role</dt>
-              <dd>{p.data.role}</dd>
-            </div>
-            {p.data.engagement && (
-              <div>
-                <dt class="mono">Engagement</dt>
-                <dd>{yearsOnly(p.data.engagement)}</dd>
-              </div>
-            )}
-            <div>
-              <dt class="mono">Industry</dt>
-              <dd>{p.data.type}</dd>
-            </div>
             {p.data.client && (
               <div>
                 <dt class="mono">Company</dt>
@@ -94,6 +81,22 @@ const yearsOnly = (span: string) => {
                     p.data.client
                   )}
                 </dd>
+              </div>
+            )}
+            <div>
+              <dt class="mono">Role</dt>
+              <dd>{p.data.role}</dd>
+            </div>
+            {p.data.team && (
+              <div>
+                <dt class="mono">Team</dt>
+                <dd>{p.data.team.split(',').map((r) => <span class="teaser-line">{r.trim()}</span>)}</dd>
+              </div>
+            )}
+            {p.data.engagement && (
+              <div>
+                <dt class="mono">Engagement</dt>
+                <dd>{yearsOnly(p.data.engagement)}</dd>
               </div>
             )}
           </dl>
@@ -208,7 +211,7 @@ const yearsOnly = (span: string) => {
   .teaser-slide {
     position: relative;
     flex: 0 0 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     margin: 0;
     scroll-snap-align: start;
   }
@@ -254,8 +257,14 @@ const yearsOnly = (span: string) => {
     height: 100%;
     background: var(--color-sage);
   }
+  .teaser-type {
+    margin: 0 0 -8px;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
   .teaser-title {
     margin: 0;
+    text-wrap: pretty;
     font-size: var(--text-heading);
     letter-spacing: -0.02em;
     line-height: var(--leading-heading);
@@ -271,6 +280,9 @@ const yearsOnly = (span: string) => {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     margin: 4px 0;
+  }
+  .teaser-line {
+    display: block;
   }
   .teaser-facts div {
     display: grid;

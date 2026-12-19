@@ -1,0 +1,32 @@
+---
+/* A small labelled note set inside a case study's text, e.g. who was on
+   the team. Keeps facts next to the part of the story they explain. */
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<aside class="case-aside">
+  <span class="mono">{label}</span>
+  <div class="case-aside-body"><slot /></div>
+</aside>
+
+<style>
+  .case-aside {
+    display: grid;
+    gap: 4px;
+    margin: 24px 0;
+    padding: 16px 0 16px 18px;
+    border-left: 1px solid var(--color-line);
+  }
+  .case-aside .mono {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  .case-aside-body {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-title: "One name, one meaning: how I got QBench's design and code to speak the same language"
+title: "How I got QBench's design and code to speak the same language"
 summary: "I rebuilt QBench's design system so a token or component means the same thing in Figma, code and the ticket, which let people and AI agents build screens without translating by hand."
 context: "For most of its life, QBench had no designer. Developers made the design calls. Colours, spacing and components multiplied, and nobody owned them."
 metrics:
@@ -20,8 +20,8 @@ quotes:
   - text: "This has been super helpful for me, especially as a colorblind kid."
     attribution: "Jon Daniels, engineering leadership"
 client: "QBench"
-role: "Design Systems Engineer and Product Designer, Nicey Studio"
-team: "Embedded as the only design system owner, with the design lead, a senior software engineer, a PM, a product designer and three engineers"
+role: "Design Systems Engineer and Product Designer"
+team: "Lead Product Manager, Senior Software Engineer, Product Designer"
 engagement: "May 2025 — now"
 externalLink: "https://qbench.com/"
 year: 2025
@@ -61,7 +61,7 @@ I started in May 2025 by redesigning the legacy platform. With engineers and PMs
 
 **Figma names win, code follows.** Jorge and I settled this in August and September 2026. We renamed code tokens to match Figma, so `surface/default` became `bg-surface-default`. One big rename, done once, instead of a translation tax on every page forever.
 
-![The Figma variable surface/default next to the code class bg-surface-default](../../assets/work/qbench/qbench-decisions.png)
+![Key decisions as UI: Figma variable linked to its code class, Button props, a failing CI lint, stacked PRs behind a flag, and 29 names retired](../../assets/work/qbench/qbench-decisions.png)
 
 **Tokens through Tailwind theme variables.** Every token gets background, text and border classes for free. Names get longer, but the list can never drift from the token file.
 
@@ -79,7 +79,7 @@ I started in May 2025 by redesigning the legacy platform. With engineers and PMs
 
 **Design system (Figma v2.0):** three token layers (primitive, semantic, component), roughly 400 tokens across 5+ libraries, and about 60 components named and propped to match code. Every component has a description with its purpose, constraints and a code link, written for people and agents alike. Conventions include one name per CSS property, status as a role rather than a category, and a shared prop vocabulary (variant, tone, size, disabled). The system keeps growing as product work needs new components.
 
-![Token layers and Design System v2.0 components: buttons, badges, form controls and feedback](../../assets/work/qbench/qbench-design-system.png)
+![A QBench samples view built from v2 components: data table, segmented control, combobox, split button, Listbox anatomy, signature settings and history sidebar](../../assets/work/qbench/qbench-design-system.png)
 
 **Design to code (in progress):** the token migration to v2 names, which moved 29 old names across 146 files and removed the old aliases. The colour picked in Figma is now the class written in code. Also agent rules, a code facts generator with a CI gate, and the unbacked colour lint rule. The Button pilot flag is merged and the Button PRs are in review.
 
@@ -106,7 +106,7 @@ I also designed QMS Pro Equipment, Issues and QMS Intelligence (AI settings and 
 - The screen generator takes about 1 minute per session after a 20 minute setup, and its screens need very few corrections.
 - In November 2026, engineering leadership agreed Figma v2 is the design source of truth.
 
-> "This has been super helpful for me, especially as a colorblind kid." Jon Daniels, engineering leadership
+<Quotes items={frontmatter.quotes} />
 
 ## What I would do next
 
