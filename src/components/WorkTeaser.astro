@@ -13,8 +13,12 @@ import Icon from './Icon.astro';
  */
 interface Props {
   projects: CollectionEntry<'projects'>[];
+  /** A project still being written up: its top shows, then fades out under a blur. */
+  upcoming?: CollectionEntry<'projects'>;
+  /** The line that sits over the fade. */
+  upcomingNote?: string;
 }
-const { projects } = Astro.props;
+const { projects, upcoming, upcomingNote } = Astro.props;
 
 // The teaser only needs the span in years: "May 2024 — November 2024" reads
 // as "2024", "June 2025 — now" as "2025 — now". Case pages keep full dates.
@@ -150,6 +154,33 @@ const yearsOnly = (span: string) => {
     })
   }
 </ol>
+
+{
+  upcoming && (
+    <div class="teaser-upcoming">
+      {/* preview only: hidden from screen readers and not focusable, the note says it in words */}
+      {/* title and summary lead, so readable words are what dissolve first */}
+      <div class="teaser-upcoming-preview" aria-hidden="true" inert>
+        <p class="teaser-type">{upcoming.data.type}</p>
+        <p class="teaser-title">{upcoming.data.title}</p>
+        <div class="teaser-block">
+          <p>{upcoming.data.summary}</p>
+        </div>
+        <div class="teaser-track">
+          <figure class="teaser-slide">
+            {upcoming.data.cover ? (
+              <Image src={upcoming.data.cover} alt="" width={1200} height={750} />
+            ) : (
+              <span class="teaser-empty" />
+            )}
+          </figure>
+        </div>
+      </div>
+      <div class="teaser-upcoming-fade" aria-hidden="true" />
+      {upcomingNote && <p class="teaser-upcoming-note">{upcomingNote}</p>}
+    </div>
+  )
+}
 
 <script>
   function initTeaserSliders() {
@@ -369,9 +400,66 @@ const yearsOnly = (span: string) => {
     margin-top: 4px;
   }
 
+  /* Upcoming: the next project's top peeks in, then dissolves. Two layers do
+     it: a blur that ramps in through a mask, and a wash to the page colour
+     under it, so the preview ends in the background rather than at an edge. */
+  .teaser-upcoming {
+    position: relative;
+    margin-top: 96px;
+    height: clamp(320px, 42vw, 520px);
+    overflow: hidden;
+    /* the blur samples past its own box, so it gets room on the sides to
+       soften into instead of stopping at a hard edge on the column line */
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+  .teaser-upcoming-preview {
+    display: grid;
+    gap: 20px;
+    user-select: none;
+  }
+  .teaser-upcoming-preview .teaser-track {
+    margin-top: 8px;
+  }
+  /* ends in --color-desk: the sheet is transparent, so the body's desk colour
+     is what actually shows behind the work */
+  .teaser-upcoming-fade {
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 40%);
+    mask-image: linear-gradient(to bottom, transparent 8%, #000 40%);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--color-desk) 60%, transparent) 50%,
+      var(--color-desk) 78%
+    );
+  }
+  .teaser-upcoming-note {
+    position: absolute;
+    left: 50%;
+    bottom: 32px;
+    translate: -50% 0;
+    width: min(100% - 48px, 44ch);
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+
   @media (max-width: 640px) {
     .teaser {
       gap: 64px;
+    }
+    .teaser-upcoming {
+      margin-top: 64px;
+      height: 340px;
+      margin-inline: -12px;
+      padding-inline: 12px;
     }
     .teaser-facts {
       grid-template-columns: 1fr;

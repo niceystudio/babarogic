@@ -7,12 +7,16 @@ import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import SectionNav from '../components/SectionNav.astro';
 
-// The four projects shown on the homepage, in this order.
-const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal', 'clerky-design-system'];
+// The finished case studies shown on the homepage, in this order.
+const featured = ['qbench-design-system', 'flyr-hospitality'];
+// Still being written up: its top peeks in under a blur, with a note over it.
+const upcomingId = 'finiti-legal';
+const upcomingNote = 'Finiti Legal, Clerky and Everbreed are being written up. Case studies landing soon.';
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))
   .filter((p): p is NonNullable<typeof p> => !!p);
+const upcoming = allProjects.find((p) => p.id === upcomingId);
 const sections = [
   {
     id: 'work',
@@ -90,7 +94,7 @@ const skills = [
 
   <!-- 01 / Selected work -->
   <Section id="work" label="work">
-    <WorkTeaser projects={projects} />
+    <WorkTeaser projects={projects} upcoming={upcoming} upcomingNote={upcomingNote} />
   </Section>
 
   <!-- 02 / Capabilities -->
