@@ -41,7 +41,7 @@ src/
   content/        your case studies + services, as .mdx files
   layouts/        the shared page shell (<head>, header, footer)
   styles/         global.css — all design tokens live here
-  lib/            theme boot script, timezone table
+  lib/            shared helpers
   deck/           the private presentation deck's content
 public/           favicon, robots.txt, OG image — copied as-is
 ```
@@ -83,18 +83,16 @@ Same idea, in `src/content/services/`. These feed both the Capabilities list and
 
 ### Colours, spacing, type
 
-Everything lives at the top of `src/styles/global.css` as CSS variables. Change a value there and it updates site-wide. Light values sit in `@theme` / `:root`; the night palette overrides them under `html[data-theme='dark']`.
+Everything lives at the top of `src/styles/global.css` as CSS variables. Change a value there and it updates site-wide. Light values sit in `@theme` / `:root`. The site is light only.
 
 Two conventions worth knowing before you touch them:
 
 - **`.mono` vs `.meta`** — `.mono` is 11px uppercase, for labels only (section indexes, column headings, field labels). `.meta` is 13px sentence case, for content people actually read (client names, employers, tools, the clock). Uppercase destroys word shapes, so don't use `.mono` for proper nouns.
-- **`--color-muted` and `--color-danger` are contrast-tuned.** Muted is 4.61:1 on the page in light and 5.48:1 in dark — the legal minimum for body text is 4.5:1, so lightening it breaks accessibility. Danger has separate light/dark values for the same reason.
+- **`--color-muted` and `--color-danger` are contrast-tuned.** Muted is 4.61:1 on the page — the legal minimum for body text is 4.5:1, so lightening it breaks accessibility.
 
 ---
 
 ## Features that aren't obvious
-
-**The theme follows the sun.** Not a system-preference toggle — the site is light while the sun is up *where the visitor is* and dark from 30 min before their sunset. It runs as a blocking inline script (`src/lib/theme-boot.ts`) so the page never flashes light at night. The toggle cycles auto → light → dark; a manual choice is remembered in `localStorage`.
 
 **The GitHub graph is real.** The Activity section pulls live contributions for the `GITHUB_USER` in `consts.ts` — fetched at build time so it renders with zero JS, then refreshed in the browser so it stays current between deploys. If the API is unreachable at build time it renders an empty grid and fills in client-side.
 
