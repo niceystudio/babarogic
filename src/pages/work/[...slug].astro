@@ -51,6 +51,9 @@ const tagRow = data.capabilities.length
 // A case study can place <Quotes /> in its own text; otherwise they follow it.
 const quotesInBody = (project.body ?? '').includes('<Quotes');
 const railQuotes = data.quotes.length ? data.quotes : data.evidence ? [data.evidence] : [];
+// When the text already places its own images, the rail would only repeat them;
+// `proof` then feeds the homepage slider alone.
+const imagesInBody = /!\[/.test(project.body ?? '');
 const proofItems = data.proof.length
   ? data.proof
   : data.gallery.map((image) => ({ image, caption: '', label: undefined, pending: undefined }));
@@ -125,7 +128,7 @@ const workLd = {
       )
     }
 
-    {proofItems.length > 0 && <ProofRail items={proofItems} />}
+    {!imagesInBody && proofItems.length > 0 && <ProofRail items={proofItems} />}
 
     <a href={`/work/${next.id}`} class="next">
       <span class="mono">Next project</span>

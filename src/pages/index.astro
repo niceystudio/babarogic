@@ -7,11 +7,11 @@ import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import SectionNav from '../components/SectionNav.astro';
 
-// The finished case studies shown on the homepage, in this order.
-const featured = ['qbench-design-system', 'flyr-hospitality'];
+// The case studies shown in full on the homepage, in this order.
+const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal'];
 // Still being written up: its top peeks in under a blur, with a note over it.
-const upcomingId = 'finiti-legal';
-const upcomingNote = 'Finiti Legal, Clerky and Everbreed are being written up. Case studies landing soon.';
+const upcomingId = 'clerky-design-system';
+const upcomingNote = 'Clerky and Everbreed are being written up. Case studies landing soon.';
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))

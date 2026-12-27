@@ -26,33 +26,85 @@ evidence:
   text: "One of the best product designers I have worked with."
   attribution: "Quinn Liu, CEO"
 proof:
-  - label: "Provenance"
-    pending: "proof-01-provenance.jpg"
-    caption: "The peer sentence sits next to the founder's own paragraph. Source first, then the suggestion."
-  - label: "Filing model"
-    pending: "proof-02-filing-model.jpg"
-    caption: "I proposed the filing centric structure. The CEO cut the versioning depth. Both calls were right."
-  - label: "Figma to code"
-    pending: "proof-03-figma-to-code.jpg"
-    caption: "Components in Figma, then the same components merged into the product repo."
+  - label: "Research"
+    image: "../../assets/work/finiti/finiti-research.png"
+    caption: "Every answer carries numbered citations, so a lawyer can trace each sentence back to its source."
   - label: "Verification"
-    pending: "proof-04-verification.jpg"
+    image: "../../assets/work/finiti/finiti-verification.png"
     caption: "Verification flows built from how tick and tie is actually done by hand today."
+  - label: "Form check"
+    image: "../../assets/work/finiti/finiti-form-check.png"
+    caption: "Each required item gets a status, with the sentence it was judged on highlighted in the filing."
+  - label: "Benchmark"
+    image: "../../assets/work/finiti/finiti-benchmark.png"
+    caption: "Peer filings side by side, topic by topic, so a missing disclosure stands out."
+cover: "../../assets/work/finiti/finiti-cover.png"
 order: 1
 draft: false
 ---
 
-## What I did
+## The problem
 
-Designed the product: benchmarking, review, and AI assisted drafting.
+A 300 million dollar company faces the same SEC scrutiny as a 30 billion dollar one, without the 30 person legal team. Finiti uses AI to close that gap.
 
-Built the brand and the marketing site in Framer.
+The hard part is trust. A lawyer will not sign a sentence they cannot trace back to where it came from. An AI draft with no visible source is not a shortcut, it is one more thing to check.
 
-Built the design system in Figma, then moved into the codebase and shipped features as code.
+I joined in November 2025 as founding designer and design engineer.
 
-Designed against documented acceptance criteria and law firm feedback, with a former capital
-markets lawyer as the standing user proxy.
+## Constraints
 
-## Outcome
+- An early stage startup with one designer. I covered everything from brand to shipped code.
+- No direct interviews with securities lawyers. The founder, a former capital markets lawyer, was the standing user proxy.
+- I designed against documented acceptance criteria and feedback from law firms.
 
-First discovery call to shipped v1 in under six months.
+## Key decisions
+
+**Source first, then the suggestion.** The founder set provenance as a requirement. So answers carry numbered citations, and the source sits next to the sentence it supports.
+
+![Research answer on board oversight of cybersecurity risk, with numbered citations after each sentence and a follow-up chat](../../assets/work/finiti/finiti-research.png)
+
+**Organise a filing by time, not by workflow.** I proposed making the filing the centre of the product. The CEO agreed on the model and cut the versioning depth. Both calls were right. Inside a filing, one work session crosses review, benchmark and draft, so navigation by workflow created duplicates. Reviewers also told us lawyers don't divide their work that way. I chose a single history sorted by time and gave up a separate overview page.
+
+**Give form check its own canvas.** Reports in chat were long, repetitive and hard to act on. I proposed two directions: a structured card in chat, or a dedicated canvas. The card was lighter to build, so I recommended it as a bridge. The CEO needed the source filing beside each suggestion, and an engineer built a three pane review view with the original document in it. Months later, the team heard that a law firm compliance partner liked seeing the rules, the filing and the verdict side by side.
+
+![Form check: checklist items with statuses, the filing text, and the requirement for the selected item](../../assets/work/finiti/finiti-form-check.png)
+
+**Verify the way lawyers already do.** The verification flow is built from how tick and tie is done by hand today. Each statement gets a verdict, a reason and a source, and the lawyer can change the verdict if they disagree.
+
+![Verification screen: numbered statements with verdicts, the risk factors text, and the source for the selected statement](../../assets/work/finiti/finiti-verification.png)
+
+**Make code the source of truth.** Code kept drifting from the design system, even when AI tools were told to follow it. In August 2026 the engineer and I agreed that code, not Figma, decides.
+
+## What shipped
+
+**Product:** benchmarking, review and AI assisted drafting. Benchmarking puts peer filings side by side, topic by topic, so a missing disclosure stands out.
+
+![Benchmark table comparing risk factor topics across four companies](../../assets/work/finiti/finiti-benchmark.png)
+
+**Design system:** built in Figma, then the same components merged into the product repo. I moved into the codebase and shipped features as code.
+
+**UI redesign in code:** in July 2026 I opened a pull request with one neutral colour scale feeding the semantic tokens, one typeface instead of two, a new home dashboard and a reshaped filings page. It also added a token lint script and a UI kit page for reviewing the system. The front-end engineer approved it for the development branch the next day.
+
+**Handoff:** the filing experience went to engineering as six sections, with mockups for every state.
+
+**Brand and marketing site:** designed the brand and built the site in Framer.
+
+## Results
+
+- First discovery call to shipped v1 in under six months.
+- A pilot law firm told the team that verification and drafting each save about half the time (self-reported, one firm).
+- One designer, from brand to shipped code.
+- Filing experience from connected prototype to engineering handoff in five days, with a round of feedback in between.
+- Code is the agreed source of truth for the design system.
+
+## What I'm working on now
+
+In December 2026 the CEO asked me back to work on the product experience as a whole. This work is in progress.
+
+**The flow was failing, not the visual design.** Across the app, designs covered the main screens but not the paths between them: long-running jobs, partial results, errors, or moving between email and the app. Those gaps were filled with assumptions, so each build drifted further from the design.
+
+**From screens to system.** I start with the live product and its flows, set a new experience foundation, apply it across the app, then extend the design system. I work directly in code, so the design stays close to what engineers ship.
+
+**What I'm designing.** One connected experience from first question to finished document, with a clear place for later features. Behind it, components, states and rules in the codebase, so engineers can build without guessing.
+
+The goal is simple. Lawyers know where to start, can see what the AI is doing, and finish with a document they can check and trust.
