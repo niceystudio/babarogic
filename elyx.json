@@ -1,0 +1,26 @@
+{
+  "name": "babarogic",
+  "assets": {
+    "include": [
+      "design/images",
+      "design/icons",
+      "src/assets",
+      "public",
+      "resources/colors"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "node_modules/@fontsource-variable/geist/files",
+      "node_modules/@fontsource-variable/geist-mono/files"
+    ]
+  },
+  "code": {
+    "include": [
+      "design-system/src/components"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

@@ -29,5 +29,12 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
+  },
+  "elyx": {
+    "root": "./src/elyx/RenderRoot.tsx#RenderRoot",
+    "adapters": [
+      "./src/elyx/workTeaserProject.adapter.ts",
+      "./src/elyx/proofItem.adapter.ts"
+    ]
   }
 }

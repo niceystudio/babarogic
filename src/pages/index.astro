@@ -61,6 +61,8 @@ const skills = [
 
 <BaseLayout showHeader={false}>
   <SectionNav items={sections} />
+  <!-- must follow SectionNav: the contents list hides it, see .hero-photo -->
+  <Image class="hero-photo" src={portrait} alt="Goran Babarogić" width={96} height={96} loading="eager" />
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
@@ -69,10 +71,7 @@ const skills = [
 
     <div class="wrap hero-content">
       <div class="hero-lead">
-        <div class="hero-id">
-          <Image class="hero-photo" src={portrait} alt="Goran Babarogić" width={96} height={96} loading="eager" />
-          <h1 class="hero-name">Goran Babarogić — Product Designer &amp; Design Systems Engineer</h1>
-        </div>
+        <h1 class="hero-name">Goran Babarogić — Product Designer &amp; Design Systems Engineer</h1>
         <h2 class="hero-head">
           Designing products and the systems that scale them.
         </h2>
@@ -191,18 +190,30 @@ const skills = [
     align-items: start;
     gap: 14px;
   }
-  .hero-id {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  /* top left corner of the page. Below 1300px there is no contents list, so
+     it simply scrolls away with the hero. */
   .hero-photo {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    z-index: 20;
     width: 44px;
     height: 44px;
     flex: none;
     border-radius: 50%;
     object-fit: cover;
     box-shadow: 0 0 0 1px var(--color-line);
+  }
+  /* wide screens: stays in the corner until the contents list takes over */
+  @media (min-width: 1300px) {
+    .hero-photo {
+      position: fixed;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+    :global(.section-nav.is-visible) ~ .hero-photo {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
   .hero-name {
     /* the page's h1 — carries the name and the role for search, but stays the
