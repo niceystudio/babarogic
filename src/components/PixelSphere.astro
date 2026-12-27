@@ -68,7 +68,7 @@
     return [x / m, y / m, z / m];
   })();
 
-  // same stops as PixelField — soft pastels on cream / deep tints after dark
+  // same stops as PixelField — soft pastels on cream
   const STOPS_LIGHT: [number, number, number, number][] = [
     [243, 240, 233, 0],
     [203, 218, 196, 0.4], // sage
@@ -77,16 +77,6 @@
     [242, 230, 188, 0.46], // butter
     [216, 198, 224, 0.5], // soft mauve
   ];
-  const STOPS_DARK: [number, number, number, number][] = [
-    [20, 20, 16, 0],
-    [78, 101, 71, 0.34], // sage
-    [88, 80, 132, 0.44], // lavender
-    [126, 88, 64, 0.4], // peach
-    [120, 104, 58, 0.36], // butter
-    [104, 74, 110, 0.42], // soft mauve
-  ];
-
-  const isDark = () => document.documentElement.dataset.theme === 'dark';
   const smooth = (t: number) => t * t * (3 - 2 * t);
   const clamp1 = (v: number) => Math.min(1, Math.max(-1, v));
 
@@ -184,8 +174,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const half = CELL / 2;
       const live = ripples.length > 0;
-      const dark = isDark();
-      const S = dark ? STOPS_DARK : STOPS_LIGHT;
+      const S = STOPS_LIGHT;
 
       const cycle = Math.floor(t / BOOST_CYCLE);
       if (cycle !== boostCycle) {
@@ -247,16 +236,10 @@
           ctx.fillStyle = colorAt(v, S);
           ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
 
-          // form shading on top: a warm taupe toward the limb by day — kept
-          // faint and warm so low-value cells read cream, not grey — and a
-          // faint cream lift on the lit face after dark (black would vanish)
-          if (dark) {
-            const a = 0.03 + lam ** 1.5 * 0.11;
-            ctx.fillStyle = `rgba(236,231,219,${a.toFixed(3)})`;
-          } else {
-            const a = 0.02 + (1 - lam) ** 1.5 * 0.13;
-            ctx.fillStyle = `rgba(112,102,82,${a.toFixed(3)})`;
-          }
+          // form shading on top: a warm taupe toward the limb, kept faint and
+          // warm so low-value cells read cream, not grey
+          const a = 0.02 + (1 - lam) ** 1.5 * 0.13;
+          ctx.fillStyle = `rgba(112,102,82,${a.toFixed(3)})`;
           ctx.fillRect(cx * CELL, cy * CELL, CELL, CELL);
         }
       }
@@ -276,12 +259,6 @@
     };
     resize();
     new ResizeObserver(resize).observe(canvas);
-
-    const onTheme = () => {
-      if (!canvas.isConnected) return window.removeEventListener('themechange', onTheme);
-      draw(performance.now() / 1000);
-    };
-    window.addEventListener('themechange', onTheme);
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;

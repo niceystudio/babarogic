@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "babarogic-dev",
-      "runtimeExecutable": "C:/Users/babar/Documents/Projects/babarogic/.claude/dev-server.cmd",
-      "runtimeArgs": [],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "4323"],
       "port": 4323,
       "autoPort": true
     },

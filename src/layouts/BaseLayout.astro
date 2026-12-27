@@ -5,7 +5,6 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import IntakeModal from '../components/IntakeModal.tsx';
-import { THEME_BOOT } from '../lib/theme-boot';
 import { EMAIL } from '../consts';
 import { Agentation } from 'agentation';
 
@@ -89,9 +88,6 @@ const personLd = {
       onload="this.media='all'"
     />
     <noscript><link rel="stylesheet" href="https://use.typekit.net/kmj5qkr.css" /></noscript>
-
-    {/* Resolves light/dark from the visitor's local sunset before first paint. */}
-    <script is:inline set:html={THEME_BOOT} />
 
     <ClientRouter />
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />

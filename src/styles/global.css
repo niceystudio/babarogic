@@ -85,66 +85,12 @@
   :root { --wrap-pad: 48px; }
 }
 
-/* ------------------------------------------------------------------ *
- * Night palette — set by the daylight script on <html data-theme>.
- * Same cream ink on a warm near-black; pastels drop to deep tints so the
- * page reads as the same object after dark, not a different site.
- * ------------------------------------------------------------------ */
-html[data-theme='dark'] {
-  color-scheme: dark;
-
-  --color-desk: #0c0b08;
-  --color-page: #141410;
-  --color-surface: #1d1c16;
-  --color-surface-2: #26251e;
-  --color-ink: #ece7db;
-  --color-ink-2: #b6b1a3;
-  --color-muted: #8f8c81;
-  --color-sage: #3d4a37;
-  --color-lavender: #3a3556;
-  --color-peach: #4a3a2c;
-  --color-butter: #4a4229;
-  --color-accent: #a79bea;
-  --color-accent-hover: #c2b9f5;
-  --color-line: rgba(236, 231, 219, 0.13);
-  --color-line-strong: rgba(236, 231, 219, 0.26);
-  --color-ink-strong: #ffffff;
-  /* the light red inverted for the night page — 7.4:1 on --color-page */
-  --color-danger: #e8938a;
-
-  --grad-cover: linear-gradient(150deg, #3a3556 0%, #4a3a2c 52%, #3d4a37 100%);
-  --grad-accent: linear-gradient(160deg, #6b5fbe 0%, #4a4183 100%);
-  --grad-soft: linear-gradient(160deg, #1d1c16 0%, #141410 100%);
-  --line-guide: rgba(236, 231, 219, 0.1);
-}
-
-/* Ease the automatic sunset flip instead of snapping it. */
-@media (prefers-reduced-motion: no-preference) {
-  body,
-  .sheet {
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-  }
-}
-
-/* The sheet remains a width constraint without appearing as a card. Its edge
-   rules and 64px ticks echo the measurement overlays used in inspect tools. */
+/* The sheet is a plain width constraint: no card, no edge rules. */
 .sheet {
   position: relative;
   max-width: var(--sheet-max);
   margin-inline: auto;
   min-height: calc(100vh - 2 * var(--sheet-gap));
-  background-image:
-    linear-gradient(var(--line-guide), var(--line-guide)),
-    linear-gradient(var(--line-guide), var(--line-guide)),
-    linear-gradient(to bottom, var(--line-guide) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line-guide) 1px, transparent 1px);
-  background-position: left top, right top, left top, right top;
-  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
-  background-size:
-    1px 100%,
-    1px 100%,
-    9px var(--grid-unit),
-    9px var(--grid-unit);
 }
 
 /* ------------------------------------------------------------------ *
@@ -168,7 +114,7 @@ html[data-theme='dark'] {
   }
   body {
     background: var(--color-desk);
-    padding: var(--sheet-gap);
+    padding: 0 var(--sheet-gap) var(--sheet-gap);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;
