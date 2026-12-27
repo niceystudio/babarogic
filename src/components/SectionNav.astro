@@ -203,14 +203,13 @@ const { items } = Astro.props;
   .section-nav a {
     display: inline-block;
     color: var(--color-muted);
-    transition: color 0.2s ease, transform 0.2s ease;
+    transition: color 0.2s ease;
   }
   .section-nav a:hover {
     color: var(--color-ink);
   }
   .section-nav a[aria-current] {
     color: var(--color-ink);
-    transform: translateX(8px);
   }
 
   /* ---- bottom pill with an upward menu, below 1300px ---- */
