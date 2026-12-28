@@ -359,6 +359,10 @@ const skills = [
   }
 
   /* Capabilities */
+  /* no rule on top: the hike above already ends by fading into the page */
+  :global(#capabilities) {
+    border-top: none;
+  }
   /* dividers between rows only — no rule above the first or below the last */
   .cap-list {
     list-style: none;
