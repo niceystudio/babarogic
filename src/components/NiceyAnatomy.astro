@@ -2,25 +2,34 @@
 /**
  * The "Scale with Nicey" button, drawn like a component anatomy: four numbered
  * lines touch real parts of the button, and a popover says what Nicey brings
- * to a team.
+ * to a team. On top of the popover is a small window into nicey.studio: its
+ * live light, which opens tangled, settles into one clean fold and then
+ * follows the pointer. The window is a mouse shortcut for the same link.
  *
  * Opens on mouse hover, on keyboard focus, and on touch while the button is
  * held. A click or a tap always follows the link.
  *
- * The popover sits to the right from 1024px and under the button below that.
- * It goes above the button on touch, where a hand would cover it, and up to
- * 820px, where there is no room under it. On phones it lines up with the row of buttons, so the parent needs position: relative.
+ * The popover sits to the right from 1024px and above the button below that,
+ * where a hand doesn't cover it and the fold doesn't cut it. On phones it
+ * lines up with the row of buttons, so the parent needs position: relative.
  */
 import Button from './Button.astro';
 import { NICEY_SITE } from '../consts';
 
-// Every claim comes from nicey.studio, the page the button opens.
+// What Nicey brings, in one line each. Line 4 only just fits at 1024px.
 const parts = [
-  { key: 'padding', name: 'One system', value: 'Nicey turns years of UI drift into one design system.' },
-  { key: 'corner', name: 'Figma and code', value: 'We build in both, so design and production stay in step.' },
-  { key: 'label', name: 'Ready for agents', value: 'Your team and its coding agents build on the same system.' },
-  { key: 'edge', name: 'You keep shipping', value: 'We migrate in slices, starting from your own roadmap.' },
+  { key: 'padding', name: 'One system', value: 'UI drift, resolved.' },
+  { key: 'corner', name: 'Figma and code', value: 'We build in both.' },
+  { key: 'label', name: 'AI-native', value: 'Your agents use it too.' },
+  { key: 'edge', name: 'You keep shipping', value: 'Revenue can’t wait.' },
 ];
+
+// The Nicey logo, from the studio's Light tool.
+const logo = {
+  blue: 'M91.2 198.1H35.1C25.8 198.1 16.9 194.4 10.3 187.8C3.7 181.2 0 172.3 0 163L0 44C0 63.4 7.7 82 21.5 95.7L100.8 175.1C102.7 176.9 104 179.3 104.5 182C105 184.6 104.7 187.3 103.7 189.8C102.7 192.2 101 194.3 98.7 195.8C96.5 197.3 93.9 198.1 91.2 198.1Z',
+  pink: 'M198.1 35.1V154.1C198.1 134.7 190.3 116.1 176.6 102.3L97.3 23C95.4 21.1 94.1 18.7 93.6 16.1C93.1 13.5 93.3 10.8 94.4 8.3C95.4 5.9 97.1 3.7 99.3 2.3C101.6 0.8 104.2 0 106.9 0L163 0C172.3 0 181.2 3.7 187.8 10.3C194.4 16.9 198.1 25.8 198.1 35.1Z',
+  bar: 'M198.1 154.1V165.7C198.1 169.9 197.3 174.1 195.7 178.1C194.1 182 191.7 185.6 188.7 188.6C185.7 191.6 182.1 194 178.1 195.6C174.2 197.3 170 198.1 165.7 198.1H163.5C153.9 198.1 144.8 194.3 138.1 187.6L39 88.5C37.9 87.3 36.4 86.5 34.8 86.2C33.1 85.8 31.4 86 29.9 86.6C28.4 87.2 27 88.3 26.1 89.7C25.2 91.1 24.8 92.8 24.8 94.4V99.1L21.5 95.8C7.8 82.1 0.1 63.5 0 44.1L0 32.5C0 28.2 0.9 24 2.5 20.1C4.1 16.1 6.5 12.6 9.5 9.6C12.5 6.5 16.1 4.1 20 2.5C23.9 0.9 28.2 0 32.4 0L34.7 0C44.2 0 53.4 3.8 60.1 10.6L159.1 109.6C160.3 110.8 161.8 111.6 163.4 112C165 112.3 166.7 112.2 168.3 111.5C169.8 110.9 171.1 109.8 172 108.4C172.9 107 173.4 105.4 173.4 103.7V99.1L176.7 102.4C190.4 116.1 198.1 134.7 198.1 154.1Z',
+};
 ---
 
 <div class="anatomy" data-anatomy>
@@ -47,6 +56,16 @@ const parts = [
     </div>
   </div>
   <div class="pop" id="nicey-anatomy" role="tooltip">
+    {/* a repeat of the button's link, so it stays out of the tab order */}
+    <a class="view" href={NICEY_SITE} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" draggable="false" data-view>
+      <span class="view-site">nicey.studio</span>
+      <span class="view-title">Partners who think in&nbsp;revenue.</span>
+      <svg class="view-logo" viewBox="0 0 198.1 198.1" data-logo>
+        <path fill="#99c0ec" d={logo.blue} />
+        <path fill="#f9b6e0" d={logo.pink} />
+        <path fill="#090e30" d={logo.bar} />
+      </svg>
+    </a>
     {
       parts.map((p, i) => (
         <p class="row">
@@ -130,30 +149,83 @@ const parts = [
 
   .pop {
     z-index: 1;
-    top: calc(100% + 42px); /* clear of the bottom numbers */
+    bottom: calc(100% + 42px); /* clear of the top numbers */
     left: 0;
     width: min(340px, calc(100vw - 2 * (var(--sheet-gap) + var(--wrap-pad))));
-    padding: 16px;
+    padding: 6px 6px 14px;
     background: var(--color-page);
     border: 1px solid var(--color-line);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   }
   /* covers the gap to the button, so moving across keeps it open */
   .pop::before {
     content: "";
     position: absolute;
-    inset: -43px 0 100%;
+    inset: 100% 0 -43px;
   }
+
+  /* the window: Nicey's night blues, not this site's palette */
+  .view {
+    position: relative;
+    display: block;
+    height: 156px;
+    margin-bottom: 14px;
+    padding: 14px;
+    overflow: hidden;
+    border-radius: 10px;
+    color: #fff;
+    /* shows until the light is drawn, and stays without WebGL */
+    background:
+      radial-gradient(60% 90% at 84% 70%, #fff 8%, #b0d9f6 38%, transparent 100%),
+      linear-gradient(165deg, #001421 20%, #022742 48%, #5b8aac 100%);
+  }
+  .view :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .view-site,
+  .view-title,
+  .view-logo { z-index: 2; }
+  .view-site,
+  .view-title {
+    position: relative;
+    display: block;
+  }
+  .view-site {
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: #c9e6fa;
+  }
+  .view-title {
+    max-width: 9.5em; /* two lines, clear of the light */
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .view-logo {
+    position: absolute;
+    left: 84%;
+    top: 70%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+
   .row {
     display: flex;
-    gap: 10px;
+    padding-inline: 6px;
+    gap: 8px;
     font-size: var(--text-small);
     line-height: var(--leading-small);
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
-  .row + .row { margin-top: 12px; }
+  .row + .row { margin-top: 8px; }
   .name {
     font-weight: 600;
     color: var(--color-ink);
@@ -163,26 +235,13 @@ const parts = [
   @media (max-width: 575px) {
     .anatomy { position: static; }
   }
-  /* the hero fills the screen here, so below the button is past the fold */
-  @media (max-width: 820px) {
-    .pop {
-      top: auto;
-      bottom: calc(100% + 42px);
-    }
-    .pop::before { inset: 100% 0 -43px; }
-  }
-  @media (max-width: 1023px) {
-    .anatomy[data-held] .pop {
-      top: auto;
-      bottom: calc(100% + 42px);
-    }
-  }
   @media (min-width: 1024px) {
     .pop {
+      bottom: auto;
       top: -34px; /* level with the top numbers, clear of the intro text */
       left: calc(100% + 16px);
-      /* ends before the clock: narrower from 1024px, full size from 1068px */
-      width: clamp(280px, calc(100vw - 728px), 340px);
+      /* ends before the clock: narrower from 1024px, full size from 1064px */
+      width: clamp(280px, calc(100vw - 724px), 340px);
     }
     .pop::before { inset: 0 100% 0 -17px; }
   }
@@ -233,6 +292,8 @@ const parts = [
 </style>
 
 <script>
+  import type { NiceyLight } from '../lib/nicey-light';
+
   // Listeners sit on the document, so they survive page transitions.
   const roots = () => document.querySelectorAll<HTMLElement>('[data-anatomy]');
 
@@ -253,6 +314,29 @@ const parts = [
   };
   document.addEventListener('pointerout', rearm);
   document.addEventListener('focusout', rearm);
+
+  // The light loads the first time a popover opens, and only runs while it is
+  // open. The popover's own visibility says when, whatever opened it.
+  const lights = new WeakMap<HTMLElement, NiceyLight | null>();
+  const syncLight = async (root: HTMLElement) => {
+    const view = root.querySelector<HTMLElement>('[data-view]')!;
+    const isOpen = () => root.isConnected && getComputedStyle(view).visibility === 'visible';
+    if (isOpen() && !lights.has(root)) {
+      const { createNiceyLight } = await import('../lib/nicey-light');
+      if (!lights.has(root)) {
+        lights.set(root, createNiceyLight(view, view.querySelector<HTMLElement>('[data-logo]')!));
+      }
+    }
+    if (isOpen()) lights.get(root)?.open();
+    else lights.get(root)?.close();
+  };
+  for (const type of ['transitionrun', 'transitionend', 'transitioncancel']) {
+    document.addEventListener(type, (e) => {
+      const el = e.target as Element;
+      if (!el.matches?.('[data-anatomy] > .pop')) return;
+      void syncLight(el.closest<HTMLElement>('[data-anatomy]')!);
+    });
+  }
 
   // Touch: a tap follows the link. Holding opens the popover until the finger
   // lifts, and that release doesn't count as a tap.
