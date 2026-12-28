@@ -19,6 +19,36 @@
     { "source": "/work/saas-product-design-geonode", "destination": "/work", "permanent": false },
     { "source": "/work/comparisson-review-site-ux-ui", "destination": "/work", "permanent": false },
     { "source": "/blog", "destination": "/", "permanent": false },
+    {
+      "source": "/blog/meteora-free-framer-template-for-all-kinds-of-agencies-outhere",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/from-sitemap-to-website-in-1-week",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/top-3-behavioral-analytics-tool-for-ux-ui",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/hotjar-the-all-in-one-tool-for-improving-ux",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/building-no-code-interactive-websites-with-framer",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blog/athos-framer-ux-designer-portfolio-template",
+      "destination": "/",
+      "permanent": false
+    },
     { "source": "/resources", "destination": "/", "permanent": false },
     { "source": "/segment", "destination": "/", "permanent": false },
     { "source": "/ai-info-page", "destination": "/", "permanent": false }
