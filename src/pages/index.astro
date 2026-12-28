@@ -322,6 +322,12 @@ const skills = [
     }
   }
   @media (max-width: 640px) {
+    /* the pixel field is 20% shorter than what fills the screen, so the first
+       work peeks in. 84px is 20% of the copy below it (about 420px) */
+    .hero {
+      min-height: calc(0.8 * (100vh - var(--sheet-gap) - 1px) + 84px);
+      min-height: calc(0.8 * (100svh - var(--sheet-gap) - 1px) + 84px);
+    }
     /* two buttons fill a phone's width, so the photo and status take their
        own row below */
     .hero-foot {
