@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import logo from '../../assets/brand/babarogic-logo.png';
@@ -61,6 +62,11 @@ const proofItems = data.proof.length
 // Full-size cover for the lightbox (the source is exported at 2x).
 const coverFull = data.cover ? await getImage({ src: data.cover, width: data.cover.width, format: 'webp' }) : null;
 
+// Social preview, exported from Figma (page Thumbnails, section Social previews).
+// A case study without one falls back to the homepage preview.
+const ogPath = `/og/work/${project.id}.png`;
+const ogImage = existsSync(`public${ogPath}`) ? ogPath : undefined;
+
 const workLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -72,7 +78,7 @@ const workLd = {
 };
 ---
 
-<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} type="article" showHeader={false}>
+<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} image={ogImage} type="article" showHeader={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
   <SectionNav items={sections} />
   <article class="case wrap">
