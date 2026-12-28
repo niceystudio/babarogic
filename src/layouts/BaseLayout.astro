@@ -5,6 +5,7 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import IntakeModal from '../components/IntakeModal.tsx';
+import TagManager from '../components/TagManager.astro';
 import { EMAIL } from '../consts';
 import { Agentation } from 'agentation';
 
@@ -57,6 +58,7 @@ const personLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <TagManager />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
@@ -95,6 +97,7 @@ const personLd = {
     <slot name="head" />
   </head>
   <body>
+    <TagManager noscript />
     <a href="#main" class="sr-only">Skip to content</a>
     <div class:list={['sheet', { 'sheet--wide': wide }]}>
       {showHeader && <Header overlay={overlayHeader} />}

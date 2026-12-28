@@ -12,6 +12,7 @@
  * noindex, and /present is filtered out of the sitemap in astro.config.
  * Content lives in src/deck/flyr.ts — edit `client` before each call.
  * ------------------------------------------------------------------ */
+import TagManager from '../../components/TagManager.astro';
 import '@fontsource-variable/geist';
 import '../../styles/global.css';
 import { Image } from 'astro:assets';
@@ -40,12 +41,14 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <TagManager />
     <meta name="robots" content="noindex, nofollow" />
     <title>FLYR Hospitality — Goran Babarogić</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class="deck-body">
+    <TagManager noscript />
     <div class="progress"><span class="progress-bar" data-bar></span></div>
 
     <a class="back" href={flyr.back.href} data-back>

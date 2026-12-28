@@ -8,5 +8,9 @@ export const EMAIL = 'goran@babarogic.com';
 /** GitHub username — drives the contribution graph on the homepage. */
 export const GITHUB_USER = 'babarogic';
 
+/** Google Tag Manager container. GA4 (G-4YVPQETCSG) is a tag inside it, so never
+    add the gtag.js snippet to the site as well: pageviews would count twice. */
+export const GTM_ID = 'GTM-KS4HZMP';
+
 /** Nicey, the studio site. */
 export const NICEY_SITE = 'https://nicey.studio';
