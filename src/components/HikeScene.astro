@@ -7,6 +7,9 @@
  *   the scroll walks the trail. Used below the case studies on the homepage.
  * - `loop`: fills its positioned parent and walks by itself. Used on the 404 page.
  *
+ * `story` is told under the scene, one paragraph at a time, spread evenly over
+ * the walk. With reduced motion, or without WebGL, every paragraph shows at once.
+ *
  * three.js only loads when the scene is about to come on screen. Under
  * prefers-reduced-motion it is one still frame and nothing sticks.
  *
@@ -14,9 +17,9 @@
  */
 interface Props {
   mode: 'scroll' | 'loop';
-  caption?: string;
+  story?: string[];
 }
-const { mode, caption } = Astro.props;
+const { mode, story } = Astro.props;
 const alt =
   'Pixel art of two brothers hiking a mountain trail past an Orthodox monastery, towards a house with a lit window in the valley.';
 ---
@@ -24,7 +27,15 @@ const alt =
 <div class:list={['hike', `hike--${mode}`]} data-hike={mode}>
   <div class="hike-stage">
     <canvas class="hike-canvas" role="img" aria-label={alt}></canvas>
-    {caption && <p class="hike-caption wrap">{caption}</p>}
+    {
+      story && (
+        <div class="hike-story wrap">
+          {story.map((text, i) => (
+            <p class:list={['hike-step', { 'is-on': i === 0 }]}>{text}</p>
+          ))}
+        </div>
+      )
+    }
   </div>
 </div>
 
@@ -45,7 +56,7 @@ const alt =
   .is-ready .hike-canvas {
     opacity: 1;
   }
-  .hike.is-failed {
+  .is-failed .hike-canvas {
     display: none;
   }
 
@@ -76,21 +87,46 @@ const alt =
   .hike--scroll .hike-canvas {
     height: min(720px, 100% - 172px);
   }
-  .hike-caption {
+  /* the paragraphs share one cell, so the scene never moves when they change */
+  .hike-story {
+    display: grid;
+    justify-items: center;
+  }
+  .hike-step {
+    grid-area: 1 / 1;
+    max-width: 600px;
     font-size: var(--text-body);
     line-height: var(--leading-body);
     color: var(--color-ink-2);
     text-align: center;
     text-wrap: balance;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  /* the old one is gone before the new one arrives */
+  .hike-step.is-on {
+    opacity: 1;
+    transition: opacity 0.3s ease 0.16s;
   }
   /* room for the floating section bar at the bottom of small screens */
   @media (max-width: 820px) {
     .hike--scroll .hike-stage { justify-content: flex-start; padding-top: 56px; }
     .hike--scroll .hike-canvas { height: min(640px, 100% - 230px); }
   }
+  /* same bar, on tablets and small laptops: SectionNav drops it at 1300px */
+  @media (min-width: 821px) and (max-width: 1299px) {
+    .hike--scroll .hike-stage { padding-bottom: 84px; }
+    .hike--scroll .hike-canvas { height: min(720px, 100% - 100px); }
+  }
+  .hike--scroll.is-failed { height: auto; }
+  .hike--scroll.is-failed .hike-stage { position: static; height: auto; padding-block: 56px; }
+  .is-failed .hike-story { gap: 16px; }
+  .is-failed .hike-step { grid-area: auto; opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
+    .hike-story { gap: 16px; }
+    .hike-step { grid-area: auto; opacity: 1; transition: none; }
     .hike--scroll { height: auto; }
-    .hike--scroll .hike-stage { position: static; }
+    .hike--scroll .hike-stage { position: static; height: auto; }
     .hike--scroll .hike-canvas { height: 520px; }
     .hike-canvas { transition: none; }
   }
@@ -114,10 +150,19 @@ const alt =
     const review = import.meta.env.DEV ? new URLSearchParams(location.search) : undefined;
     const num = (k: string) => (review?.has(k) ? Number(review.get(k)) : undefined);
 
+    const steps = [...root.querySelectorAll('.hike-step')];
     const onScroll = () => {
       const r = root.getBoundingClientRect();
-      hike?.setProgress(-r.top / Math.max(1, r.height - window.innerHeight));
+      const p = -r.top / Math.max(1, r.height - window.innerHeight);
+      hike?.setProgress(p);
+      const now = Math.min(steps.length - 1, Math.max(0, Math.floor(p * steps.length)));
+      steps.forEach((el, i) => el.classList.toggle('is-on', i === now));
     };
+    // the story follows the scroll whether or not the scene has loaded
+    if (mode === 'scroll' && !still) {
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
 
     const start = async () => {
       started = true;
@@ -126,14 +171,11 @@ const alt =
         if (gone) return;
         hike = await createHike(canvas, { mode, style: PIXEL_ART, signal: leaving.signal, still, hour: num('hour'), at: num('at') });
         hike.setVisible(onScreen);
-        if (mode === 'scroll' && !still) {
-          onScroll();
-          window.addEventListener('scroll', onScroll, { passive: true });
-        }
+        if (mode === 'scroll' && !still) onScroll();
         root.classList.add('is-ready');
       } catch (err) {
         if (gone) return;
-        // no WebGL: leave the scene out rather than show an empty box
+        // no WebGL: leave the scene out and keep the story
         console.warn('hike scene', err);
         root.classList.add('is-failed');
       }

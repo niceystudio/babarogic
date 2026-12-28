@@ -16,6 +16,13 @@ const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal'];
 // Still being written up: its top peeks in under a blur, with a note over it.
 const upcomingId = 'clerky-design-system';
 const upcomingNote = 'Clerky and Everbreed are being written up. Case studies landing soon.';
+// Told under the hike, one paragraph at a time.
+const story = [
+  'I started out designing themes for Sony Ericsson phones and giving them away for free. Around 50,000 people downloaded them, and some even wrote to me. I was hooked.',
+  'Later I co-founded Brandingmag with a friend. We built it from zero, and I learned to design, code and lead a team along the way. A company in New York ended up buying it.',
+  'Then I co-founded Nicey Studio. Since then I’ve worked with everyone from small startups to enterprise teams, and today I sit somewhere between design and engineering.',
+  'When I’m not designing, I’m hiking with my brother. I’m always first to the top, and I always lose on the way down. My wife keeps the light on at home.',
+];
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))
@@ -108,7 +115,7 @@ const skills = [
   <!-- The personal one: scrolling walks the trail -->
   <HikeScene
     mode="scroll"
-    caption="When I’m not designing, I’m hiking with my brother. My wife keeps the light on at home."
+    story={story}
   />
 
   <!-- 02 / Capabilities -->
