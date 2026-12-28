@@ -10,8 +10,10 @@
  * `story` is told under the scene, one paragraph at a time, spread evenly over
  * the walk. With reduced motion, or without WebGL, every paragraph shows at once.
  *
- * three.js only loads when the scene is about to come on screen. Under
- * prefers-reduced-motion it is one still frame and nothing sticks.
+ * The code downloads once the page has loaded and is idle, and the world is
+ * built a few screens ahead, so it is there when you scroll to it. Nothing is
+ * drawn while it is off screen. With data saver on, the download waits for the
+ * build. Under prefers-reduced-motion it is one still frame and nothing sticks.
  *
  * On the dev server, ?hour=22 sets the time of day and ?at=0.5 the position.
  */
@@ -135,6 +137,11 @@ const alt =
 <script>
   import type { Hike } from '../lib/hike-scene';
 
+  /** how far ahead the world is built, in screens: a few seconds of scrolling */
+  const AHEAD = 4;
+
+  const load = () => Promise.all([import('../lib/hike-scene'), import('../lib/hike-pixel')]);
+
   let cleanups: (() => void)[] = [];
 
   function setup(root: HTMLElement) {
@@ -167,7 +174,7 @@ const alt =
     const start = async () => {
       started = true;
       try {
-        const [{ createHike }, { PIXEL_ART }] = await Promise.all([import('../lib/hike-scene'), import('../lib/hike-pixel')]);
+        const [{ createHike }, { PIXEL_ART }] = await load();
         if (gone) return;
         hike = await createHike(canvas, { mode, style: PIXEL_ART, signal: leaving.signal, still, hour: num('hour'), at: num('at') });
         hike.setVisible(onScreen);
@@ -185,12 +192,21 @@ const alt =
       ([e]) => {
         if (e.isIntersecting && !started) start();
       },
-      { rootMargin: '600px 0px' },
+      { rootMargin: `${AHEAD * 100}% 0px` },
     );
     const seen = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
       hike?.setVisible(onScreen);
     });
+    // the download goes first, on its own. Safari has no requestIdleCallback
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    const early = () => {
+      if (!gone && !started) load().catch(() => {}); // start() tries again and handles it
+    };
+    if (!saveData) {
+      if ('requestIdleCallback' in window) requestIdleCallback(early, { timeout: 2000 });
+      else setTimeout(early, 500);
+    }
     near.observe(root);
     seen.observe(canvas);
 
