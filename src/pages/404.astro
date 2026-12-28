@@ -1,0 +1,53 @@
+---
+/* Not found: the hike walks by itself above the message. No footer, so
+   the page stays one screen with one way out. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import HikeScene from '../components/HikeScene.astro';
+---
+
+<BaseLayout title="Page not found | Goran Babarogić" showHeader={false} showFooter={false}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="lost">
+    <div class="lost-scene"><HikeScene mode="loop" /></div>
+    <div class="wrap lost-copy">
+      <h1 class="lost-head">This trail doesn’t go anywhere.</h1>
+      <p class="lost-text">The page you’re looking for moved or never existed.</p>
+      <Button href="/">Back to the homepage</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    min-height: calc(100svh - var(--sheet-gap));
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-block: var(--sheet-gap) 40px;
+  }
+  .lost-scene {
+    position: relative;
+    flex: 1 0 280px;
+    margin-inline: calc(-1 * var(--sheet-gap));
+  }
+  @media (min-width: 1124px) {
+    .lost-scene { margin-inline: -40px; }
+  }
+  .lost-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lost-head {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-display);
+  }
+  .lost-text {
+    margin: 12px 0 24px;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink-2);
+  }
+</style>
