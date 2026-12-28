@@ -1,0 +1,136 @@
+---
+/**
+ * A photo without a frame: near its edges it breaks into PixelField's cells,
+ * picks up a hint of its pastels and fades into the page, the same way the hike
+ * does (the last pass in src/lib/hike-pixel.ts). Fills its positioned parent.
+ *
+ * The photo is a normal image. A canvas on top, one pixel per cell, paints the
+ * page colour over the edges. The pastels drift slowly; they stand still under
+ * prefers-reduced-motion.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** how wide it gets on the page, for picking a file size */
+  sizes: string;
+}
+const { src, alt, sizes } = Astro.props;
+---
+
+<div class="pixel-photo">
+  <Image src={src} alt={alt} widths={[480, 720, 1000]} sizes={sizes} />
+  <canvas data-pixel-photo aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .pixel-photo,
+  .pixel-photo img,
+  .pixel-photo canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pixel-photo img {
+    object-fit: cover;
+    clip-path: inset(2px); /* or a hairline shows where the canvas ends */
+  }
+  .pixel-photo canvas {
+    color: var(--color-desk); /* what the edges fade to, read by the script */
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const CELL = 14.4; // px, same as PixelField
+  const REACH = 104; // px the edges fade over, less on small photos
+  const FPS = 6;
+  const LAVENDER = [217, 210, 239];
+  const PEACH = [246, 217, 196];
+
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const smooth = (v: number) => v * v * (3 - 2 * v);
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  const hash = (x: number, y: number, z: number) => {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440662683);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const noise = (x: number, y: number, z: number) => {
+    const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)];
+    const [u, v, w] = [smooth(x - i), smooth(y - j), smooth(z - k)];
+    const plane = (l: number) =>
+      mix(mix(hash(i, j, l), hash(i + 1, j, l), u), mix(hash(i, j + 1, l), hash(i + 1, j + 1, l), u), v);
+    return mix(plane(k), plane(k + 1), w);
+  };
+
+  let cleanups: (() => void)[] = [];
+
+  function setup(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const page = getComputedStyle(canvas).color;
+
+    const draw = (t: number) => {
+      const { clientWidth: w, clientHeight: h } = canvas;
+      const [cols, rows] = [Math.max(1, Math.round(w / CELL)), Math.max(1, Math.round(h / CELL))];
+      if (canvas.width !== cols) canvas.width = cols;
+      if (canvas.height !== rows) canvas.height = rows;
+      ctx.clearRect(0, 0, cols, rows);
+      const reach = Math.min(REACH, w * 0.18, h * 0.18) / CELL;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          // a slow wobble keeps the steps from lining up into a frame
+          const wobble = (noise(x * 0.23, y * 0.23, 1) - 0.25) * reach * 0.42;
+          const edge = (at: number, size: number) => smooth(clamp((Math.min(at, size - at) - wobble) / reach));
+          const shown = edge(x + 0.5, cols) * edge(y + 0.5, rows);
+          if (shown === 1) continue;
+          const k = smooth(clamp((noise(x * 0.16, y * 0.16, t * 0.12) - 0.35) / 0.3));
+          const [r, g, b] = LAVENDER.map((c, i) => mix(c, PEACH[i], k));
+          ctx.globalAlpha = (1 - shown) * 0.3;
+          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          ctx.fillRect(x, y, 1, 1);
+          ctx.globalAlpha = 1 - shown;
+          ctx.fillStyle = page;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    };
+
+    let last = 0;
+    const resized = new ResizeObserver(() => draw(last / 1000));
+    resized.observe(canvas);
+    cleanups.push(() => resized.disconnect());
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let raf = 0;
+    const loop = (ms: number) => {
+      raf = requestAnimationFrame(loop);
+      if (ms - last < 1000 / FPS) return;
+      last = ms;
+      draw(ms / 1000);
+    };
+    const seen = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(loop);
+    });
+    seen.observe(canvas);
+    cleanups.push(() => {
+      cancelAnimationFrame(raf);
+      seen.disconnect();
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLCanvasElement>('[data-pixel-photo]').forEach(setup);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  });
+</script>
