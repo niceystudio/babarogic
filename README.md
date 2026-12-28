@@ -112,7 +112,7 @@ These are known and still open:
 - [ ] **Two placeholder employers** — `[Company]` and `[Agency]` in the `experience` array in `src/pages/index.astro`.
 - [ ] **Two placeholder social links** — "X" and "Contra" in `src/components/Footer.astro` point at bare homepages.
 - [ ] **No case study has a cover image yet.** Add `cover:` to the frontmatter; until then the cards show a gradient placeholder.
-- [ ] **OG image** is a generic `public/og/default.svg`.
+- [x] **Social previews** are in `public/og/`: `home.png` (the default), `work.png`, and one per case study in `work/`, named after its `.mdx` file. A new case study uses `home.png` until it has its own.
 
 ---
 
