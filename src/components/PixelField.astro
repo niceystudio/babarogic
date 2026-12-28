@@ -19,6 +19,11 @@
  * that lifts the cells into brighter colour as it passes. Auto ripples fire on
  * an interval. Pauses offscreen; static under prefers-reduced-motion.
  *
+ * Pinned (`pin`, homepage hero): the field stays at the top of the screen
+ * behind the page. As the page scrolls its lower edge rises with the content
+ * and its sides open to the full width, until it is a thin strip that stays.
+ * The canvas never resizes for this; only the drawn window changes.
+ *
  * Deliberately self-contained: the production hero carries its own copy of
  * the field math. The /playground tool runs on src/lib/pixel-field.ts — keep
  * the two in sync by hand when the brand pattern itself changes.
@@ -31,8 +36,10 @@ interface Props {
   skills?: string[];
   /** px the cells dissolve over toward each edge; thin bands need less */
   edgeFade?: number;
+  /** stay at the top of the screen and turn into a full width strip on scroll */
+  pin?: boolean;
 }
-const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
+const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade, pin = false } = Astro.props;
 ---
 
 <div class="pixel-band" aria-hidden="true">
@@ -41,6 +48,7 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     data-noise-cols={noiseCols}
     data-noise-rows={noiseRows}
     data-edge-fade={edgeFade}
+    data-pin={pin ? '' : undefined}
     data-skills={skills.length ? JSON.stringify(skills) : undefined}></canvas>
   {skills.length > 0 && <span class="field-skill meta" data-field-skill></span>}
 </div>
@@ -52,6 +60,12 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     width: 100%;
     height: 100%;
     pointer-events: none; /* clicks are read on the host; never block text/links */
+  }
+  /* set by the script; height is the hero band's, in px */
+  .pixel-band.is-pinned {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1; /* behind everything on the page */
   }
   .pixel-band canvas {
     display: block;
@@ -80,6 +94,11 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
   const FPS_ACTIVE = 30;
   const DRIFT_SPEED = 2; // multiplier on the field's temporal drift
   const EDGE_FADE = 80; // px — cells dissolve toward every edge of the band
+
+  // Pinned strip — what the hero field becomes once the page has scrolled
+  const STRIP_HEIGHT = 60; // px
+  const STRIP_HEIGHT_SMALL = 48; // px, at 820px and below
+  const STRIP_FADE = 56; // px the strip dissolves over at its lower edge
 
   // Auto ripples — first fires shortly after load, then on a fixed interval
   const AUTO_RIPPLE_FIRST = 5000; // ms after load for the first ripple
@@ -165,28 +184,60 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     const NOISE_COLS = Number(canvas.dataset.noiseCols) || 10;
     const NOISE_ROWS = Number(canvas.dataset.noiseRows) || 5;
     const FADE = Number(canvas.dataset.edgeFade) || EDGE_FADE;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // with reduced motion the field just scrolls away with the hero
+    const pinned = canvas.dataset.pin !== undefined && !reduced;
+    const holder = canvas.parentElement!;
+    if (pinned) holder.classList.add('is-pinned');
+    // a pinned canvas is wider than the hero, so it gets more lattice columns
+    // and the shapes keep their size
+    const MAX_COLS = pinned ? NOISE_COLS * 6 : NOISE_COLS;
+    let noiseCols = NOISE_COLS;
+
+    // the part of the canvas that is drawn, and how far it dissolves per edge
+    const win = { l: 0, r: 0, b: 0, side: FADE, top: FADE, bottom: FADE };
+    // the hero band's own box, which the window starts from
+    let homeL = 0;
+    let homeR = 0;
+    const updateWindow = () => {
+      if (!pinned) {
+        win.l = 0;
+        win.r = canvas.width;
+        win.b = canvas.height;
+        return;
+      }
+      const strip = window.innerWidth <= 820 ? STRIP_HEIGHT_SMALL : STRIP_HEIGHT;
+      const scrolled = Math.max(0, window.scrollY);
+      const p = Math.min(1, scrolled / Math.max(1, canvas.height - strip));
+      const e = smooth(p);
+      win.l = homeL * (1 - e);
+      win.r = homeR + (canvas.width - homeR) * e;
+      win.b = Math.max(strip, canvas.height - scrolled);
+      win.side = win.top = Math.max(1, FADE * (1 - e));
+      win.bottom = FADE + (Math.min(STRIP_FADE, strip) - FADE) * e;
+    };
 
     // per-node random phase/speed for slow temporal drift
     const phase: number[] = [];
     const speed: number[] = [];
     const bias: number[] = [];
-    for (let i = 0; i < NOISE_COLS * NOISE_ROWS; i++) {
+    for (let i = 0; i < MAX_COLS * NOISE_ROWS; i++) {
       phase.push(Math.random() * Math.PI * 2);
       speed.push(0.15 + Math.random() * 0.25);
       bias.push(Math.random() * 0.5);
     }
 
     const node = (cx: number, cy: number, t: number) => {
-      const i = cy * NOISE_COLS + cx;
+      const i = cy * noiseCols + cx;
       return bias[i] + 0.5 * (0.5 + 0.5 * Math.sin(t * DRIFT_SPEED * speed[i] + phase[i]));
     };
 
     const sample = (x: number, y: number, t: number) => {
-      const gx = x * (NOISE_COLS - 1);
+      const gx = x * (noiseCols - 1);
       const gy = y * (NOISE_ROWS - 1);
       const x0 = Math.floor(gx);
       const y0 = Math.floor(gy);
-      const x1 = Math.min(x0 + 1, NOISE_COLS - 1);
+      const x1 = Math.min(x0 + 1, noiseCols - 1);
       const y1 = Math.min(y0 + 1, NOISE_ROWS - 1);
       const tx = smooth(gx - x0);
       const ty = smooth(gy - y0);
@@ -337,8 +388,8 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
       }
       labelX += (isl.x - labelX) * k;
       labelY += (isl.y - labelY) * k;
-      const x = Math.min(canvas.width - labelW - 8, Math.max(8, labelX - labelW / 2));
-      const y = Math.min(canvas.height - labelH - 8, Math.max(8, labelY - labelH / 2));
+      const x = Math.min(win.r - labelW - 8, Math.max(win.l + 8, labelX - labelW / 2));
+      const y = Math.min(win.b - labelH - 8, Math.max(8, labelY - labelH / 2));
       label.style.transform = `translate(${x | 0}px, ${y | 0}px)`;
       label.classList.add('is-on');
     };
@@ -382,22 +433,34 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     let boostY = 0;
 
     const draw = (t: number) => {
+      updateWindow();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (tracking) mask.fill(0);
       const half = CELL / 2;
       const live = ripples.length > 0;
       const S = stops();
       const cycle = Math.floor(t / BOOST_CYCLE);
       if (cycle !== boostCycle) {
         boostCycle = cycle;
-        boostX = Math.random() * canvas.width;
-        boostY = Math.random() * canvas.height;
+        boostX = win.l + Math.random() * (win.r - win.l);
+        boostY = Math.random() * win.b;
       }
       const swell = Math.sin(Math.PI * ((t % BOOST_CYCLE) / BOOST_CYCLE)) ** 2;
-      const boostR = Math.hypot(canvas.width, canvas.height) * BOOST_RADIUS;
-      for (let cy = 0; cy < rows; cy++) {
+      const boostR = Math.hypot(homeR - homeL, canvas.height) * BOOST_RADIUS;
+      for (let cy = 0; cy < rows && cy * CELL + half < win.b; cy++) {
         for (let cx = 0; cx < cols; cx++) {
           const px = cx * CELL + half;
           const py = cy * CELL + half;
+          // soft borders: cells fade out toward the window's edges instead of
+          // stopping in a hard line (same rim dissolve as the footer sphere)
+          const f = Math.min(
+            (px - win.l) / win.side,
+            (win.r - px) / win.side,
+            py / win.top,
+            (win.b - py) / win.bottom,
+            1,
+          );
+          if (f <= 0) continue;
           let v = sample(cx / cols, cy / rows, t);
           const d = Math.hypot(px - boostX, py - boostY);
           if (d < boostR) v += BOOST_GAIN * swell * smooth(1 - d / boostR);
@@ -407,16 +470,7 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
           if (live) v += waveAt(px, py, t) * RIPPLE_CANVAS_GAIN;
           v -= 0.18;
 
-          // soft borders: cells fade out toward the band's edges instead of
-          // stopping in a hard line (same rim dissolve as the footer sphere)
-          const f = Math.min(
-            px / FADE,
-            (canvas.width - px) / FADE,
-            py / FADE,
-            (canvas.height - py) / FADE,
-            1,
-          );
-          const fade = f < 1 ? smooth(Math.max(0, f)) : 1;
+          const fade = f < 1 ? smooth(f) : 1;
           ctx.globalAlpha = fade;
 
           ctx.fillStyle = colorAt(v, S);
@@ -434,21 +488,39 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     };
 
     const resize = () => {
+      if (pinned) holder.style.height = `${band.offsetHeight}px`;
       const rect = canvas.getBoundingClientRect();
       cols = Math.ceil(rect.width / CELL);
       rows = Math.ceil(rect.height / CELL);
       canvas.width = rect.width;
       canvas.height = rect.height;
+      homeL = 0;
+      homeR = canvas.width;
+      if (pinned) {
+        const home = band.getBoundingClientRect();
+        homeL = home.left;
+        homeR = home.right;
+        noiseCols = Math.min(MAX_COLS, Math.round((NOISE_COLS * canvas.width) / Math.max(1, home.width)));
+      }
       mask = new Uint8Array(cols * rows);
       grid = new Int32Array(cols * rows);
       islands = [];
       draw(performance.now() / 1000);
     };
     resize();
-    new ResizeObserver(resize).observe(canvas);
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(canvas);
+    if (pinned) sizes.observe(band);
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
+
+    // scrolling redraws on the next frame instead of waiting for the idle rate
+    let scrolled = false;
+    const onScroll = () => {
+      if (canvas.isConnected) scrolled = scrolled || win.b > STRIP_HEIGHT || window.scrollY < canvas.height;
+      else window.removeEventListener('scroll', onScroll);
+    };
+    if (pinned) window.addEventListener('scroll', onScroll, { passive: true });
 
     let visible = true;
     new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
@@ -456,8 +528,8 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     // self-emitting ripples from random points
     const emitAuto = () => {
       ripples.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
+        x: win.l + Math.random() * (win.r - win.l),
+        y: Math.random() * win.b,
         t0: performance.now() / 1000,
       });
       if (ripples.length > MAX_RIPPLES) ripples.shift();
@@ -470,6 +542,7 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
     let last = 0;
     let lastFrame = 0;
     const loop = (ms: number) => {
+      if (!canvas.isConnected) return; // left the page
       requestAnimationFrame(loop);
       if (!visible) return;
       const t = ms / 1000;
@@ -477,7 +550,8 @@ const { noiseCols = 10, noiseRows = 5, skills = [], edgeFade } = Astro.props;
       lastFrame = ms;
       while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
       const fps = ripples.length ? FPS_ACTIVE : FPS_IDLE;
-      if (ms - last < 1000 / fps) return;
+      if (!scrolled && ms - last < 1000 / fps) return;
+      scrolled = false;
       last = ms;
       draw(t);
     };

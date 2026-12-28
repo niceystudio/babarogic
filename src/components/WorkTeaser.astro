@@ -1,5 +1,4 @@
 ---
-import PixelField from './PixelField.astro';
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Button from './Button.astro';
@@ -42,19 +41,14 @@ const yearsOnly = (span: string) => {
       // slider: the cover first (when there is one), then the project's proof shots
       const coverSlide = { image: p.data.cover, label: undefined, caption: '' };
       const slides = p.data.proof.length ? (p.data.cover ? [coverSlide, ...p.data.proof] : p.data.proof) : [coverSlide];
-      return [
-        index > 0 && (
-          <li class="teaser-divider" role="presentation" aria-hidden="true">
-            <PixelField noiseCols={12} noiseRows={2} edgeFade={4} />
-          </li>
-        ),
+      return (
         <li class="teaser-item" id={`work-${p.id}`}>
           <div class="teaser-slider" data-teaser-slider>
-            <div class="teaser-track" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
+            <div class="teaser-track" role="group" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
               {slides.map((sl, i) => (
                 <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
                   {sl.image ? (
-                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} densities={[1, 2]} />
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} densities={[1, 2]} loading={index === 0 && i === 0 ? 'eager' : 'lazy'} />
                   ) : (
                     /* screenshot pending: hold the slot rather than collapse it */
                     <span class="teaser-empty" />
@@ -155,8 +149,8 @@ const yearsOnly = (span: string) => {
           <Button variant="ghost" href={href} class="teaser-link">
             {p.data.deck ? 'View presentation' : 'Read case study'}
           </Button>
-        </li>,
-      ];
+        </li>
+      );
     })
   }
 </ol>
@@ -198,7 +192,10 @@ const yearsOnly = (span: string) => {
       const total = track.children.length;
       const index = () => Math.round(track.scrollLeft / track.clientWidth);
       const go = (i: number) =>
-        track.scrollTo({ left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth, behavior: 'smooth' });
+        track.scrollTo({
+          left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
       slider.querySelectorAll<HTMLButtonElement>('.teaser-arrow').forEach((b) =>
         b.addEventListener('click', () => go(index() + Number(b.dataset.dir))),
       );
@@ -218,13 +215,8 @@ const yearsOnly = (span: string) => {
   .teaser {
     list-style: none;
     display: grid;
-    /* 64px either side of the pixel band between case studies */
-    gap: 64px;
-  }
-  /* a thin pixel field between case studies — a breath, not a section */
-  .teaser-divider {
-    position: relative;
-    height: 10px;
+    /* same as the gap above the upcoming project */
+    gap: 96px;
   }
   .teaser-item {
     display: grid;
