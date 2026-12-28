@@ -6,6 +6,7 @@ import NiceyAnatomy from '../components/NiceyAnatomy.astro';
 import Section from '../components/Section.astro';
 import PixelField from '../components/PixelField.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
+import HikeScene from '../components/HikeScene.astro';
 import SectionNav from '../components/SectionNav.astro';
 import { Image } from 'astro:assets';
 import portrait from '../assets/about/goran.jpg';
@@ -103,6 +104,12 @@ const skills = [
     <h2 class="sr-only">Selected work</h2>
     <WorkTeaser projects={projects} upcoming={upcoming} upcomingNote={upcomingNote} />
   </Section>
+
+  <!-- The personal one: scrolling walks the trail -->
+  <HikeScene
+    mode="scroll"
+    caption="When I’m not designing, I’m hiking with my brother. My wife keeps the light on at home."
+  />
 
   <!-- 02 / Capabilities -->
   <Section id="capabilities" label="capabilities" title="What I can help with">
