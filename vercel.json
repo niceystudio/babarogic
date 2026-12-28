@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/work/omnisafe-crm-tool-design",
+      "destination": "/work/omnisafe",
+      "permanent": true
+    },
+    {
+      "source": "/work/group-quotation-and-collaboration-flyr-hospitality",
+      "destination": "/work/flyr-hospitality",
+      "permanent": true
+    },
+    {
+      "source": "/work/finance-budget-planner-app-ux-ui",
+      "destination": "/work/fintelli",
+      "permanent": true
+    },
+    { "source": "/work/saas-product-design-geonode", "destination": "/work", "permanent": false },
+    { "source": "/work/comparisson-review-site-ux-ui", "destination": "/work", "permanent": false },
+    { "source": "/blog", "destination": "/", "permanent": false },
+    { "source": "/resources", "destination": "/", "permanent": false },
+    { "source": "/segment", "destination": "/", "permanent": false },
+    { "source": "/ai-info-page", "destination": "/", "permanent": false }
+  ]
+}
