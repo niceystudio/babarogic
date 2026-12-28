@@ -1,5 +1,4 @@
 ---
-import PixelField from './PixelField.astro';
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Button from './Button.astro';
@@ -42,12 +41,7 @@ const yearsOnly = (span: string) => {
       // slider: the cover first (when there is one), then the project's proof shots
       const coverSlide = { image: p.data.cover, label: undefined, caption: '' };
       const slides = p.data.proof.length ? (p.data.cover ? [coverSlide, ...p.data.proof] : p.data.proof) : [coverSlide];
-      return [
-        index > 0 && (
-          <li class="teaser-divider" role="presentation" aria-hidden="true">
-            <PixelField noiseCols={12} noiseRows={2} edgeFade={4} />
-          </li>
-        ),
+      return (
         <li class="teaser-item" id={`work-${p.id}`}>
           <div class="teaser-slider" data-teaser-slider>
             <div class="teaser-track" role="group" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
@@ -155,8 +149,8 @@ const yearsOnly = (span: string) => {
           <Button variant="ghost" href={href} class="teaser-link">
             {p.data.deck ? 'View presentation' : 'Read case study'}
           </Button>
-        </li>,
-      ];
+        </li>
+      );
     })
   }
 </ol>
@@ -221,13 +215,8 @@ const yearsOnly = (span: string) => {
   .teaser {
     list-style: none;
     display: grid;
-    /* 64px either side of the pixel band between case studies */
-    gap: 64px;
-  }
-  /* a thin pixel field between case studies — a breath, not a section */
-  .teaser-divider {
-    position: relative;
-    height: 10px;
+    /* same as the gap above the upcoming project */
+    gap: 96px;
   }
   .teaser-item {
     display: grid;

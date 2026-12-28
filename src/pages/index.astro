@@ -65,7 +65,7 @@ const skills = [
   <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
   <section class="hero">
     <div class="hero-band">
-      <PixelField skills={skills} />
+      <PixelField skills={skills} pin />
     </div>
 
     <div class="wrap hero-content">
@@ -149,11 +149,12 @@ const skills = [
     padding-bottom: 32px; /* 80px with #work's own 48px */
   }
 
-  /* the band — the pixel field owns this box edge to edge; the floating
-     header sits over its top */
+  /* the band — the box the pixel field starts from. The field itself is
+     pinned to the screen behind the page and turns into a thin full width
+     strip on scroll (PixelField `pin`), so no isolation here: it would trap
+     the field's z-index inside the hero */
   .hero-band {
     position: relative;
-    isolation: isolate;
     /* sized off the viewport height minus the copy below it, so the first
        work always peeks above the fold; short screens get a shorter band */
     height: clamp(200px, calc(100svh - 520px), 560px);
@@ -194,8 +195,8 @@ const skills = [
       position: fixed;
       top: 24px;
       left: 24px;
-      width: 66px;
-      height: 66px;
+      width: 50px;
+      height: 50px;
       z-index: 20;
       transition: opacity 0.3s ease, visibility 0.3s;
     }

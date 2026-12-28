@@ -5,7 +5,7 @@ import PixelSphere from './PixelSphere.astro';
 import ToptalBadge from './ToptalBadge.astro';
 
 const year = new Date().getFullYear();
-const stack = ['Figma', 'Tokens Studio', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Design Tokens', 'Motion'];
+const stack = ['Figma', 'Storybook', 'SwiftUI', 'React', 'Prototyping', 'Motion', 'Engineering', 'Design Systems', 'Experience', 'AI Native'];
 const indexLinks = [
   { label: 'Work', href: '/#work' },
   { label: 'Capabilities', href: '/#capabilities' },
@@ -83,8 +83,8 @@ const elsewhere = [
     </div>
 
     <div class="foot-bottom">
-      <span class="mono">© {year} GORAN BABAROGIĆ</span>
-      <span class="mono">DESIGNED &amp; BUILT IN-HOUSE</span>
+      <span class="mono">© {year} Goran Babarogić</span>
+      <span class="mono">Designed &amp; Built In-House</span>
     </div>
   </div>
 </footer>
@@ -197,6 +197,10 @@ const elsewhere = [
     margin-top: 56px;
     padding-top: 20px;
     border-top: 1px solid var(--color-line);
+  }
+  .foot-bottom .mono {
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
   }
 
   @media (max-width: 820px) {
