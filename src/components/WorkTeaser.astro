@@ -50,11 +50,11 @@ const yearsOnly = (span: string) => {
         ),
         <li class="teaser-item" id={`work-${p.id}`}>
           <div class="teaser-slider" data-teaser-slider>
-            <div class="teaser-track" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
+            <div class="teaser-track" role="group" tabindex="0" aria-label={`${p.data.client ?? p.data.title} screenshots`}>
               {slides.map((sl, i) => (
                 <figure class="teaser-slide" aria-label={`${i + 1} of ${slides.length}`}>
                   {sl.image ? (
-                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} densities={[1, 2]} />
+                    <Image src={sl.image} alt={sl.caption ?? ''} width={1200} height={750} densities={[1, 2]} loading={index === 0 && i === 0 ? 'eager' : 'lazy'} />
                   ) : (
                     /* screenshot pending: hold the slot rather than collapse it */
                     <span class="teaser-empty" />
@@ -198,7 +198,10 @@ const yearsOnly = (span: string) => {
       const total = track.children.length;
       const index = () => Math.round(track.scrollLeft / track.clientWidth);
       const go = (i: number) =>
-        track.scrollTo({ left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth, behavior: 'smooth' });
+        track.scrollTo({
+          left: Math.max(0, Math.min(total - 1, i)) * track.clientWidth,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
       slider.querySelectorAll<HTMLButtonElement>('.teaser-arrow').forEach((b) =>
         b.addEventListener('click', () => go(index() + Number(b.dataset.dir))),
       );
