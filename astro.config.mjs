@@ -12,12 +12,11 @@ export default defineConfig({
   integrations: [
     react(),
     mdx(),
-    // Keep the private presenter deck, the studio-only playground, and the
-    // Nicey site (a guest here until it moves to nicey.studio) out of the
+    // Keep the private presenter deck and the studio-only playground out of the
     // public sitemap.
     sitemap({
       filter: (page) =>
-        !page.includes('/present') && !page.includes('/playground') && !page.includes('/nicey'),
+        !page.includes('/present') && !page.includes('/playground'),
     }),
   ],
   vite: {

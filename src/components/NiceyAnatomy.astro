@@ -1,0 +1,301 @@
+---
+/**
+ * The "Scale with Nicey" button, drawn like a component anatomy: four numbered
+ * lines touch real parts of the button, and a popover says what Nicey brings
+ * to a team.
+ *
+ * Opens on mouse hover, on keyboard focus, and on touch while the button is
+ * held. A click or a tap always follows the link.
+ *
+ * The popover sits to the right from 1024px and under the button below that.
+ * It goes above the button on touch, where a hand would cover it, and up to
+ * 820px, where there is no room under it. On phones it lines up with the row of buttons, so the parent needs position: relative.
+ */
+import Button from './Button.astro';
+import { NICEY_SITE } from '../consts';
+
+// Every claim comes from nicey.studio, the page the button opens.
+const parts = [
+  { key: 'padding', name: 'One system', value: 'Nicey turns years of UI drift into one design system.' },
+  { key: 'corner', name: 'Figma and code', value: 'We build in both, so design and production stay in step.' },
+  { key: 'label', name: 'Ready for agents', value: 'Your team and its coding agents build on the same system.' },
+  { key: 'edge', name: 'You keep shipping', value: 'We migrate in slices, starting from your own roadmap.' },
+];
+---
+
+<div class="anatomy" data-anatomy>
+  <div class="target">
+    <Button
+      variant="ghost"
+      href={NICEY_SITE}
+      target="_blank"
+      rel="noopener"
+      aria-describedby="nicey-anatomy"
+      draggable="false"
+    >
+      Scale with Nicey
+    </Button>
+    <div class="marks" aria-hidden="true">
+      {
+        parts.map((p, i) => (
+          <span class={`mark mark-${p.key}`}>
+            <span class="num">{i + 1}</span>
+            <span class="line" />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <div class="pop" id="nicey-anatomy" role="tooltip">
+    {
+      parts.map((p, i) => (
+        <p class="row">
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          <span><strong class="name">{p.name}.</strong> {p.value}</span>
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .anatomy {
+    position: relative;
+    display: inline-flex;
+  }
+  .target {
+    position: relative;
+    display: inline-flex;
+  }
+  .marks,
+  .pop {
+    position: absolute;
+    opacity: 0;
+    visibility: hidden;
+    /* closing waits a moment, so the pointer can cross to the popover */
+    transition: opacity 0.12s ease 0.1s, visibility 0s linear 0.22s;
+  }
+  .marks {
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* one mark: the number, then a line down (or up) to the part it names */
+  .mark {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 20px;
+    margin-left: -10px;
+  }
+  .line {
+    width: 1px;
+    flex: 1;
+    background: var(--color-accent);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .mark-padding,
+  .mark-corner { top: -34px; }
+  .mark-label,
+  .mark-edge {
+    bottom: -34px;
+    flex-direction: column-reverse;
+  }
+  .mark-label .line,
+  .mark-edge .line { transform-origin: bottom; }
+  /* left: the middle of the side padding */
+  .mark-padding { left: 9px; height: 54px; }
+  /* right: where the pill's curve turns the corner */
+  .mark-corner { left: calc(100% - 6px); height: 40px; }
+  /* stops just under the words */
+  .mark-label { left: 36%; height: 44px; }
+  .mark-edge { left: 72%; height: 34px; }
+
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-page);
+    font-size: var(--text-small);
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pop {
+    z-index: 1;
+    top: calc(100% + 42px); /* clear of the bottom numbers */
+    left: 0;
+    width: min(340px, calc(100vw - 2 * (var(--sheet-gap) + var(--wrap-pad))));
+    padding: 16px;
+    background: var(--color-page);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  }
+  /* covers the gap to the button, so moving across keeps it open */
+  .pop::before {
+    content: "";
+    position: absolute;
+    inset: -43px 0 100%;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .row + .row { margin-top: 12px; }
+  .name {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* no room beside "Start a project": start at the row's left edge instead */
+  @media (max-width: 575px) {
+    .anatomy { position: static; }
+  }
+  /* the hero fills the screen here, so below the button is past the fold */
+  @media (max-width: 820px) {
+    .pop {
+      top: auto;
+      bottom: calc(100% + 42px);
+    }
+    .pop::before { inset: 100% 0 -43px; }
+  }
+  @media (max-width: 1023px) {
+    .anatomy[data-held] .pop {
+      top: auto;
+      bottom: calc(100% + 42px);
+    }
+  }
+  @media (min-width: 1024px) {
+    .pop {
+      top: -34px; /* level with the top numbers, clear of the intro text */
+      left: calc(100% + 16px);
+      /* ends before the clock: narrower from 1024px, full size from 1068px */
+      width: clamp(280px, calc(100vw - 728px), 340px);
+    }
+    .pop::before { inset: 0 100% 0 -17px; }
+  }
+
+  /* open: keyboard focus or a held touch */
+  .anatomy:not([data-dismissed]):is([data-held], :has(:focus-visible)) :is(.marks, .pop) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.16s ease, visibility 0s;
+  }
+  .anatomy:not([data-dismissed]):is([data-held], :has(:focus-visible)) .line {
+    transform: none;
+    transition: transform 0.2s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  /* open: a real mouse. It waits a moment, so passing over doesn't flash it */
+  @media (hover: hover) {
+    .anatomy:not([data-dismissed]):hover :is(.marks, .pop) {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.16s ease 0.1s, visibility 0s linear 0.1s;
+    }
+    .anatomy:not([data-dismissed]):hover .line {
+      transform: none;
+      transition: transform 0.2s cubic-bezier(0.2, 0.6, 0.2, 1) 0.1s;
+    }
+  }
+  /* holding shows the popover, not the phone's own link preview or selection */
+  @media (any-pointer: coarse) {
+    .target {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+  /* no drawing and no fade; only the short delays stay */
+  @media (prefers-reduced-motion: reduce) {
+    .anatomy .line,
+    .anatomy:not([data-dismissed]):is(:hover, [data-held], :has(:focus-visible)) .line {
+      transform: none;
+      transition: none;
+    }
+    .anatomy :is(.marks, .pop),
+    .anatomy:not([data-dismissed]):is(:hover, [data-held], :has(:focus-visible)) :is(.marks, .pop) {
+      transition-duration: 0s;
+      transition-delay: 0.1s;
+    }
+  }
+</style>
+
+<script>
+  // Listeners sit on the document, so they survive page transitions.
+  const roots = () => document.querySelectorAll<HTMLElement>('[data-anatomy]');
+
+  // Esc closes the popover without moving focus or the pointer. Leaving the
+  // button re-arms it.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    roots().forEach((root) => {
+      if (root.matches(':hover, :focus-within')) root.dataset.dismissed = '';
+    });
+  });
+  const rearm = (e: MouseEvent | FocusEvent) => {
+    roots().forEach((root) => {
+      if (root.contains(e.target as Node) && !root.contains(e.relatedTarget as Node | null)) {
+        delete root.dataset.dismissed;
+      }
+    });
+  };
+  document.addEventListener('pointerout', rearm);
+  document.addEventListener('focusout', rearm);
+
+  // Touch: a tap follows the link. Holding opens the popover until the finger
+  // lifts, and that release doesn't count as a tap.
+  const HOLD_MS = 350;
+  let pressed: HTMLElement | null = null;
+  let timer = 0;
+  let releasedAt = -Infinity;
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const root = (e.target as Element).closest('.target')?.closest<HTMLElement>('[data-anatomy]');
+    if (!root) return;
+    pressed = root;
+    releasedAt = -Infinity;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      delete root.dataset.dismissed;
+      root.dataset.held = '';
+    }, HOLD_MS);
+  });
+  const release = (e: PointerEvent) => {
+    if (!pressed || e.pointerType !== 'touch') return;
+    clearTimeout(timer);
+    if ('held' in pressed.dataset) {
+      delete pressed.dataset.held;
+      releasedAt = performance.now();
+    }
+    pressed = null;
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+  document.addEventListener('contextmenu', (e) => {
+    if (pressed?.contains(e.target as Node)) e.preventDefault();
+  });
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (performance.now() - releasedAt > 500) return;
+      if ((e.target as Element).closest('[data-anatomy]')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
+</script>
