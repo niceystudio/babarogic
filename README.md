@@ -109,7 +109,7 @@ Two conventions worth knowing before you touch them:
 
 These are known and still open:
 
-- [ ] **The intake form isn't connected.** `FORM_ENDPOINT` in `src/components/IntakeModal.tsx` is still `REPLACE_ME`. Until you set a Formspree/Web3Forms endpoint, submitting **honestly reports that it didn't send** and offers the visitor a prefilled email instead — it does not fake success. Set the endpoint and that fallback becomes a real network-error handler.
+- [ ] **The intake form isn't connected.** `FORM_ENDPOINT` in `src/components/IntakeModal.tsx` is still `REPLACE_ME`. Until you set a Formspree/Web3Forms endpoint, every "Start a project" button opens the booking page (cal.com) instead of the form. Set the endpoint and the form comes back on its own. If a send then fails, it says so and offers the visitor a prefilled email.
 - [ ] **Two placeholder employers** — `[Company]` and `[Agency]` in the `experience` array in `src/pages/index.astro`.
 - [ ] **Two placeholder social links** — "X" and "Contra" in `src/components/Footer.astro` point at bare homepages.
 - [ ] **No case study has a cover image yet.** Add `cover:` to the frontmatter; until then the cards show a gradient placeholder.

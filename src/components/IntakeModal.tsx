@@ -4,6 +4,7 @@ import { EMAIL } from '../consts';
 /**
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
+ * While FORM_ENDPOINT is the placeholder, that event opens the booking page instead.
  *
  * [replace] Set FORM_ENDPOINT to your Formspree / Web3Forms endpoint.
  *
@@ -88,6 +89,14 @@ export default function IntakeModal() {
 
   useEffect(() => {
     const onOpen = () => {
+      // No endpoint, no form: five steps that can't be delivered cost the
+      // visitor their effort and us the lead. Send them to the calendar.
+      if (!CONFIGURED) {
+        const tab = window.open(CAL_URL, '_blank');
+        if (tab) tab.opener = null;
+        else window.location.assign(CAL_URL); // popup blocked
+        return;
+      }
       reset();
       setOpen(true);
     };
