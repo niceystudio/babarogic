@@ -13,21 +13,19 @@ import portrait from '../assets/about/goran.jpg';
 
 // The case studies shown in full on the homepage, in this order.
 const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal'];
-// Still being written up: its top peeks in under a blur, with a note over it.
-const upcomingId = 'clerky-design-system';
-const upcomingNote = 'Clerky and Everbreed are being written up. Case studies landing soon.';
 // Told under the hike, one paragraph at a time.
 const story = [
-  'I started out designing themes for Sony Ericsson phones and giving them away for free. Around 50,000 people downloaded them, and some even wrote to me. I was hooked.',
-  'Later I co-founded Brandingmag with a friend. We built it from zero, and I learned to design, code and lead a team along the way. A company in New York ended up buying it.',
-  'Then I co-founded Nicey Studio. Since then I’ve worked with everyone from small startups to enterprise teams, and today I sit somewhere between design and engineering.',
-  'When I’m not designing, I’m hiking with my brother. I’m always first to the top, and I always lose on the way down. My wife keeps the light on at home.',
+  'In the early 2000s I started designing themes for Sony Ericsson phones and giving them away for free. Around 50,000 people downloaded them, and some even wrote to me. I was hooked.',
+  'In 2011 I co-founded Brandingmag with a friend. We built it from zero, and I learned to design, code and lead a team along the way. A company in New York ended up buying it.',
+  'In 2016 I co-founded Nicey Studio. Since then I’ve worked with everyone from small startups to enterprise teams, somewhere between design and engineering.',
+  'Then came Framer. I kept talking about it and nobody listened, so I made a template and gave it away. My templates have been downloaded 300,000 times since.',
+  'When I’m not designing, I’m hiking with my brother. I’m always first to the top, and I always lose on the way down.',
+  'The best part is coming home. My wife is the kindest person I know, the one who makes everything else possible. However long the hike, she’s always there waiting for me.',
 ];
 const allProjects = await getCollection('projects', ({ data }) => !data.draft);
 const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))
   .filter((p): p is NonNullable<typeof p> => !!p);
-const upcoming = allProjects.find((p) => p.id === upcomingId);
 const sections = [
   {
     id: 'work',
@@ -109,7 +107,7 @@ const skills = [
   <!-- 01 / Selected work -->
   <Section id="work" label="work">
     <h2 class="sr-only">Selected work</h2>
-    <WorkTeaser projects={projects} upcoming={upcoming} upcomingNote={upcomingNote} />
+    <WorkTeaser projects={projects} />
   </Section>
 
   <!-- The personal one: scrolling walks the trail -->

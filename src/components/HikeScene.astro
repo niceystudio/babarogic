@@ -7,8 +7,10 @@
  *   the scroll walks the trail. Used below the case studies on the homepage.
  * - `loop`: fills its positioned parent and walks by itself. Used on the 404 page.
  *
- * `story` is told under the scene, one paragraph at a time, spread evenly over
- * the walk. With reduced motion, or without WebGL, every paragraph shows at once.
+ * `story` is told under the scene, spread over the walk: each paragraph rises
+ * in from below, holds while you scroll, and leaves before the next one. The
+ * first is there from the start and gets the longest stretch, the last one stays.
+ * With reduced motion, or without WebGL or scripts, every paragraph shows at once.
  *
  * The code downloads once the page has loaded and is idle, and the world is
  * built a few screens ahead, so it is there when you scroll to it. Nothing is
@@ -23,7 +25,7 @@ interface Props {
 }
 const { mode, story } = Astro.props;
 const alt =
-  'Pixel art of two brothers hiking a mountain trail past an Orthodox monastery, towards a house with a lit window in the valley.';
+  'Pixel art of two brothers and their corgi hiking a mountain trail past an Orthodox monastery, towards a house with a lit window in the valley.';
 ---
 
 <div class:list={['hike', `hike--${mode}`]} data-hike={mode}>
@@ -32,8 +34,8 @@ const alt =
     {
       story && (
         <div class="hike-story wrap">
-          {story.map((text, i) => (
-            <p class:list={['hike-step', { 'is-on': i === 0 }]}>{text}</p>
+          {story.map((text) => (
+            <p class="hike-step">{text}</p>
           ))}
         </div>
       )
@@ -70,7 +72,7 @@ const alt =
 
   /* same bleed past the column as the hero band */
   .hike--scroll {
-    height: 300vh;
+    height: 640vh;
     margin-inline: calc(-1 * var(--sheet-gap));
   }
   @media (min-width: 1124px) {
@@ -99,16 +101,21 @@ const alt =
     max-width: 600px;
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    color: var(--color-ink-2);
+    color: var(--color-ink);
     text-align: center;
     text-wrap: balance;
     opacity: 0;
-    transition: opacity 0.16s ease;
+    transform: translateY(72px);
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
   }
-  /* the old one is gone before the new one arrives */
+  .hike-step.is-past {
+    transform: translateY(-12px);
+  }
+  /* waits for the one before to be gone, also on a fast scroll */
   .hike-step.is-on {
     opacity: 1;
-    transition: opacity 0.3s ease 0.16s;
+    transform: none;
+    transition: opacity 0.45s ease-out 0.16s, transform 0.7s cubic-bezier(0.2, 0, 0, 1) 0.16s;
   }
   /* room for the floating section bar at the bottom of small screens */
   @media (max-width: 820px) {
@@ -123,10 +130,17 @@ const alt =
   .hike--scroll.is-failed { height: auto; }
   .hike--scroll.is-failed .hike-stage { position: static; height: auto; padding-block: 56px; }
   .is-failed .hike-story { gap: 16px; }
-  .is-failed .hike-step { grid-area: auto; opacity: 1; }
+  .is-failed .hike-step { grid-area: auto; opacity: 1; transform: none; }
+  @media (scripting: none) {
+    .hike--scroll { height: auto; }
+    .hike--scroll .hike-stage { position: static; height: auto; padding-block: 56px; }
+    .hike-canvas { display: none; }
+    .hike-story { gap: 16px; }
+    .hike-step { grid-area: auto; opacity: 1; transform: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .hike-story { gap: 16px; }
-    .hike-step { grid-area: auto; opacity: 1; transition: none; }
+    .hike-step { grid-area: auto; opacity: 1; transform: none; transition: none; }
     .hike--scroll { height: auto; }
     .hike--scroll .hike-stage { position: static; height: auto; }
     .hike--scroll .hike-canvas { height: 520px; }
@@ -139,6 +153,12 @@ const alt =
 
   /** how far ahead the world is built, in screens: a few seconds of scrolling */
   const AHEAD = 4;
+
+  /** the part of its stretch of trail a paragraph is on screen for; the rest is quiet */
+  const ENTER = 0.1;
+  const LEAVE = 0.88;
+  /** the first one is read while you are still taking in the scene, so it gets this much more */
+  const FIRST = 1.7;
 
   const load = () => Promise.all([import('../lib/hike-scene'), import('../lib/hike-pixel')]);
 
@@ -162,8 +182,13 @@ const alt =
       const r = root.getBoundingClientRect();
       const p = -r.top / Math.max(1, r.height - window.innerHeight);
       hike?.setProgress(p);
-      const now = Math.min(steps.length - 1, Math.max(0, Math.floor(p * steps.length)));
-      steps.forEach((el, i) => el.classList.toggle('is-on', i === now));
+      steps.forEach((el, i) => {
+        const at = p * (steps.length - 1 + FIRST);
+        const t = i === 0 ? at / FIRST : at - FIRST - (i - 1); // 0..1 along this paragraph's stretch
+        const past = t >= LEAVE && i < steps.length - 1;
+        el.classList.toggle('is-on', t >= (i === 0 ? -0.05 : ENTER) && !past);
+        el.classList.toggle('is-past', past);
+      });
     };
     // the story follows the scroll whether or not the scene has loaded
     if (mode === 'scroll' && !still) {
