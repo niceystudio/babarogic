@@ -28,12 +28,17 @@ const elsewhere = [
       <div class="foot-copy">
         <h2 class="foot-head">Have a project?<br />Let’s build something considered.</h2>
         <p class="foot-bio">
-          I’m Goran — a product designer focused on new products and design systems. I partner
-          with founders and product teams to ship considered, fast, systemized products.
+          I’m Goran, a product designer and design systems engineer. I co-founded Nicey Studio
+          in 2016, and I work with founders and product teams, somewhere between design and
+          engineering.
         </p>
         <p class="foot-bio">
-          I care about craft, clarity, and building things that scale — interfaces that feel
-          inevitable, and systems that make the next hundred screens easier than the last.
+          Lately that means design systems where Figma and code share the same names, so people
+          and AI agents can build from them. I also design new products and ship parts of them
+          in code.
+        </p>
+        <p class="foot-bio">
+          Hiring for a role? <a class="link" href={`mailto:${EMAIL}?subject=Role%20opportunity`}>Email me directly</a> or <a class="link" href="/resume" data-astro-reload>view my resume</a>.
         </p>
         <div class="foot-actions">
           <Button onclick="window.dispatchEvent(new Event('open-intake'))">
@@ -46,7 +51,7 @@ const elsewhere = [
         <div class="foot-persons">
           <div class="person">
             <span class="person-name">Goran Babarogić</span>
-            <span class="mono">Product designer</span>
+            <span class="mono">Product designer, design systems engineer</span>
           </div>
           <div class="person">
             <span class="person-name">Novi Sad, Serbia</span>
@@ -122,6 +127,7 @@ const elsewhere = [
     max-width: 46ch;
   }
   .foot-bio + .foot-bio { margin-top: 14px; }
+  .foot-bio .link { text-decoration: underline; text-underline-offset: 3px; }
   .foot-actions {
     display: flex;
     flex-wrap: wrap;
@@ -141,6 +147,8 @@ const elsewhere = [
     flex-direction: column;
     gap: 4px;
   }
+  /* the role may wrap, the place stays on one line */
+  .person:last-child { flex: none; }
   .person-name {
     font-size: var(--text-body);
     font-weight: 550;
