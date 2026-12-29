@@ -13,12 +13,13 @@
  * noindex, and /present is filtered out of the sitemap in astro.config.
  * Content lives in src/deck/hoot2.ts.
  * ------------------------------------------------------------------ */
-import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import '../../styles/global.css';
 import { Image } from 'astro:assets';
 import { hoot2 } from '../../deck/hoot2';
 import { CAL_URL, EMAIL } from '../../consts';
 import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
 
 /* The one local artefact this deck needs — the empty-state board carries the
    cold-start frame, which is the argument the whole deck turns on. */
@@ -80,7 +81,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
     <div class="progress"><span class="progress-bar" data-bar></span></div>
 
     <a class="back" href={hoot2.back.href} data-back>
-      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <Icon name="arrow-left" size={14} />
       <span>{hoot2.back.label}</span>
     </a>
 
@@ -88,7 +89,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       <div class="track" data-track>
         <!-- 01 / Title -->
         <section class="slide slide-title" aria-label={`Slide 1 of ${TOTAL}: title`}>
-          <span class="mono kicker">Case study · Hoot · prepared for {hoot2.client}</span>
+          <span class="meta kicker">Case study · Hoot · prepared for {hoot2.client}</span>
           <h1 class="big">{hoot2.title}</h1>
           <p class="lede">{hoot2.lede}</p>
 
@@ -105,31 +106,31 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               ))
             }
           </dl>
-          <span class="mono slide-index" aria-hidden="true">{idx(1)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(1)}</span>
         </section>
 
         <!-- 02 / Context -->
         <section class="slide" aria-label={`Slide 2 of ${TOTAL}: context`}>
-          <span class="mono kicker">Context</span>
+          <span class="meta kicker">Context</span>
           <div class="two-col">
             <h2 class="head">{hoot2.context.head}</h2>
             <ul class="points">
               {hoot2.context.points.map((p) => <li>{p}</li>)}
             </ul>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(2)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(2)}</span>
         </section>
 
         <!-- 03 / My role -->
         <section class="slide" aria-label={`Slide 3 of ${TOTAL}: my role`}>
-          <span class="mono kicker">My role</span>
+          <span class="meta kicker">My role</span>
           <h2 class="head">{hoot2.role_slide.head}</h2>
           <div class="two-col two-col--media">
             <ol class="steps">
               {
                 hoot2.role_slide.steps.map((s, i) => (
                   <li>
-                    <span class="mono step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="meta step-num">{String(i + 1).padStart(2, '0')}</span>
                     <span>{s}</span>
                   </li>
                 ))
@@ -140,12 +141,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <figcaption>{hoot2.role_slide.caption}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(3)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(3)}</span>
         </section>
 
         <!-- 04 / The trade-off -->
         <section class="slide slide--dense" aria-label={`Slide 4 of ${TOTAL}: the trade-off`}>
-          <span class="mono kicker">The trade-off</span>
+          <span class="meta kicker">The trade-off</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{hoot2.tradeoff.head}</h2>
@@ -166,12 +167,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <span class="mono">Decision</span>
             <p>{hoot2.tradeoff.decision}</p>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(4)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(4)}</span>
         </section>
 
         <!-- 05 / Trust as a system -->
         <section class="slide" aria-label={`Slide 5 of ${TOTAL}: trust as a system`}>
-          <span class="mono kicker">Trust, designed as a system</span>
+          <span class="meta kicker">Trust, designed as a system</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{hoot2.trust.head}</h2>
@@ -184,12 +185,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <figcaption>{hoot2.trust.caption}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(5)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(5)}</span>
         </section>
 
         <!-- 06 / Proof -->
         <section class="slide slide--dense" aria-label={`Slide 6 of ${TOTAL}: proof`}>
-          <span class="mono kicker">Proof</span>
+          <span class="meta kicker">Proof</span>
           <h2 class="head">{hoot2.proof.head}</h2>
           <div class="proof-grid">
             {
@@ -209,12 +210,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               ))
             }
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(6)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(6)}</span>
         </section>
 
         <!-- 07 / Close -->
         <section class="slide" aria-label={`Slide 7 of ${TOTAL}: outcome`}>
-          <span class="mono kicker">Outcome</span>
+          <span class="meta kicker">Outcome</span>
           <blockquote class="statement statement--sm">{hoot2.outcome.statement}</blockquote>
           <div class="stats">
             {
@@ -228,7 +229,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
           </div>
           <a class="store-link" href={hoot2.store.href} target="_blank" rel="noopener">
             <span>{hoot2.store.label}</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" /></svg>
+            <Icon name="arrow-up-right" size={14} />
           </a>
           <div class="sign-off">
             <span class="name">Goran Babarogić</span>
@@ -238,21 +239,21 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
             <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(7)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(7)}</span>
         </section>
       </div>
 
       <!-- Presenter chrome -->
       <div class="hud">
         <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+          <Icon name="chevron-left" size={16} />
         </button>
-        <span class="mono counter" data-counter>01 / 07</span>
+        <span class="meta counter" data-counter>01 / 07</span>
         <button type="button" class="hud-btn" data-next aria-label="Next slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+          <Icon name="chevron-right" size={16} />
         </button>
       </div>
-      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+      <span class="meta hint" data-hint>→ / Space to advance · F for fullscreen</span>
       <span class="sr-live" aria-live="polite" data-live></span>
     </main>
 
@@ -280,8 +281,9 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
 
       /* the close carries a long statement rather than a short one */
       .statement--sm {
-        font-size: clamp(20px, 2.4vw, 34px);
-        line-height: 1.2;
+        font-size: var(--text-heading);
+        line-height: var(--leading-heading);
+        letter-spacing: -0.025em;
         max-width: 32ch;
       }
 
