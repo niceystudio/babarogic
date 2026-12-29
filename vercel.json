@@ -50,7 +50,7 @@
       "permanent": false
     },
     { "source": "/resources", "destination": "/", "permanent": false },
-    { "source": "/segment", "destination": "/", "permanent": false },
-    { "source": "/ai-info-page", "destination": "/", "permanent": false }
+    { "source": "/segment", "destination": "/", "permanent": true },
+    { "source": "/ai-info-page", "destination": "/", "permanent": true }
   ]
 }

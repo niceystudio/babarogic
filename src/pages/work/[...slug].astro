@@ -67,18 +67,38 @@ const coverFull = data.cover ? await getImage({ src: data.cover, width: data.cov
 const ogPath = `/og/work/${project.id}.png`;
 const ogImage = existsSync(`public${ogPath}`) ? ogPath : undefined;
 
+const description = data.seoDescription ?? data.summary;
+const siteUrl = new URL('/', Astro.site).href;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const workLd = {
   '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
-  name: data.title,
-  abstract: data.summary,
-  dateCreated: String(data.year),
-  creator: { '@type': 'Person', name: 'Goran Babarogić' },
-  url: new URL(`/work/${project.id}`, Astro.site).href,
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: data.title,
+      description,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      image: new URL(ogImage ?? '/og/home.png', Astro.site).href,
+      author: { '@type': 'Person', '@id': `${siteUrl}#person`, name: 'Goran Babarogić', url: siteUrl },
+      ...(data.client && {
+        about: { '@type': 'Organization', name: data.client, ...(data.externalLink && { url: data.externalLink }) },
+      }),
+      keywords: data.capabilities.join(', '),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+        { '@type': 'ListItem', position: 2, name: 'Work', item: new URL('/work/', Astro.site).href },
+        { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+      ],
+    },
+  ],
 };
 ---
 
-<BaseLayout title={`${data.title} — Goran Babarogić`} description={data.summary} image={ogImage} type="article" showHeader={false}>
+<BaseLayout title={data.seoTitle ?? `${data.title} · Goran Babarogić`} description={description} image={ogImage} type="article" showHeader={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
   <SectionNav items={sections} />
   <article class="case wrap">

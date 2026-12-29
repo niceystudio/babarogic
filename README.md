@@ -70,6 +70,7 @@ Useful ones:
 - `order` — controls sort position. The homepage shows the **first 4**.
 - `draft: true` — hides it everywhere without deleting it.
 - `outcome` — the short, result-first hook line on the homepage.
+- `seoTitle`, `seoDescription`: what Google shows for the page. Name the client and the kind of work. The build fails above 60 and 155 characters. The page headline stays `title`.
 - `evidence` — a real quote or a real metric. Never both, never invented; leave it out until you have one.
 - `proof` — image + caption blocks, shown as a draggable horizontal rail. Keep it to 4; that's a house rule, not something the schema enforces. A block can have a caption before its image exists and renders as a labelled placeholder — but **never ship a caption without its image** behind it.
 

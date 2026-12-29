@@ -6,7 +6,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import IntakeModal from '../components/IntakeModal.tsx';
 import TagManager from '../components/TagManager.astro';
-import { EMAIL } from '../consts';
+import { EMAIL, NICEY_SITE, PROFILES } from '../consts';
+import portrait from '../assets/about/goran.jpg';
 import { Agentation } from 'agentation';
 
 const isDev = import.meta.env.DEV;
@@ -28,8 +29,8 @@ interface Props {
 }
 
 const {
-  title = 'Goran Babarogić — Product Designer & Design Systems Engineer',
-  description = 'Product designer specializing in new products and design systems. I help founders take products from zero to launch — and teams turn UI chaos into systems that ship faster.',
+  title = 'Goran Babarogić · Product designer, design systems engineer',
+  description = 'Product designer and design systems engineer for B2B SaaS. I design new products and build design systems that people and AI agents can use.',
   image = '/og/home.png',
   type = 'website',
   overlayHeader = false,
@@ -41,15 +42,33 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
 
-const personLd = {
+// Who the site is about. Case studies point at #person as their author.
+const siteUrl = new URL('/', Astro.site).href;
+const siteLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Goran Babarogić',
-  jobTitle: 'Product Designer',
-  description: 'Product designer specializing in new products and design systems.',
-  url: Astro.site?.href,
-  email: EMAIL,
-  sameAs: ['https://linkedin.com/in/babarogic'],
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}#person`,
+      name: 'Goran Babarogić',
+      alternateName: 'Goran Babarogic',
+      jobTitle: 'Product designer and design systems engineer',
+      url: siteUrl,
+      image: new URL(portrait.src, Astro.site).href,
+      email: EMAIL,
+      address: { '@type': 'PostalAddress', addressLocality: 'Novi Sad', addressCountry: 'RS' },
+      worksFor: { '@type': 'Organization', name: 'Nicey Studio', url: `${NICEY_SITE}/` },
+      knowsAbout: ['Design systems', 'Design tokens', 'AI-ready design systems', 'Product design', 'Design engineering', 'B2B SaaS'],
+      sameAs: PROFILES,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: 'Goran Babarogić',
+      publisher: { '@id': `${siteUrl}#person` },
+    },
+  ],
 };
 ---
 
@@ -93,7 +112,7 @@ const personLd = {
     <noscript><link rel="stylesheet" href="https://use.typekit.net/kmj5qkr.css" /></noscript>
 
     <ClientRouter />
-    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />
     <slot name="head" />
   </head>
   <body>
