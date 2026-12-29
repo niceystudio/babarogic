@@ -5,6 +5,14 @@ export const CAL_URL = 'https://cal.com/babarogic';
 
 export const EMAIL = 'goran@babarogic.com';
 
+/** Public profiles, for structured data: they tell search engines these are all the same Goran. */
+export const PROFILES = [
+  'https://www.linkedin.com/in/babarogic/',
+  'https://github.com/babarogic',
+  'https://contra.com/babarogic',
+  'https://www.toptal.com/designers/resume/goran-babarogic',
+];
+
 /** GitHub username — drives the contribution graph on the homepage. */
 export const GITHUB_USER = 'babarogic';
 
