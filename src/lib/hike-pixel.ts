@@ -17,7 +17,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { GLSL_COMMON, HOME, MONASTERY, mix, noise, pathX, smooth } from './hike-scene';
+import { GLSL_COMMON, HOME, MONASTERY, WATER, mix, noise, pathX, smooth } from './hike-scene';
+import { DEPTH_LIGHT } from './hike-light';
+import type { Dog } from './hike-dog';
 import type { HikeStyle, Kit, Ramp, Spot, Walker } from './hike-scene';
 
 const DITHER = /* glsl */ `
@@ -42,7 +44,7 @@ const COMMON = /* glsl */ `
 `;
 
 const SKY = /* glsl */ `
-  uniform vec2 uRes; uniform mat4 uProjInv, uCam; uniform float uTime, uNight;
+  uniform vec2 uRes; uniform mat4 uProjInv, uCam; uniform float uTime, uNight, uTall;
   uniform vec3 uSky[4], uCloud[3], uFog, uHill;
   ${GLSL_COMMON}
   ${DITHER}
@@ -103,7 +105,7 @@ const SKY = /* glsl */ `
   void main(){
     vec4 v = uProjInv * vec4(gl_FragCoord.xy / uRes * 2. - 1., 1., 1.);
     vec3 d = normalize((uCam * vec4(v.xyz / v.w, 0.)).xyz);
-    vec2 q = vec2(atan(d.x, -d.z), d.y);
+    vec2 q = vec2(atan(d.x, -d.z), d.y * uTall);
 
     // flat bands, stitched together with dither
     float g = clamp(q.y / .5, 0., .999) * 3.;
@@ -131,12 +133,16 @@ const SKY = /* glsl */ `
 `;
 
 const POST = /* glsl */ `
-  uniform sampler2D uTex, uDepth; uniform vec2 uRes; uniform float uShow, uNight, uSamples, uPixel, uTime;
+  uniform sampler2D uTex, uDepth; uniform vec2 uRes, uGrade; uniform float uShow, uNight, uPixel, uTime; uniform vec3 uShade, uLight, uBeam;
   ${GLSL_COMMON}
+  ${DITHER.replace('gl_FragCoord.xy / uSamples', 'gl_FragCoord.xy')}
   float dist(ivec2 p){
     float z = texelFetch(uDepth, clamp(p, ivec2(0), ivec2(uRes) - 1), 0).r * 2. - 1.;
     return 2. * .3 * 1500. / (1500.3 - z * 1499.7);
   }
+  ${DEPTH_LIGHT}
+  // a few flat steps, stitched together with dither like the sky
+  float steps(float v, float n){ return floor(clamp(v, 0., 1.) * n + .5 + (bayer() - .5) * .3) / n; }
   void main(){
     int n = int(uSamples);
     ivec2 base = ivec2(gl_FragCoord.xy) * n, mid = base + n / 2;
@@ -150,6 +156,13 @@ const POST = /* glsl */ `
       if (k < low) { low = k; best = c; }
     }
     vec3 col = best.rgb;
+    float z = dist(mid);
+    vec3 ray = (uCam * vec4((gl_FragCoord.xy * float(n) / uRes * 2. - 1.) * uTan, -1., 0.)).xyz;
+    // corners and undersides sink into cool shade, less so on leaves and with distance
+    if (z < 150.) {
+      float ao = occlusion(mid, z, n) * (best.a > .4 && best.a < .75 ? 1. : .5) * (1. - smoothstep(60., 150., z));
+      col *= mix(vec3(1.), vec3(.5, .46, .64), steps(ao, 4.));
+    }
     if (best.a > .2 && best.a < .75) {
       float d = dist(mid), far = (best.a < .4 ? 1.6 : .4) + d * .04;
       float up = max(dist(mid + ivec2(0, n)), dist(mid - ivec2(n, 0))) - d;
@@ -158,6 +171,15 @@ const POST = /* glsl */ `
       if (under > far) col = mix(col, col * vec3(.42, .4, .55), keep);
       else if (up > far) col = mix(col, min(col * 1.22 + vec3(.05, .04, .01), 1.), keep * (1. - .6 * uNight));
     }
+    // light in the air
+    float beam = steps(shafts(ray, z), 6.) * uHaze;
+    col = mix(col, uBeam, beam);
+    if (uNight > .4) col = mix(col, vec3(1., .8, .5), steps(halo(ray, z), 9.) * .6 * (uNight - .4) / .6);
+    // colour grade: contrast, then darks and lights each lean their own way
+    float y = dot(col, vec3(.3, .59, .11));
+    col = clamp(mix(vec3(y), col, uGrade.y), 0., 1.);
+    col = mix(col, col * col * (3. - 2. * col), uGrade.x);
+    col = clamp(col + (uShade - .502) * (1. - y) * (1. - y) + (uLight - .502) * y * y, 0., 1.);
     // PixelField's border: whole cells, fading out over the last stretch. A slow
     // wobble keeps the steps from lining up into a frame. Dark needs a calmer, more
     // coloured way out, or it turns to grey blotches
@@ -225,6 +247,12 @@ const KINDS: HikeStyle['kinds'] = {
       float glint = grain(vec3(vWP.xz * vec2(.3, 1.), 2.), 3.);
       special = mix(uHill * vec3(.75, .95, 1.15), uFog, .15 + .25 * step(.5, grain(vec3(vWP.xz * vec2(.25, 1.), 8.), 9.)));
       special = mix(special, vec3(.93, .97, .93) * mix(1., .6, uNight), step(.78, glint) + step(-.06, min(shore, stream)) * .6);
+      // the far shore and the sky, pulled apart by the ripples
+      vec4 mp = uMirrorMat * vec4(vWP.x, ${WATER.toFixed(2)}, vWP.z, 1.);
+      // long, low waves: each row slides its own way
+      vec2 rip = vec2(n3(vec3(vWP.x * .05, vWP.z * .9, uTime * .35)) + .6 * n3(vec3(vWP.x * .12, vWP.z * 2.1, 7. - uTime * .5)) - .8, n3(vec3(vWP.xz * vec2(.16, .7), 3. + uTime * .3)) - .5);
+      vec3 mir = texture2D(uMirror, mp.xy / mp.w + rip * vec2(.085, .05)).rgb;
+      if (uMirrorOn > 0. && glint < .78) special = mix(special, mir * vec3(.84, .94, 1.03), .66 * uMirrorOn * step(min(shore, stream), -.06));
       special = min(special, 1.); isSpecial = 1.;
     } else if (off < 0. && vWP.z > -203.) {
       r0 = uPath[0]; r1 = uPath[1]; r2 = uPath[2]; r3 = uPath[3]; r4 = uPath[4];
@@ -377,7 +405,14 @@ function masonry({ add, material, height, monastery: g }: Kit) {
   }
 }
 
-/* ---- the two of them ------------------------------------------------------ */
+/* ---- the two of them, and the dog ---------------------------------------- */
+
+/** the shade under someone, darker in the middle and lighter at its edge */
+const shade = (w: number, d: number, x: number, z: number) =>
+  new THREE.Mesh(
+    join([1.08, 0.78].map((r) => new THREE.CircleGeometry(r, 18).rotateX(-Math.PI / 2).scale(w, 1, d).translate(x, 0.05, z))),
+    new THREE.MeshBasicMaterial({ color: 0x2f2438, transparent: true, opacity: 0.27, depthWrite: false }),
+  );
 
 interface Outfit {
   coat: Ramp; pack: Ramp; lid: Ramp; roll: Ramp; trousers: Ramp; socks: Ramp; hat: Ramp; hair: Ramp;
@@ -465,11 +500,7 @@ function hiker({ add, material }: Kit, o: Outfit): Walker {
     return arm;
   });
 
-  const shade = new THREE.Mesh(
-    new THREE.CircleGeometry(0.34, 18).rotateX(-Math.PI / 2).scale(1.9, 1, 0.75).translate(0.42, 0.05, -0.1),
-    new THREE.MeshBasicMaterial({ color: 0x2f2438, transparent: true, opacity: 0.45, depthWrite: false }),
-  );
-  g.add(shade);
+  g.add(shade(0.68, 0.27, 0.42, -0.1));
   g.scale.setScalar(o.size);
   return { g, legs, arms };
 }
@@ -478,6 +509,51 @@ const hikers = (kit: Kit): [Walker, Walker] => [
   hiker(kit, { coat: 'cream', pack: 'red', lid: 'red', roll: 'teal', trousers: 'dark', socks: 'red', hat: 'red', hair: 'bark', brim: false, sleeves: false, size: 1.6 }),
   hiker(kit, { coat: 'teal', pack: 'gold', lid: 'wood', roll: 'red', trousers: 'wood', socks: 'cream', hat: 'path', hair: 'dark', brim: true, sleeves: true, size: 1.68 }),
 ];
+
+/** A corgi: long and low, big ears, white socks and a large white behind. */
+function dog({ add, material }: Kit): Dog {
+  const mats = new Map<Ramp, THREE.Material>();
+  const coat = (r: Ramp) => mats.get(r) ?? mats.set(r, material(r)).get(r)!;
+  const on = (parent: THREE.Object3D, ramp: Ramp, ...parts: THREE.BufferGeometry[]) => add(join(parts), coat(ramp), parent, false);
+  const ball = (r: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => new THREE.SphereGeometry(r, 12, 9).scale(sx, sy, sz).translate(x, y, z);
+  const group = (parent: THREE.Object3D, x: number, y: number, z: number) => {
+    const o = new THREE.Group();
+    o.position.set(x, y, z);
+    parent.add(o);
+    return o;
+  };
+
+  const g = new THREE.Group();
+  const rig = group(g, 0, 0, 0);
+  const LEG = 0.21; // from the ground to where the legs start
+  const low = 0.09; // how much closer to the ground than a dog with proper legs
+  const body = group(rig, 0, LEG, -0.32);
+  const trunk = group(body, 0, -LEG - low, 0.32);
+  on(trunk, 'fur', ball(0.2, 0, 0.42, 0, 1, 0.95, 2.3), ball(0.237, 0, 0.425, 0.27, 1.04, 1, 1.05), ball(0.19, 0, 0.45, -0.3), ball(0.13, 0, 0.56, -0.42, 1, 1.3, 1));
+  on(trunk, 'cream', ball(0.17, 0, 0.36, -0.38, 1, 1.1, 0.9), ball(0.17, 0, 0.32, 0, 0.9, 0.8, 2), ...[-1, 1].map((k) => ball(0.115, k * 0.1, 0.37, 0.44, 1, 1.25, 0.72)));
+  on(trunk, 'red', new THREE.TorusGeometry(0.135, 0.028, 6, 14).rotateX(Math.PI / 2 - 0.5).translate(0, 0.6, -0.43));
+
+  const legs = [[-0.11, -0.32], [0.11, -0.32], [-0.13, 0.29], [0.13, 0.29]].map(([x, z]) => {
+    const leg = group(rig, x, LEG, z);
+    on(leg, 'fur', ball(0.085, 0, 0, 0, 0.95, 1.05, 1.1));
+    on(leg, 'cream', new THREE.CylinderGeometry(0.054, 0.05, 0.16, 8).translate(0, -0.1, 0), ball(0.06, 0, -0.18, -0.025, 1, 0.6, 1.3));
+    return leg;
+  });
+
+  const tail = group(trunk, 0, 0.57, 0.46);
+  on(tail, 'fur', ball(0.07, 0, 0.1, 0.05, 0.9, 1.9, 0.9));
+  on(tail, 'cream', ball(0.055, 0, 0.23, 0.07, 0.9, 1.2, 0.9));
+
+  const head = group(trunk, 0, 0.76, -0.5);
+  on(head, 'fur', ball(0.16, 0, 0, 0, 1.05, 0.95, 1), ...[-1, 1].map((k) => new THREE.ConeGeometry(0.085, 0.24, 8).scale(1, 1, 0.5).rotateZ(-k * 0.22).translate(k * 0.115, 0.2, 0.02)));
+  on(head, 'skin', ...[-1, 1].map((k) => new THREE.ConeGeometry(0.05, 0.16, 6).scale(1, 1, 0.4).rotateZ(-k * 0.22).translate(k * 0.112, 0.18, -0.02)));
+  on(head, 'cream', ball(0.085, 0, -0.045, -0.15, 0.95, 0.8, 1.5), ball(0.05, 0, 0.07, -0.13, 0.6, 1.5, 0.7), ball(0.1, 0, -0.1, -0.04, 1.2, 0.7, 1));
+  on(head, 'dark', ball(0.034, 0, -0.02, -0.28), ball(0.022, -0.075, 0.03, -0.135), ball(0.022, 0.075, 0.03, -0.135));
+
+  g.add(shade(0.42, 0.42, 0.18, 0));
+  g.scale.setScalar(1.215);
+  return { g, rig, body, legs, head, tail };
+}
 
 async function build(kit: Kit) {
   const { material, clump, scatter, place, height, leaves, needles, rnd, breathe } = kit;
@@ -534,9 +610,9 @@ async function build(kit: Kit) {
     if (noise(x * 0.06, z * 0.06 + 50) < 0.3) continue; // clearings
     woods[noise(x * 0.045 + 9, z * 0.045) > 0.62 ? 1 : 0].push({ x, z, y: height(x, z) - 0.4, s: mix(0.9, 2.1, rnd()) * smooth(-10, -40, d) + 0.4, r: rnd() * 6.28 });
   }
-  scatter([[round, broad]], woods[0]);
+  scatter([[round, broad]], woods[0], true, true);
   await breathe();
-  scatter([[spruce, dark]], woods[1]);
+  scatter([[spruce, dark]], woods[1], true, true);
 }
 
 /* ---- the style ----------------------------------------------------------- */
@@ -563,34 +639,54 @@ export const PIXEL_ART: HikeStyle = {
     red: ['#5c1430', '#931f30', '#c93532', '#e8583b', '#f78b57'],
     teal: ['#1a3350', '#25527a', '#3578a0', '#5aa3bb', '#9acfcf'],
     cream: ['#7a7590', '#aba3a6', '#d6cbb0', '#f0e5c2', '#fff8e0'],
+    fur: ['#5e2f2c', '#96502f', '#c97a38', '#e8a450', '#f8cf86'],
   },
   lights: {
     day: {
       sky: ['#bfe3d8', '#7cc8cf', '#3f9fbe', '#2683ad'],
       cloud: ['#8fbcc8', '#d3e3d3', '#fffaea'],
       fog: '#98c9cf', hill: '#3f7f9c', tint: '#ffffff', sun: 1, night: 0,
+      grade: { shade: '#7a7f8a', light: '#88837a', punch: 0.1, colour: 1.05, haze: 0.26 },
     },
     dawn: {
       sky: ['#fbdcb0', '#f3b9a4', '#b9a4c2', '#7c93c4'],
       cloud: ['#b49bb8', '#f1c3b0', '#fff0cf'],
       fog: '#d9b9b8', hill: '#7f7da8', tint: '#ffe6cf', sun: 0.9, night: 0.12,
+      grade: { shade: '#7e7a8a', light: '#8a827a', punch: 0.1, colour: 1.04, haze: 0.4 },
     },
     dusk: {
       sky: ['#fcc083', '#ee8f7c', '#a7739a', '#5a5f9c'],
       cloud: ['#8d6a94', '#e08f82', '#ffd59a'],
       fog: '#c08a90', hill: '#5e5c8e', tint: '#f5bf9d', sun: 0.85, night: 0.35,
+      grade: { shade: '#7c768c', light: '#88827b', punch: 0.1, colour: 1.03, haze: 0.32 },
     },
     night: {
       sky: ['#3d6590', '#2b4a7c', '#1f3563', '#182850'],
       cloud: ['#2f4d7d', '#4a6d9b', '#86a9c4'],
       fog: '#34567f', hill: '#223c66', tint: '#5f7fb8', sun: 0.7, night: 1,
+      grade: { shade: '#787d8c', light: '#84827e', punch: 0.08, colour: 1.05, haze: 0.28 },
     },
   },
   common: COMMON,
   kinds: KINDS,
+  surfaces: {
+    terrain: { size: 0.35, bump: 0.2, rough: 0.9, shine: 0.3 },
+    rock: { size: 0.4, bump: 0.8, rough: 0.8, shine: 0.25 },
+    bark: { size: 0.6, bump: 0.8, rough: 0.9, shine: 0.4 },
+    plaster: { size: 0.22, bump: 0.25, rough: 0.9, shine: 0.12 },
+    roof: { size: 0.4, bump: 0.5, rough: 0.7, shine: 0.35 },
+    path: { size: 0.4, bump: 0.5, rough: 0.75, shine: 0.5 },
+    wood: { size: 0.5, bump: 0.5, rough: 0.75, shine: 0.4 },
+    lead: { size: 0.25, bump: 0.25, rough: 0.35, shine: 0.9 },
+    gold: { size: 0.4, bump: 0.2, rough: 0.25, shine: 1 },
+    red: { size: 1.4, bump: 0.25, rough: 0.7, shine: 0.4 },
+    teal: { size: 1.4, bump: 0.25, rough: 0.7, shine: 0.4 },
+    cream: { size: 1.4, bump: 0.2, rough: 0.9, shine: 0.3 },
+  },
   sky: SKY,
   post: POST,
   build,
   hikers,
+  dog,
   clear,
 };

@@ -12,6 +12,8 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { roam, type Dog } from './hike-dog';
+import { SURFACE, softShadows, surfaceMap } from './hike-light';
 
 export interface HikeOptions {
   /** scroll: the page drives the walk. loop: the walk plays by itself. */
@@ -33,7 +35,8 @@ export interface Kit {
   add(geo: THREE.BufferGeometry, mat: THREE.Material, parent?: THREE.Object3D, cast?: boolean): THREE.Mesh;
   material(ramp: Ramp, kind?: Kind, flat?: boolean, card?: THREE.Texture): THREE.Material;
   clump(sx: number, sy: number, sz: number, x: number, y: number, z: number, n: number, size: number): THREE.BufferGeometry;
-  scatter(parts: [THREE.BufferGeometry, THREE.Material][], spots: Spot[], cast?: boolean): void;
+  /** mirrored: can be seen in the lake */
+  scatter(parts: [THREE.BufferGeometry, THREE.Material][], spots: Spot[], cast?: boolean, mirrored?: boolean): void;
   place(n: number, min: number, max: number, sMin: number, sMax: number, steep: number, zMin?: number): Spot[];
   height(x: number, z: number): number;
   /** hands the page back to the browser if it has been held for a while */
@@ -63,10 +66,13 @@ export interface HikeStyle {
   common: string;
   /** GLSL per surface: how it breaks up its light, before it is snapped to five colours */
   kinds: Record<Kind, string>;
+  /** how rough each material is, by ramp for 'plain' and by kind for the rest */
+  surfaces: Partial<Record<Kind | Ramp, Surface>>;
   sky: string;
   post: string;
   build(kit: Kit): Promise<void>;
   hikers(kit: Kit): [Walker, Walker];
+  dog(kit: Kit): Dog;
   /** true where nothing may grow */
   clear(x: number, z: number): boolean;
 }
@@ -80,6 +86,8 @@ export interface Hike {
 const SLICE = 6; // ms of building before the page gets a turn
 const TRAIL = 198; // length of the walk, world units
 const RIDGE = -201; // z where the mountain ends
+export const WATER = -1.7; // height of the lake
+const MIRRORED = 1; // layer of everything the lake can reflect
 const LOOP_SPEED = 1.9; // units/sec when the walk plays by itself
 const LOOP_START = 0.36;
 const LOOP_REST = 9; // sec spent on the ridge before starting over
@@ -90,7 +98,7 @@ const STILL_AT = 0.47; // the monastery view, used for reduced motion
 /** what a material is made of. A style gives each one five colours, shade to light */
 export type Ramp =
   | 'grass' | 'path' | 'rock' | 'pine' | 'bush' | 'bark' | 'wall' | 'roof'
-  | 'lead' | 'wood' | 'dark' | 'gold' | 'skin' | 'red' | 'teal' | 'cream';
+  | 'lead' | 'wood' | 'dark' | 'gold' | 'skin' | 'red' | 'teal' | 'cream' | 'fur';
 
 export interface Light {
   sky: [string, string, string, string]; // horizon to zenith
@@ -100,6 +108,7 @@ export interface Light {
   tint: string; // multiplies every material
   sun: number;
   night: number;
+  grade: Grade;
 }
 
 const rgb = (hex: string) => {
@@ -123,6 +132,23 @@ function lightNow({ night, dawn, day: noon, dusk }: HikeStyle['lights'], overrid
   while (i < keys.length - 2 && h > keys[i + 1][0]) i++;
   const k = (h - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
   return { a: keys[i][1], b: keys[i + 1][1], k: Math.min(1, Math.max(0, k)) };
+}
+
+/** size: how often the surface map repeats per unit. The rest go from 0 to 1. */
+export interface Surface {
+  size: number;
+  bump: number;
+  rough: number;
+  shine: number;
+}
+
+/** The last touch on the picture, per time of day. */
+export interface Grade {
+  shade: string; // what the darks lean towards, #808080 is nothing
+  light: string; // and the lights
+  punch: number; // contrast
+  colour: number; // saturation, 1 is as drawn
+  haze: number; // how clearly the light shafts show
 }
 
 export type Spot = { x: number; z: number; y: number; s: number; r: number };
@@ -313,10 +339,17 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     uNight: { value: 0 },
     uTime: { value: 0 },
     uTexel: { value: 0.001 },
+    uDog: { value: new THREE.Vector2(0, 99) },
     uSamples: { value: style.samples },
+    uSurface: { value: null as THREE.Texture | null },
+    uMirror: { value: null as THREE.Texture | null },
+    uMirrorMat: { value: new THREE.Matrix4() },
+    uMirrorOn: { value: 0 },
     // xyz and reach: the hikers' torches, the monastery, home
     uLamps: { value: [new THREE.Vector4(0, 0, 0, 7), new THREE.Vector4(), new THREE.Vector4()] },
   };
+  const surface = await surfaceMap(breathe);
+  U.uSurface.value = surface;
   const rampOf = (name: Ramp) => style.ramps[name].map(rgb);
 
   const cards = {
@@ -331,19 +364,25 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     if (card) Object.assign(m, { map: card, alphaTest: 0.4, side: THREE.DoubleSide });
     if (kind === 'blade') m.side = THREE.DoubleSide;
     const cloth = card || kind === 'blade';
-    m.customProgramCacheKey = () => `hike-${kind}-${!!card}`;
+    const surf = cloth ? undefined : style.surfaces[kind === 'plain' ? ramp : kind];
+    m.customProgramCacheKey = () => `hike-${kind}-${!!card}-${!!surf}`;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uRamp: { value: rampOf(ramp) } });
+      if (surf) s.uniforms.uSurf = { value: new THREE.Vector4(surf.size, surf.bump, surf.rough, surf.shine) };
       if (kind === 'terrain') Object.assign(s.uniforms, { uPath: { value: rampOf('path') }, uRock: { value: rampOf('rock') } });
       if (kind === 'rock') s.uniforms.uMoss = { value: rampOf('grass') };
       const terrain = kind === 'terrain';
       s.vertexShader = s.vertexShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vWP; varying float vDist, vTip; uniform float uTime;
+          varying vec3 vWP, vLP; varying float vDist, vTip; uniform float uTime; uniform vec2 uDog;
           ${terrain ? 'attribute float aPath; varying float vPath; varying vec3 vWN;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vTip = position.y;
+          vTip = position.y; vLP = position;
           ${kind === 'blade' || kind === 'flower' ? 'transformed.x += sin(uTime * 1.4 + instanceMatrix[3].x * .6 + instanceMatrix[3].z * .4) * .09 * position.y;' : ''}
+          ${
+            // the grass gives way around the dog, further on the side we look from
+            kind === 'blade' || kind === 'flower' ? 'vec2 near = instanceMatrix[3].xz - uDog; near.y *= near.y > 0. ? .55 : 1.; transformed.y *= mix(.22, 1., smoothstep(.45, 1.15, length(near)));' : ''
+          }
           ${kind === 'leaf' ? 'transformed.x += sin(uTime * .8 + position.y * .5 + position.z) * .035;' : ''}`)
         .replace('#include <project_vertex>', `#include <project_vertex>
           vec4 wp4 = vec4(transformed, 1.);
@@ -354,19 +393,39 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
           ${terrain ? 'vPath = aPath; vWN = normal;' : ''}`);
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vWP; varying float vDist, vTip;
+          varying vec3 vWP, vLP; varying float vDist, vTip;
           ${kind === 'rock' ? 'uniform vec3 uMoss[5];' : ''}
           uniform vec3 uRamp[5], uFog, uTint; uniform float uNight; uniform vec4 uLamps[3];
-          ${terrain ? 'varying float vPath; varying vec3 vWN; uniform vec3 uPath[5], uRock[5];' : ''}
-          ${GLSL_COMMON}${style.common}`)
+          ${terrain ? 'varying float vPath; varying vec3 vWN; uniform vec3 uPath[5], uRock[5]; uniform sampler2D uMirror; uniform mat4 uMirrorMat; uniform float uMirrorOn, uTime;' : ''}
+          ${GLSL_COMMON}${style.common}${surf ? SURFACE : ''}`)
+        .replace('#include <shadowmap_pars_fragment>', softShadows(!!cloth))
         // cards are lit by the shape they belong to, not by their own facing
         .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-          ${cloth ? 'normal = normalize(vNormal);' : ''}`)
+          ${cloth ? 'normal = normalize(vNormal);' : ''}
+          float rough = 1., pit = .5;
+          ${
+            surf
+              ? /* glsl */ `{
+            // things that move carry their surface with them
+            vec3 slope; vec4 sm = surfaceAt(${kind === 'plain' ? 'vLP' : kind === 'bark' ? 'vWP * vec3(1., .3, 1.)' : 'vWP'}, inverseTransformDirection(normal, viewMatrix), slope);
+            rough = clamp(uSurf.z + (sm.g - .5) * .9, .08, 1.); pit = sm.r;
+            normal = normalize(normal + (viewMatrix * vec4(slope, 0.)).xyz * uSurf.y);
+          }`
+              : ''
+          }`)
         .replace('#include <opaque_fragment>', /* glsl */ `
           float l = outgoingLight.r;
           vec3 r0 = uRamp[0], r1 = uRamp[1], r2 = uRamp[2], r3 = uRamp[3], r4 = uRamp[4];
           vec3 special = vec3(0.); float isSpecial = 0., edge = 0.;
           ${style.kinds[kind]}
+          ${
+            surf
+              ? /* glsl */ `
+          // smooth patches catch the light, rough ones spread it until it is gone
+          float gloss = pow(max(0., dot(normal, normalize(directionalLights[0].direction + normalize(vViewPosition)))), exp2(1. + 6. * (1. - rough)));
+          l += gloss * (1. - rough) * uSurf.w * smoothstep(.12, .5, reflectedLight.directDiffuse.r) + (pit - .5) * .12;`
+              : ''
+          }
           float lamp = 0.;
           for (int i = 0; i < 3; i++)
             lamp = max(lamp, 1. - smoothstep(.1, 1., distance(vWP, uLamps[i].xyz) / uLamps[i].w));
@@ -423,11 +482,11 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     geo.setAttribute('aPath', new THREE.BufferAttribute(path, 1));
     geo.computeVertexNormals();
     await breathe();
-    add(geo, groundMat);
+    add(geo, groundMat).layers.enable(MIRRORED);
 
     const plain = new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2).translate(0, -3.4, -900);
     plain.setAttribute('aPath', new THREE.BufferAttribute(new Float32Array(4).fill(99), 1));
-    add(plain, groundMat, scene, false);
+    add(plain, groundMat, scene, false).layers.enable(MIRRORED);
   }
 
   /* a clump of foliage: leaf cards on a flattened ball, lit as that ball */
@@ -491,7 +550,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   };
 
   const dummy = new THREE.Object3D();
-  const scatter = (parts: [THREE.BufferGeometry, THREE.Material][], spots: Spot[], cast = true) => {
+  const scatter = (parts: [THREE.BufferGeometry, THREE.Material][], spots: Spot[], cast = true, mirrored = false) => {
     for (const [geo, mat] of parts) {
       const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
       spots.forEach((s, i) => {
@@ -504,6 +563,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
       mesh.castShadow = cast;
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
+      if (mirrored) mesh.layers.enable(MIRRORED);
       scene.add(mesh);
     }
   };
@@ -582,10 +642,11 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
       }
     }
     await breathe();
-    scatter([[mergeGeometries(wood.map((g) => g.toNonIndexed())), barkMat], [mergeGeometries(leaves), pineMat]], spots);
+    scatter([[mergeGeometries(wood.map((g) => g.toNonIndexed())), barkMat], [mergeGeometries(leaves), pineMat]], spots, true, v === 0);
   }
 
   /* undergrowth and boulders */
+  const rocks: { x: number; z: number; r: number }[] = []; // the dog goes around these
   const bushMat = material('bush', 'leaf', false, cards.leaves);
   for (let v = 0; v < 2; v++) {
     await breathe();
@@ -597,7 +658,9 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   const rockMat = material('rock', 'rock');
   for (let v = 0; v < 3; v++) {
     await breathe();
-    scatter([[boulder(1.3, 0.85, 1, 3 + v * 9), rockMat]], place(44, 2.6, 16, 0.2, 1.3, 2, -200));
+    const small = place(44, 2.6, 16, 0.2, 1.3, 2, -200);
+    small.forEach((s) => rocks.push({ x: s.x, z: s.z, r: s.s * 1.2 }));
+    scatter([[boulder(1.3, 0.85, 1, 3 + v * 9), rockMat]], small);
     await breathe();
     scatter([[boulder(1.5, 1.15, 1.25, 40 + v * 7), rockMat]], place(12, 6, 13, 1.5, 2.8, 1.4));
   }
@@ -762,6 +825,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     U.uLamps.value[2].set(HOME.x + 2, homeY + 1.5, HOME.z + 5, 11);
     const puff = material('cream', 'leaf');
     for (let i = 0; i < 6; i++) smoke.push(add(new THREE.IcosahedronGeometry(0.75, 1), puff, g, false));
+    g.traverse((o) => o.layers.enable(MIRRORED));
   }
 
   /* everything the style adds, and the two of them */
@@ -770,7 +834,8 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   await style.build(kit);
   await breathe();
   const [goran, brother] = style.hikers(kit);
-  for (const { g } of [goran, brother]) scene.add(g);
+  const dog = style.dog(kit);
+  for (const { g } of [goran, brother, dog]) scene.add(g);
 
   /* sun: one still shadow map for the whole trail */
   const sun = new THREE.DirectionalLight(0xffffff, Math.PI * 0.82);
@@ -780,8 +845,10 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 110, bottom: -110, near: 10, far: 420 });
   sun.shadow.normalBias = 0.35;
+  sun.shadow.radius = 9; // the widest a shadow gets, in shadow map pixels
   sun.shadow.intensity = 0.78; // shade stays olive, not black
   const fill = new THREE.HemisphereLight(0xffffff, 0x777777, Math.PI * 0.33);
+  for (const light of [sun, fill]) light.layers.enable(MIRRORED);
   scene.add(sun, sun.target, fill);
   renderer.shadowMap.autoUpdate = false;
 
@@ -790,7 +857,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   const vert = 'void main(){ gl_Position = vec4(position.xy, 1., 1.); }';
   const skyU = {
     uRes: { value: new THREE.Vector2() }, uProjInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Matrix4() },
-    uTime: U.uTime, uNight: U.uNight, uSamples: U.uSamples, uFog: U.uFog, uHill: U.uHill,
+    uTime: U.uTime, uNight: U.uNight, uSamples: U.uSamples, uFog: U.uFog, uHill: U.uHill, uTall: { value: 1 },
     uSky: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
     uCloud: { value: [0, 1, 2].map(() => new THREE.Vector3()) },
   };
@@ -798,13 +865,27 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   const sky = new THREE.Mesh(fullscreen, skyMat);
   sky.frustumCulled = false;
   sky.renderOrder = -1;
+  sky.layers.enable(MIRRORED);
   scene.add(sky);
 
   /* final pass: from the rendered world to drawn pixels */
   const target = new THREE.WebGLRenderTarget(1, 1, {
     minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
   });
+
+  /* the lake: the far shore, the house and the sky, seen from below the water */
+  const mirror = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  blank.needsUpdate = true;
+  U.uMirror.value = blank;
+  const under = new THREE.PerspectiveCamera();
+  under.layers.set(MIRRORED);
+
+  const gradeU = { uShade: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector3() }, uGrade: { value: new THREE.Vector2() } };
   const postU = {
+    ...gradeU, uTan: { value: new THREE.Vector2() }, uTexel: U.uTexel, uHaze: { value: 0 }, uEye: { value: new THREE.Vector3() },
+    uCam: skyU.uCam, uSunMat: { value: sun.shadow.matrix }, uSunMap: { value: null as THREE.Texture | null }, uLamps: U.uLamps,
+    uBeam: { value: skyU.uCloud.value[2] },
     uTex: { value: target.texture }, uDepth: { value: target.depthTexture }, uRes: skyU.uRes, uShow: { value: 1 },
     uSamples: U.uSamples, uNight: U.uNight, uTime: U.uTime, uPixel: { value: 1 },
   };
@@ -827,6 +908,10 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     skyU.uSky.value.forEach((v, i) => lerp(v, a.sky[i], b.sky[i]));
     skyU.uCloud.value.forEach((v, i) => lerp(v, a.cloud[i], b.cloud[i]));
     U.uNight.value = mix(a.night, b.night, k);
+    lerp(gradeU.uShade.value, a.grade.shade, b.grade.shade);
+    lerp(gradeU.uLight.value, a.grade.light, b.grade.light);
+    gradeU.uGrade.value.set(mix(a.grade.punch, b.grade.punch, k), mix(a.grade.colour, b.grade.colour, k));
+    postU.uHaze.value = mix(a.grade.haze, b.grade.haze, k);
     sun.intensity = Math.PI * 0.82 * mix(a.sun, b.sun, k);
   };
   relight();
@@ -852,8 +937,19 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     h.arms[1].rotation.x = Math.sin(step) * 0.35 * gait;
   };
 
+  const follow = roam(dog, {
+    pathX,
+    height,
+    rocks: rocks.filter((r) => Math.abs(r.x - pathX(r.z)) < 6),
+    right: (z) => (z < -74 && z > -162 ? 2.1 : 3), // the fence
+    end: RIDGE + 1.6,
+    rnd: random(23),
+  });
+
   const compose = (s: number, t: number) => {
     const z = -s * TRAIL;
+    follow(z, t);
+    U.uDog.value.set(dog.g.position.x, dog.g.position.z);
     stand(goran, z, -0.35, 0);
     stand(brother, z - 1.9, 0.35, 1.9);
     U.uLamps.value[0].set(pathX(z - 2), height(pathX(z - 2), z - 2) + 1.2, z - 2, 8);
@@ -872,6 +968,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     camera.fov = (tall ? 58 : 44) + 11 * ridge + 4 * near;
     camera.updateProjectionMatrix();
     U.uTexel.value = (2 * Math.tan((camera.fov * Math.PI) / 360) * U.uSamples.value) / skyU.uRes.value.y;
+    U.uMirrorOn.value = smooth(0.74, 0.86, s);
     camera.position.copy(eye);
     camera.lookAt(look);
     camera.updateMatrixWorld();
@@ -883,12 +980,52 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     });
   };
 
+  /** the same view, flipped over the water. Everything below the surface is cut away */
+  const [water, plane, corner] = [new THREE.Plane(), new THREE.Vector4(), new THREE.Vector4()];
+  const reflect = () => {
+    under.position.set(eye.x, 2 * WATER - eye.y, eye.z);
+    under.lookAt(look.x, 2 * WATER - look.y, look.z);
+    under.updateMatrixWorld();
+    const p = under.projectionMatrix.copy(camera.projectionMatrix);
+    U.uMirrorMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(p).multiply(under.matrixWorldInverse);
+    skyU.uProjInv.value.copy(p).invert();
+    skyU.uCam.value.copy(under.matrixWorld);
+    // move the near plane onto the water (Lengyel's oblique clipping)
+    water.set(new THREE.Vector3(0, 1, 0), -WATER).applyMatrix4(under.matrixWorldInverse);
+    plane.set(water.normal.x, water.normal.y, water.normal.z, water.constant);
+    const e = p.elements;
+    corner.set((Math.sign(plane.x) + e[8]) / e[0], (Math.sign(plane.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
+    plane.multiplyScalar(2 / plane.dot(corner));
+    e[2] = plane.x;
+    e[6] = plane.y;
+    e[10] = plane.z + 1;
+    e[14] = plane.w;
+    // one sample per drawn pixel is enough here
+    skyU.uRes.value.set(mirror.width, mirror.height);
+    U.uSamples.value = 1;
+    U.uMirror.value = blank;
+    // from up here the water would only show plain sky, so the peak is let down into it
+    skyU.uTall.value = 0.62;
+    renderer.setRenderTarget(mirror);
+    renderer.render(scene, under);
+    U.uMirror.value = mirror.texture;
+    skyU.uTall.value = 1;
+    U.uSamples.value = style.samples;
+    skyU.uRes.value.set(target.width, target.height);
+  };
+
   const render = (t: number) => {
     skyU.uTime.value = t;
+    // the first pass also draws the shadows, so it has to be the full one
+    if (U.uMirrorOn.value > 0 && !renderer.shadowMap.needsUpdate) reflect();
     skyU.uProjInv.value.copy(camera.projectionMatrixInverse);
     skyU.uCam.value.copy(camera.matrixWorld);
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    postU.uTan.value.set(tan * camera.aspect, tan);
+    postU.uEye.value.copy(camera.position);
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
+    postU.uSunMap.value = sun.shadow.map?.depthTexture ?? null;
     renderer.setRenderTarget(null);
     renderer.render(post, camera);
   };
@@ -911,12 +1048,23 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     target.setSize(w * style.samples, h * style.samples);
+    mirror.setSize(w, h);
     skyU.uRes.value.set(target.width, target.height);
     compose(s, last / 1000);
   };
   const resize = () => {
     fit();
     render(last / 1000);
+  };
+
+  // lets the graphics card finish what it was given. Asking it anything sooner holds up the page
+  const settled = async () => {
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    for (let i = 0; fence && i < 250 && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await new Promise((r) => setTimeout(r, 8));
+    gl.deleteSync(fence);
+    await breathe();
   };
 
   /* get the graphics card ready piece by piece: shaders first, then every large mesh */
@@ -932,7 +1080,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   parts.forEach((o) => (o.visible = false));
   for (const o of parts) {
     if (!large.includes(o as THREE.Mesh) && !(o as THREE.Group).isGroup) continue;
-    await breathe();
+    await settled();
     o.visible = true;
     renderer.shadowMap.needsUpdate = true;
     renderer.setRenderTarget(target);
@@ -940,10 +1088,13 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     o.visible = false;
   }
   parts.forEach((o) => (o.visible = true));
-  await breathe();
+  await settled();
   renderer.shadowMap.needsUpdate = true;
   resize();
-  await breathe();
+  await settled();
+  reflect(); // the lake's first drawing happens now, not in the middle of a scroll
+  await settled();
+  if (opts.still) render(0);
   const watcher = new ResizeObserver(resize);
   watcher.observe(canvas);
 
@@ -981,7 +1132,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
       clearInterval(relightTimer);
       watcher.disconnect();
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
-      [...materials, ...Object.values(cards), skyMat, postMat, target].forEach((d) => d.dispose());
+      [...materials, ...Object.values(cards), skyMat, postMat, target, surface, mirror, blank].forEach((d) => d.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
     },
