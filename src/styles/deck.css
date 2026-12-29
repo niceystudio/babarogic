@@ -3,7 +3,7 @@
   padding: 0;
   height: 100vh;
   overflow: hidden;
-  background: var(--color-page);
+  background: var(--color-desk);
 }
 .deck {
   position: relative;
@@ -21,6 +21,8 @@
 .slide {
   position: relative;
   flex: 0 0 100%;
+  /* --text-display is sized in cqw */
+  container-type: inline-size;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -36,8 +38,7 @@
   overscroll-behavior: contain;
 }
 .kicker {
-  color: var(--color-accent);
-  letter-spacing: 0.12em;
+  color: var(--color-muted);
 }
 /* the research frame carries a heading, a lede, three moments AND a wide
    artefact — it needs a slightly tighter rhythm to clear a 900px laptop */
@@ -57,46 +58,35 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 450;
-  letter-spacing: -0.005em;
+  font-size: var(--text-small);
   color: var(--color-muted);
   transition: color 0.15s ease;
 }
 .back:hover { color: var(--color-ink); }
-.back-arrow {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
-}
-.back:hover .back-arrow { transform: translateX(-3px); }
 .slide-index {
   position: absolute;
   top: clamp(28px, 4vw, 44px);
   right: clamp(28px, 5.5vw, 96px);
-  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- type ---- */
 .big {
-  font-size: clamp(30px, 4vw, 60px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
   font-weight: 500;
-  max-width: 18ch;
+  text-wrap: balance;
   margin: 0;
+  max-width: 22ch;
 }
 .head {
-  font-size: clamp(24px, 2.6vw, 38px);
-  line-height: 1.12;
+  font-size: var(--text-heading);
+  line-height: var(--leading-heading);
   letter-spacing: -0.025em;
   font-weight: 500;
-  max-width: 22ch;
+  max-width: 32ch;
+  text-wrap: pretty;
   margin: 0;
 }
 .lede {
@@ -107,12 +97,13 @@
   margin: 0;
 }
 .statement {
-  font-size: clamp(26px, 3.6vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
   font-weight: 500;
-  max-width: 24ch;
+  text-wrap: balance;
   margin: 0;
+  max-width: 26ch;
   border: 0;
   padding: 0;
 }
@@ -128,12 +119,14 @@
   border-top: 1px solid var(--color-line);
 }
 .meta-item { margin: 0; }
-.meta-item dt { margin-bottom: 5px; }
+.meta-item dt {
+  margin-bottom: 4px;
+}
 .meta-item dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-2);
 }
 .tools {
   display: flex;
@@ -196,12 +189,12 @@
 .points li::before {
   content: "";
   position: absolute;
-  left: 4px;
-  top: 0.6em;
-  width: 7px;
-  height: 7px;
+  left: 6px;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-muted);
 }
 
 .steps {
@@ -222,8 +215,8 @@
   color: var(--color-ink-2);
 }
 .step-num {
-  color: var(--color-accent);
-  padding-top: 0.35em;
+  padding-top: 0.25em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- the four trust primitives ----
@@ -249,9 +242,10 @@
 }
 /* the research frame reuses the same row, three up instead of four */
 .primitives--three { grid-template-columns: repeat(3, 1fr); }
-/* the pit is the one that decided the rest — accent rule, same as .opt--chosen */
-.primitive--key { border-top-color: var(--color-accent); }
-.primitive-kind { color: var(--color-accent); }
+/* the pit is the one that decided the rest: ink rule, same as .opt--chosen */
+.primitive--key {
+  border-top-color: var(--color-ink);
+}
 .primitive-name {
   font-size: clamp(16px, 1.5vw, 19px);
   font-weight: 500;
@@ -264,7 +258,7 @@
 }
 
 /* ---- rejected / chosen ----
-   Both options carry a word, not just a colour — the accent edge is
+   Both options carry a word, not just a colour — the ink edge is
    reinforcement for the sighted reader, never the only signal. */
 .compare {
   display: grid;
@@ -280,9 +274,8 @@
   border-top: 1px solid var(--color-line);
 }
 /* what was chosen is marked by its rule and its label, not by a fill */
-.opt--chosen { border-top-color: var(--color-accent); }
-.opt-badge { color: var(--color-muted); }
-.opt--chosen .opt-badge { color: var(--color-accent); }
+.opt--chosen { border-top-color: var(--color-ink); }
+.opt--chosen .opt-badge { color: var(--color-ink); }
 .opt-title {
   margin: 0;
   font-size: clamp(15px, 1.4vw, 18px);
@@ -366,25 +359,23 @@
 /* a near-square artefact in a side column would otherwise eat the frame */
 .shot--tall img { max-height: 35vh; }
 .shot figcaption {
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
   color: var(--color-muted);
-  max-width: 46ch;
+  max-width: 60ch;
 }
 
 /* ---- decision callout ----
-   Same label-then-content pattern as everything above, with the rule in
-   accent because this is the frame's emphasis. A tinted, left-barred box
+   Same label-then-content pattern as everything above. A tinted, left-barred box
    is not a thing this site does. */
 .decision {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding-top: 15px;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
   max-width: 70ch;
 }
-.decision .mono { color: var(--color-accent); }
 .decision p {
   margin: 0;
   font-size: clamp(15px, 1.4vw, 18px);
@@ -404,21 +395,20 @@
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   padding-top: 15px;
   border-top: 1px solid var(--color-line);
 }
 .stat-num {
-  font-size: clamp(32px, 3.4vw, 48px);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-  color: var(--color-accent);
+  font-size: var(--text-metric);
+  line-height: var(--leading-metric);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
 }
 .stat-label {
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--color-ink-2);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--color-muted);
 }
 .footnote {
   margin: 0;
@@ -431,28 +421,17 @@
 .store-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   align-self: start;
-  font-size: 14px;
-  font-weight: 450;
-  letter-spacing: -0.005em;
-  color: var(--color-accent);
+  font-size: var(--text-body);
+  color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  text-decoration-color: var(--color-line-strong);
   transition: text-decoration-color 0.15s ease;
 }
-.store-link:hover { text-decoration-color: var(--color-accent); }
-.store-link svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.store-link:hover { text-decoration-color: currentColor; }
 
 /* ---- close ---- */
 .sign-off {
@@ -465,9 +444,8 @@
   max-width: 46ch;
 }
 .sign-off .name {
-  font-size: 17px;
+  font-size: var(--text-body);
   font-weight: 500;
-  letter-spacing: -0.01em;
 }
 .contact-row {
   display: flex;
@@ -475,7 +453,6 @@
   gap: 10px;
   margin-top: 6px;
 }
-.contact-row .btn { font-size: 14px; padding: 11px 18px; }
 
 /* ---- progress + presenter chrome ---- */
 .progress {
@@ -491,7 +468,7 @@
   display: block;
   height: 100%;
   width: 0%;
-  background: var(--color-accent);
+  background: var(--color-ink);
   transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .hud {
@@ -505,36 +482,25 @@
   padding: 8px 10px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-page) 78%, transparent);
+  background: color-mix(in srgb, var(--color-desk) 78%, transparent);
   backdrop-filter: blur(6px);
   z-index: 10;
 }
 .hud-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--color-line-strong);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
   padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  display: grid;
+  place-items: center;
 }
-.hud-btn svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hud-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.hud-btn:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
 .hud-btn:disabled { opacity: 0.3; cursor: default; }
-.counter { min-width: 56px; text-align: center; color: var(--color-ink-2); }
+.counter { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
 
 .hint {
   position: fixed;
@@ -592,12 +558,10 @@
   .two-col--pair,
   .compare,
   .deliverables { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: 1fr; gap: 10px; }
-  .stat { flex-direction: row; align-items: baseline; gap: 14px; padding: 16px 18px; }
-  .stat-num { font-size: 32px; }
+  .stats { grid-template-columns: 1fr; gap: 16px; }
   .shot img { max-height: 34vh; }
   .pair-shots .shot img { max-height: 24vh; }
-  .slide { justify-content: flex-start; gap: 16px; }
+  .slide { justify-content: flex-start; gap: 16px; padding-top: 72px; }
   .hint { display: none; }
 }
 @media (max-width: 560px) {
@@ -605,6 +569,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .track,
-  .progress-bar,
-  .back-arrow { transition: none; }
+  .progress-bar { transition: none; }
 }

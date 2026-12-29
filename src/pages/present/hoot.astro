@@ -13,12 +13,13 @@
  *
  * noindex, and /present is filtered out of the sitemap in astro.config.
  * ------------------------------------------------------------------ */
-import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import '../../styles/global.css';
 import { Image } from 'astro:assets';
 import { hoot } from '../../deck/hoot';
 import { CAL_URL, EMAIL } from '../../consts';
 import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
 
 /* The working artefacts, straight out of the Portfolio Figma. Local, so these
    three go through the build optimiser and survive a bad conference network —
@@ -83,7 +84,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
     <div class="progress"><span class="progress-bar" data-bar></span></div>
 
     <a class="back" href={hoot.back.href} data-back>
-      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <Icon name="arrow-left" size={14} />
       <span>{hoot.back.label}</span>
     </a>
 
@@ -91,7 +92,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       <div class="track" data-track>
         <!-- 01 / Title -->
         <section class="slide slide-title" aria-label={`Slide 1 of ${TOTAL}: title`}>
-          <span class="mono kicker">Case study · {hoot.meta.client} · prepared for {hoot.client}</span>
+          <span class="meta kicker">Case study · {hoot.meta.client} · prepared for {hoot.client}</span>
           <h1 class="big">{hoot.title}</h1>
           <p class="lede">{hoot.lede}</p>
 
@@ -108,12 +109,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               ))
             }
           </dl>
-          <span class="mono slide-index" aria-hidden="true">{idx(1)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(1)}</span>
         </section>
 
         <!-- 02 / Context -->
         <section class="slide" aria-label={`Slide 2 of ${TOTAL}: context`}>
-          <span class="mono kicker">Context</span>
+          <span class="meta kicker">Context</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{hoot.context.head}</h2>
@@ -126,19 +127,19 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <figcaption>{hoot.context.caption}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(2)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(2)}</span>
         </section>
 
         <!-- 03 / Role -->
         <section class="slide" aria-label={`Slide 3 of ${TOTAL}: my role`}>
-          <span class="mono kicker">My role</span>
+          <span class="meta kicker">My role</span>
           <h2 class="head">{hoot.role_slide.head}</h2>
           <div class="two-col">
             <ol class="steps">
               {
                 hoot.role_slide.steps.map((s, i) => (
                   <li>
-                    <span class="mono step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="meta step-num">{String(i + 1).padStart(2, '0')}</span>
                     <span>{s}</span>
                   </li>
                 ))
@@ -149,19 +150,19 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <p>{hoot.role_slide.constraint}</p>
             </div>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(3)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(3)}</span>
         </section>
 
         <!-- 04 / What research changed -->
         <section class="slide slide--dense" aria-label={`Slide 4 of ${TOTAL}: what research changed`}>
-          <span class="mono kicker">What research changed</span>
+          <span class="meta kicker">What research changed</span>
           <h2 class="head">{hoot.research.head}</h2>
           <p class="lede">{hoot.research.lede}</p>
           <ul class="primitives primitives--three">
             {
               hoot.research.moments.map((m) => (
                 <li class={m.key ? 'primitive primitive--key' : 'primitive'}>
-                  <span class="mono primitive-kind">{m.kind}</span>
+                  <span class="meta primitive-kind">{m.kind}</span>
                   <span class="primitive-name">{m.name}</span>
                   <span class="primitive-note">{m.note}</span>
                 </li>
@@ -178,19 +179,19 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             />
             <figcaption>{hoot.research.caption}</figcaption>
           </figure>
-          <span class="mono slide-index" aria-hidden="true">{idx(4)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(4)}</span>
         </section>
 
         <!-- 05 / The system -->
         <section class="slide" aria-label={`Slide 5 of ${TOTAL}: the trust system`}>
-          <span class="mono kicker">System before UI</span>
+          <span class="meta kicker">System before UI</span>
           <h2 class="head">{hoot.system.head}</h2>
           <p class="lede">{hoot.system.lede}</p>
           <ul class="primitives">
             {
               hoot.system.primitives.map((p) => (
                 <li class="primitive">
-                  <span class="mono primitive-kind">{p.kind}</span>
+                  <span class="meta primitive-kind">{p.kind}</span>
                   <span class="primitive-name">{p.name}</span>
                   <span class="primitive-note">{p.note}</span>
                 </li>
@@ -206,24 +207,24 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             </figure>
           </div>
           <p class="footnote meta">{hoot.system.caption}</p>
-          <span class="mono slide-index" aria-hidden="true">{idx(5)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(5)}</span>
         </section>
 
         <!-- 05 / Trade-off 01 · Identity -->
         <section class="slide" aria-label={`Slide 6 of ${TOTAL}: trade-off, identity`}>
-          <span class="mono kicker">{identity.kicker}</span>
+          <span class="meta kicker">{identity.kicker}</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{identity.head}</h2>
               <p class="lede">{identity.lede}</p>
               <div class="compare">
                 <div class="opt">
-                  <span class="mono opt-badge">Rejected</span>
+                  <span class="meta opt-badge">Rejected</span>
                   <h3 class="opt-title">{identity.rejected.title}</h3>
                   <p class="opt-note">{identity.rejected.note}</p>
                 </div>
                 <div class="opt opt--chosen">
-                  <span class="mono opt-badge">Chosen</span>
+                  <span class="meta opt-badge">Chosen</span>
                   <h3 class="opt-title">{identity.chosen.title}</h3>
                   <p class="opt-note">{identity.chosen.note}</p>
                 </div>
@@ -234,24 +235,24 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               <figcaption>{identity.caption}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(6)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(6)}</span>
         </section>
 
         <!-- 06 / Trade-off 02 · Cold start -->
         <section class="slide slide--dense" aria-label={`Slide 7 of ${TOTAL}: trade-off, cold start`}>
-          <span class="mono kicker">{coldStart.kicker}</span>
+          <span class="meta kicker">{coldStart.kicker}</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{coldStart.head}</h2>
               <p class="lede">{coldStart.lede}</p>
               <div class="compare">
                 <div class="opt">
-                  <span class="mono opt-badge">Rejected</span>
+                  <span class="meta opt-badge">Rejected</span>
                   <h3 class="opt-title">{coldStart.rejected.title}</h3>
                   <p class="opt-note">{coldStart.rejected.note}</p>
                 </div>
                 <div class="opt opt--chosen">
-                  <span class="mono opt-badge">Chosen</span>
+                  <span class="meta opt-badge">Chosen</span>
                   <h3 class="opt-title">{coldStart.chosen.title}</h3>
                   <p class="opt-note">{coldStart.chosen.note}</p>
                 </div>
@@ -272,12 +273,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <span class="mono">A small finding, a large effect</span>
             <p>{coldStart.effect}</p>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(7)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(7)}</span>
         </section>
 
         <!-- 07 / Trade-off 03 · Language -->
         <section class="slide slide--dense" aria-label={`Slide 8 of ${TOTAL}: trade-off, design system`}>
-          <span class="mono kicker">{hoot.language.kicker}</span>
+          <span class="meta kicker">{hoot.language.kicker}</span>
           <h2 class="head">{hoot.language.head}</h2>
           <p class="lede">{hoot.language.lede}</p>
           <div class="two-col two-col--media">
@@ -306,12 +307,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <span class="mono">The trade-off</span>
             <p>{hoot.language.effect}</p>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(8)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(8)}</span>
         </section>
 
         <!-- 08 / Outcome -->
         <section class="slide" aria-label={`Slide 9 of ${TOTAL}: outcome`}>
-          <span class="mono kicker">Outcome</span>
+          <span class="meta kicker">Outcome</span>
           <h2 class="head">{hoot.outcome.head}</h2>
           <div class="stats">
             {
@@ -336,14 +337,14 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
           <p class="footnote meta">{hoot.outcome.footnote}</p>
           <a class="store-link" href={hoot.store.href} target="_blank" rel="noopener">
             <span>{hoot.store.label}</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" /></svg>
+            <Icon name="arrow-up-right" size={14} />
           </a>
-          <span class="mono slide-index" aria-hidden="true">{idx(9)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(9)}</span>
         </section>
 
         <!-- 09 / Close -->
         <section class="slide" aria-label={`Slide 10 of ${TOTAL}: close`}>
-          <span class="mono kicker">What this proves for {hoot.client}</span>
+          <span class="meta kicker">What this proves for {hoot.client}</span>
           <blockquote class="statement">{hoot.closing}</blockquote>
           <div class="sign-off">
             <span class="name">Goran Babarogić</span>
@@ -353,21 +354,21 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
             <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
           </div>
-          <span class="mono slide-index" aria-hidden="true">{idx(10)}</span>
+          <span class="meta slide-index" aria-hidden="true">{idx(10)}</span>
         </section>
       </div>
 
       <!-- Presenter chrome -->
       <div class="hud">
         <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+          <Icon name="chevron-left" size={16} />
         </button>
-        <span class="mono counter" data-counter>01 / 09</span>
+        <span class="meta counter" data-counter>01 / 09</span>
         <button type="button" class="hud-btn" data-next aria-label="Next slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+          <Icon name="chevron-right" size={16} />
         </button>
       </div>
-      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+      <span class="meta hint" data-hint>→ / Space to advance · F for fullscreen</span>
       <span class="sr-live" aria-live="polite" data-live></span>
     </main>
 
