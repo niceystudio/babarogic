@@ -13,17 +13,18 @@
  * Content lives in src/deck/flyr.ts — edit `client` before each call.
  * ------------------------------------------------------------------ */
 import TagManager from '../../components/TagManager.astro';
-import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import '../../styles/global.css';
 import { Image } from 'astro:assets';
 import { flyr } from '../../deck/flyr';
 import { CAL_URL, EMAIL } from '../../consts';
 import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
 
-import quotation from '../../assets/deck/flyr/quotation.png';
-import collaboration from '../../assets/deck/flyr/collaboration.png';
-import quotations from '../../assets/deck/flyr/metrics.webp';
-import configuration from '../../assets/deck/flyr/detail.webp';
+import quotation from '../../assets/work/flyr/flyr-incremental.png';
+import collaboration from '../../assets/work/flyr/flyr-comments.png';
+import quotations from '../../assets/deck/flyr/quotations.webp';
+import configuration from '../../assets/work/flyr/flyr-configuration.png';
 
 const metaRow = [
   { k: 'Client', v: flyr.meta.client },
@@ -52,7 +53,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
     <div class="progress"><span class="progress-bar" data-bar></span></div>
 
     <a class="back" href={flyr.back.href} data-back>
-      <svg class="back-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+      <Icon name="arrow-left" size={14} />
       <span>{flyr.back.label}</span>
     </a>
 
@@ -60,7 +61,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       <div class="track" data-track>
         <!-- 01 / Title -->
         <section class="slide slide-title">
-          <span class="mono kicker">Case study · {flyr.meta.client} · prepared for {flyr.client}</span>
+          <span class="meta kicker">Case study · {flyr.meta.client} · prepared for {flyr.client}</span>
           <h1 class="big">{flyr.title}</h1>
           <p class="lede">{flyr.lede}</p>
 
@@ -77,31 +78,31 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               ))
             }
           </dl>
-          <span class="mono slide-index">{idx(1)}</span>
+          <span class="meta slide-index">{idx(1)}</span>
         </section>
 
         <!-- 02 / Context -->
         <section class="slide">
-          <span class="mono kicker">Context</span>
+          <span class="meta kicker">Context</span>
           <div class="two-col">
             <h2 class="big">{flyr.context.head}</h2>
             <ul class="points">
               {flyr.context.points.map((p) => <li>{p}</li>)}
             </ul>
           </div>
-          <span class="mono slide-index">{idx(2)}</span>
+          <span class="meta slide-index">{idx(2)}</span>
         </section>
 
         <!-- 03 / Role -->
         <section class="slide">
-          <span class="mono kicker">My role</span>
+          <span class="meta kicker">My role</span>
           <h2 class="head">{flyr.role_slide.head}</h2>
           <div class="two-col two-col--media">
             <ol class="steps">
               {
                 flyr.role_slide.steps.map((s, i) => (
                   <li>
-                    <span class="mono step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="meta step-num">{String(i + 1).padStart(2, '0')}</span>
                     <span>{s}</span>
                   </li>
                 ))
@@ -116,24 +117,24 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               />
             </figure>
           </div>
-          <span class="mono slide-index">{idx(3)}</span>
+          <span class="meta slide-index">{idx(3)}</span>
         </section>
 
         <!-- 04 / The trade-off -->
         <section class="slide">
-          <span class="mono kicker">The trade-off</span>
+          <span class="meta kicker">The trade-off</span>
           <h2 class="big">{flyr.tradeoff.head}</h2>
           <p class="lede">{flyr.tradeoff.lede}</p>
           <div class="decision">
             <span class="mono">Decision</span>
             <p>{flyr.tradeoff.decision}</p>
           </div>
-          <span class="mono slide-index">{idx(4)}</span>
+          <span class="meta slide-index">{idx(4)}</span>
         </section>
 
         <!-- 05 / Collaboration -->
         <section class="slide">
-          <span class="mono kicker">Collaboration layer</span>
+          <span class="meta kicker">Collaboration layer</span>
           <div class="two-col two-col--media">
             <div>
               <h2 class="head">{flyr.collaboration.head}</h2>
@@ -150,12 +151,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
               />
             </figure>
           </div>
-          <span class="mono slide-index">{idx(5)}</span>
+          <span class="meta slide-index">{idx(5)}</span>
         </section>
 
         <!-- 06 / Proof -->
         <section class="slide">
-          <span class="mono kicker">Proof</span>
+          <span class="meta kicker">Proof</span>
           <h2 class="head">{flyr.proof.head}</h2>
           <div class="two-col two-col--pair">
             <figure class="shot">
@@ -170,19 +171,19 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <figure class="shot">
               <Image
                 src={configuration}
-                alt="The edit group quotation panel on its second step: dates, rooms per night and VAT handling, with general and additional as separate steps."
+                alt="The create group quotation panel on its first step: property, name, company and group budget, with dates and rooms, and additional, as separate steps."
                 widths={[720, 1080, 1440]}
                 sizes="(max-width: 900px) 88vw, 44vw"
               />
               <figcaption>{flyr.proof.captions[1]}</figcaption>
             </figure>
           </div>
-          <span class="mono slide-index">{idx(6)}</span>
+          <span class="meta slide-index">{idx(6)}</span>
         </section>
 
         <!-- 07 / Outcome -->
         <section class="slide">
-          <span class="mono kicker">Outcome</span>
+          <span class="meta kicker">Outcome</span>
           <h2 class="big">{flyr.outcome.head}</h2>
           <div class="stats">
             {
@@ -195,12 +196,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             }
           </div>
           <p class="footnote meta">{flyr.outcome.footnote}</p>
-          <span class="mono slide-index">{idx(7)}</span>
+          <span class="meta slide-index">{idx(7)}</span>
         </section>
 
         <!-- 08 / Close -->
         <section class="slide">
-          <span class="mono kicker">What this proves for {flyr.client}</span>
+          <span class="meta kicker">What this proves for {flyr.client}</span>
           <blockquote class="statement">{flyr.closing}</blockquote>
           <div class="sign-off">
             <span class="name">Goran Babarogić</span>
@@ -210,21 +211,21 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
             <Button href={CAL_URL} target="_blank" rel="noopener">Book a call</Button>
             <Button variant="ghost" href={`mailto:${EMAIL}`}>{EMAIL}</Button>
           </div>
-          <span class="mono slide-index">{idx(8)}</span>
+          <span class="meta slide-index">{idx(8)}</span>
         </section>
       </div>
 
       <!-- Presenter chrome -->
       <div class="hud">
         <button type="button" class="hud-btn" data-prev aria-label="Previous slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" /></svg>
+          <Icon name="chevron-left" size={16} />
         </button>
-        <span class="mono counter" data-counter>01 / 08</span>
+        <span class="meta counter" data-counter>01 / 08</span>
         <button type="button" class="hud-btn" data-next aria-label="Next slide">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2l6 6-6 6" /></svg>
+          <Icon name="chevron-right" size={16} />
         </button>
       </div>
-      <span class="mono hint" data-hint>→ / Space to advance · F for fullscreen</span>
+      <span class="meta hint" data-hint>→ / Space to advance · F for fullscreen</span>
     </main>
 
     <style>
@@ -233,7 +234,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         padding: 0;
         height: 100vh;
         overflow: hidden;
-        background: var(--color-page);
+        background: var(--color-desk);
       }
       .deck {
         position: relative;
@@ -251,6 +252,8 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       .slide {
         position: relative;
         flex: 0 0 100%;
+        /* --text-display is sized in cqw */
+        container-type: inline-size;
         height: 100%;
         display: flex;
         flex-direction: column;
@@ -266,8 +269,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         overscroll-behavior: contain;
       }
       .kicker {
-        color: var(--color-accent);
-        letter-spacing: 0.12em;
+        color: var(--color-muted);
       }
 
       /* the way out — fixed opposite the slide index, quiet until wanted */
@@ -280,46 +282,35 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
-        font-weight: 450;
-        letter-spacing: -0.005em;
+        font-size: var(--text-small);
         color: var(--color-muted);
         transition: color 0.15s ease;
       }
       .back:hover { color: var(--color-ink); }
-      .back-arrow {
-        width: 13px;
-        height: 13px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.6;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        transition: transform 0.18s cubic-bezier(0.2, 0.6, 0.2, 1);
-      }
-      .back:hover .back-arrow { transform: translateX(-3px); }
       .slide-index {
         position: absolute;
         top: clamp(28px, 4vw, 44px);
         right: clamp(28px, 5.5vw, 96px);
-        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
       }
 
       /* ---- type ---- */
       .big {
-        font-size: clamp(30px, 4vw, 60px);
-        line-height: 1.04;
-        letter-spacing: -0.035em;
+        font-size: var(--text-display);
+        line-height: var(--leading-display);
+        letter-spacing: var(--tracking-display);
         font-weight: 500;
-        max-width: 18ch;
+        max-width: 22ch;
+        text-wrap: balance;
         margin: 0;
       }
       .head {
-        font-size: clamp(24px, 2.6vw, 38px);
-        line-height: 1.12;
+        font-size: var(--text-heading);
+        line-height: var(--leading-heading);
         letter-spacing: -0.025em;
         font-weight: 500;
-        max-width: 22ch;
+        max-width: 32ch;
+        text-wrap: pretty;
         margin: 0;
       }
       .lede {
@@ -330,11 +321,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         margin: 0;
       }
       .statement {
-        font-size: clamp(26px, 3.6vw, 54px);
-        line-height: 1.08;
-        letter-spacing: -0.03em;
+        font-size: var(--text-display);
+        line-height: var(--leading-display);
+        letter-spacing: var(--tracking-display);
         font-weight: 500;
-        max-width: 24ch;
+        max-width: 26ch;
+        text-wrap: balance;
         margin: 0;
         border: 0;
         padding: 0;
@@ -351,12 +343,14 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         border-top: 1px solid var(--color-line);
       }
       .meta-item { margin: 0; }
-      .meta-item dt { margin-bottom: 5px; }
+      .meta-item dt {
+        margin-bottom: 4px;
+      }
       .meta-item dd {
         margin: 0;
-        font-size: 15px;
-        font-weight: 450;
-        letter-spacing: -0.01em;
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
+        color: var(--color-ink-2);
       }
       .tools {
         display: flex;
@@ -402,12 +396,12 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       .points li::before {
         content: "";
         position: absolute;
-        left: 4px;
-        top: 0.6em;
-        width: 7px;
-        height: 7px;
+        left: 6px;
+        top: 0.65em;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
-        background: var(--color-accent);
+        background: var(--color-muted);
       }
 
       .steps {
@@ -428,8 +422,8 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         color: var(--color-ink-2);
       }
       .step-num {
-        color: var(--color-accent);
-        padding-top: 0.35em;
+        padding-top: 0.25em;
+        font-variant-numeric: tabular-nums;
       }
 
       /* ---- screenshots ---- */
@@ -443,34 +437,25 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       .shot img {
         width: 100%;
         height: auto;
-        max-height: 64vh;
-        object-fit: contain;
-        object-position: center;
-        border: 1px solid var(--color-line-strong);
-        border-radius: 10px;
-        background: var(--color-surface);
+        border-radius: 12px;
       }
-      .two-col--pair .shot img { max-height: 47vh; }
       .shot figcaption {
-        font-size: 14px;
-        line-height: 1.5;
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
         color: var(--color-muted);
-        max-width: 46ch;
+        max-width: 60ch;
       }
 
       /* ---- decision callout ---- */
       .decision {
-        margin-top: 8px;
-        padding: clamp(20px, 2.2vw, 28px);
-        border: 1px solid var(--color-line-strong);
-        border-left: 3px solid var(--color-accent);
-        border-radius: 10px;
-        background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+        margin-top: 12px;
+        padding-top: 24px;
+        border-top: 1px solid var(--color-line);
         max-width: 62ch;
       }
-      .decision .mono { color: var(--color-accent); }
       .decision p {
-        margin: 8px 0 0;
+        margin: 4px 0 0;
+        color: var(--color-ink-2);
         font-size: clamp(15px, 1.4vw, 18px);
         line-height: 1.55;
       }
@@ -478,31 +463,28 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       /* ---- outcome stats ---- */
       .stats {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: clamp(14px, 1.6vw, 22px);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
         margin-top: 12px;
+        padding-top: 24px;
+        border-top: 1px solid var(--color-line);
         max-width: 1000px;
       }
       .stat {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: clamp(20px, 2.2vw, 30px);
-        border: 1px solid var(--color-line-strong);
-        border-radius: 10px;
-        background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+        gap: 4px;
       }
       .stat-num {
-        font-size: clamp(34px, 3.8vw, 54px);
-        line-height: 1;
-        letter-spacing: -0.04em;
-        font-weight: 500;
-        color: var(--color-accent);
+        font-size: var(--text-metric);
+        line-height: var(--leading-metric);
+        letter-spacing: -0.02em;
+        color: var(--color-ink);
       }
       .stat-label {
-        font-size: 14px;
-        line-height: 1.45;
-        color: var(--color-ink-2);
+        font-size: var(--text-small);
+        line-height: var(--leading-small);
+        color: var(--color-muted);
       }
       .footnote { margin: 4px 0 0; }
 
@@ -517,9 +499,8 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         max-width: 46ch;
       }
       .sign-off .name {
-        font-size: 17px;
+        font-size: var(--text-body);
         font-weight: 500;
-        letter-spacing: -0.01em;
       }
       .contact-row {
         display: flex;
@@ -527,7 +508,6 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         gap: 10px;
         margin-top: 6px;
       }
-      .contact-row :global(.btn) { font-size: 14px; padding: 11px 18px; }
 
       /* ---- progress + presenter chrome ---- */
       .progress {
@@ -543,7 +523,7 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         display: block;
         height: 100%;
         width: 0%;
-        background: var(--color-accent);
+        background: var(--color-ink);
         transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
       }
       .hud {
@@ -557,36 +537,31 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
         padding: 8px 10px;
         border: 1px solid var(--color-line);
         border-radius: 999px;
-        background: color-mix(in srgb, var(--color-page) 78%, transparent);
+        background: color-mix(in srgb, var(--color-desk) 78%, transparent);
         backdrop-filter: blur(6px);
         z-index: 10;
       }
       .hud-btn {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        border: 1px solid var(--color-line-strong);
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid var(--color-line);
         background: transparent;
         color: var(--color-ink);
         cursor: pointer;
         padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: border-color 0.15s ease, color 0.15s ease;
+        display: grid;
+        place-items: center;
       }
-      .hud-btn svg {
-        width: 14px;
-        height: 14px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.6;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      .hud-btn:hover {
+        background: color-mix(in srgb, var(--color-ink) 6%, transparent);
       }
-      .hud-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
       .hud-btn:disabled { opacity: 0.3; cursor: default; }
-      .counter { min-width: 56px; text-align: center; color: var(--color-ink-2); }
+      .counter {
+        min-width: 56px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
 
       .hint {
         position: fixed;
@@ -602,12 +577,8 @@ const idx = (n: number) => `${String(n).padStart(2, '0')} / ${String(TOTAL).padS
       @media (max-width: 900px) {
         .two-col,
         .two-col--pair { grid-template-columns: 1fr; }
-        .stats { grid-template-columns: 1fr; gap: 10px; }
-        .stat { flex-direction: row; align-items: baseline; gap: 14px; padding: 16px 18px; }
-        .stat-num { font-size: 34px; }
-        .shot img { max-height: 34vh; }
-        .two-col--pair .shot img { max-height: 26vh; }
-        .slide { justify-content: flex-start; gap: 16px; }
+        .stats { grid-template-columns: 1fr; gap: 16px; }
+        .slide { justify-content: flex-start; gap: 16px; padding-top: 72px; }
         .hint { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
