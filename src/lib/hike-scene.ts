@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { roam, type Dog } from './hike-dog';
+import { sunNow, type Hour } from './hike-hours';
 import { SURFACE, softShadows, surfaceMap } from './hike-light';
 
 export interface HikeOptions {
@@ -61,7 +62,7 @@ export interface HikeStyle {
   samples: number; // scene samples per drawn pixel, each way
   fps: number;
   ramps: Record<Ramp, readonly string[]>;
-  lights: { night: Light; dawn: Light; day: Light; dusk: Light };
+  lights: Record<Hour, Light>;
   /** GLSL every material gets, with uTexel (world size of a drawn pixel at distance 1) */
   common: string;
   /** GLSL per surface: how it breaks up its light, before it is snapped to five colours */
@@ -115,24 +116,6 @@ const rgb = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return new THREE.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
-
-/** Sunrise and sunset over Novi Sad today, in solar hours (noon is 12). */
-function lightNow({ night, dawn, day: noon, dusk }: HikeStyle['lights'], override?: number): { a: Light; b: Light; k: number } {
-  const now = new Date();
-  const day = (now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5;
-  const dec = -0.4091 * Math.cos((2 * Math.PI * (day + 10)) / 365);
-  const half = (Math.acos(-Math.tan(0.7899) * Math.tan(dec)) * 12) / Math.PI;
-  const utc = now.getUTCHours() + now.getUTCMinutes() / 60;
-  const h = override ?? (utc + 19.85 / 15) % 24;
-  const keys: [number, Light][] = [
-    [0, night], [12 - half - 1, night], [12 - half, dawn], [12 - half + 1.5, noon],
-    [12 + half - 1.5, noon], [12 + half, dusk], [12 + half + 1, night], [24.01, night],
-  ];
-  let i = 0;
-  while (i < keys.length - 2 && h > keys[i + 1][0]) i++;
-  const k = (h - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
-  return { a: keys[i][1], b: keys[i + 1][1], k: Math.min(1, Math.max(0, k)) };
-}
 
 /** size: how often the surface map repeats per unit. The rest go from 0 to 1. */
 export interface Surface {
@@ -900,7 +883,8 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
 
   /* ---- time of day ---- */
   const relight = () => {
-    const { a, b, k } = lightNow(style.lights, opts.hour);
+    const sky = sunNow(opts.hour);
+    const [a, b, k] = [style.lights[sky.a], style.lights[sky.b], sky.k];
     const lerp = (v: THREE.Vector3, x: string, y: string) => v.copy(rgb(x)).lerp(rgb(y), k);
     lerp(U.uFog.value, a.fog, b.fog);
     lerp(U.uTint.value, a.tint, b.tint);
