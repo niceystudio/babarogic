@@ -9,7 +9,7 @@
  *
  * `story` is told under the scene, spread over the walk: each paragraph rises
  * in from below, holds while you scroll, and leaves before the next one. The
- * first is there from the start and gets the longest stretch, the last one stays.
+ * first is there from the start, the last one stays.
  * With reduced motion, or without WebGL or scripts, every paragraph shows at once.
  *
  * The code downloads once the page has loaded and is idle, and the world is
@@ -24,13 +24,15 @@
 interface Props {
   mode: 'scroll' | 'loop';
   story?: string[];
+  /** for jump links */
+  id?: string;
 }
-const { mode, story } = Astro.props;
+const { mode, story, id } = Astro.props;
 const alt =
   'Pixel art of two brothers and their corgi hiking a mountain trail past an Orthodox monastery, towards a house with a lit window in the valley.';
 ---
 
-<div class:list={['hike', `hike--${mode}`]} data-hike={mode}>
+<div id={id} class:list={['hike', `hike--${mode}`]} data-hike={mode}>
   <div class="hike-stage">
     <div class="hike-view">
       {mode === 'scroll' && <img class="hike-poster" alt="" hidden />}
@@ -103,7 +105,7 @@ const alt =
 
   /* same bleed past the column as the hero band */
   .hike--scroll {
-    height: 640vh;
+    height: 570vh;
     margin-inline: calc(-1 * var(--sheet-gap));
   }
   @media (min-width: 1124px) {
@@ -192,8 +194,8 @@ const alt =
   /** the part of its stretch of trail a paragraph is on screen for; the rest is quiet */
   const ENTER = 0.1;
   const LEAVE = 0.88;
-  /** the first one is read while you are still taking in the scene, so it gets this much more */
-  const FIRST = 1.7;
+  /** how long the first one's stretch is next to the others. You already read it while scrolling in */
+  const FIRST = 0.85;
 
   const load = () => Promise.all([import('../lib/hike-scene'), import('../lib/hike-pixel')]);
 

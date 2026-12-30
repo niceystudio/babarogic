@@ -32,6 +32,7 @@ const sections = [
     label: 'Selected work',
     children: projects.map((p) => ({ id: `work-${p.id}`, label: p.data.client ?? p.data.title })),
   },
+  { id: 'about', label: 'More about me' },
   { id: 'capabilities', label: 'What I can help with' },
   { id: 'experience', label: "Where I’ve worked" },
 ];
@@ -112,6 +113,7 @@ const skills = [
 
   <!-- The personal one: scrolling walks the trail -->
   <HikeScene
+    id="about"
     mode="scroll"
     story={story}
   />
@@ -147,7 +149,7 @@ const skills = [
       }
     </ul>
     <Button variant="ghost" class="exp-link" href="/resume" data-astro-reload>
-      Resume
+      View my resume
     </Button>
   </Section>
 </BaseLayout>
@@ -351,11 +353,6 @@ const skills = [
     /* keeps both buttons on one row at 375px */
     .hero-actions :global(.btn) { padding-inline: 14px; }
   }
-  /* No rule between the hero and the first work, so the work reads as
-     part of the opening view rather than a new section below the fold */
-  :global(#work) {
-    border-top: none;
-  }
   /* pull the first work up so its top peeks above the fold on desktop */
   @media (min-width: 821px) {
     :global(#work) {
@@ -364,10 +361,6 @@ const skills = [
   }
 
   /* Capabilities */
-  /* no rule on top: the hike above already ends by fading into the page */
-  :global(#capabilities) {
-    border-top: none;
-  }
   /* dividers between rows only — no rule above the first or below the last */
   .cap-list {
     list-style: none;
