@@ -33,7 +33,7 @@ const yearsOnly = (span: string) => {
   {
     projects.map((p, index) => {
       const href = p.data.deck ?? `/work/${p.id}`;
-      const hasImpact = p.data.outcome || p.data.evidence || p.data.metrics.length || p.data.results.length;
+      const hasImpact = p.data.outcome || p.data.metrics.length || p.data.results.length;
       // slider: the cover first (when there is one), then the project's proof shots
       const coverSlide = { image: p.data.cover, label: undefined, caption: '' };
       const slides = p.data.proof.length ? (p.data.cover ? [coverSlide, ...p.data.proof] : p.data.proof) : [coverSlide];
@@ -132,12 +132,6 @@ const yearsOnly = (span: string) => {
                 <ul class="teaser-results">
                   {p.data.results.map((r) => <li>{r}</li>)}
                 </ul>
-              )}
-              {p.data.evidence && (
-                <blockquote class="teaser-quote">
-                  <p>“{p.data.evidence.text}”</p>
-                  {p.data.evidence.attribution && <cite class="meta">{p.data.evidence.attribution}</cite>}
-                </blockquote>
               )}
             </div>
           )}
@@ -371,14 +365,6 @@ const yearsOnly = (span: string) => {
   }
   .teaser-results li::marker {
     color: var(--color-muted);
-  }
-  .teaser-quote {
-    margin: 8px 0 0;
-    display: grid;
-    gap: 4px;
-  }
-  .teaser-quote cite {
-    font-style: normal;
   }
 
   .teaser-item :global(.teaser-link) {
