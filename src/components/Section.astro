@@ -6,14 +6,16 @@
 interface Props {
   label?: string;
   title?: string;
+  /** also show the title where the contents list names the section (wide screens) */
+  showTitle?: boolean;
   id?: string;
 }
-const { title, id } = Astro.props;
+const { title, showTitle, id } = Astro.props;
 ---
 
 <section id={id} class="section">
   <div class="wrap section-main">
-    {title && <h2 class="section-title">{title}</h2>}
+    {title && <h2 class:list={['section-title', { 'is-shown': showTitle }]}>{title}</h2>}
     <div class="section-content"><slot /></div>
   </div>
 </section>
@@ -47,10 +49,16 @@ const { title, id } = Astro.props;
     max-width: 24ch;
     margin-bottom: 28px;
   }
+  /* opens a new chapter, as large as the hero's headline */
+  .section-title.is-shown {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    margin-bottom: 32px;
+  }
   /* On wide screens the contents list names every section, so the heading
      here is hidden visually but kept for screen readers and the outline. */
   @media (min-width: 1300px) {
-    .section-title {
+    .section-title:not(.is-shown) {
       position: absolute;
       width: 1px;
       height: 1px;

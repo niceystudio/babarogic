@@ -1,0 +1,120 @@
+---
+/**
+ * The copy under the hero's hike: the headline and buttons (the slot) first,
+ * then the story, one paragraph at a time as the page scrolls through the
+ * closest [data-walk] track. The hike above follows the same scroll (HikeScene, `hero`).
+ *
+ * The paragraphs share one height, so the scene holds still between them. It
+ * is less than the headline and buttons need: the scene grows into the
+ * difference when the story starts.
+ * With reduced motion, on very short screens, or without WebGL or scripts,
+ * everything is listed under each other instead.
+ */
+interface Props {
+  story: string[];
+}
+const { story } = Astro.props;
+---
+
+<div class="story" data-hero-story>
+  <div class="story-step is-on">
+    <slot />
+  </div>
+  {story.map((text) => <p class="story-step story-text">{text}</p>)}
+</div>
+
+<style>
+  .story {
+    display: grid;
+    align-items: start;
+    height: var(--copy, auto);
+    min-width: 0;
+    transition: height 0.9s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .story-step {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  }
+  /* no transform on the first one: it would move the photo that is fixed to the screen */
+  .story-text { transform: translateY(24px); }
+  .story-text.is-past { transform: translateY(-12px); }
+  /* waits for the one before to be gone, also on a fast scroll */
+  .story-step.is-on {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: opacity 0.45s ease-out 0.16s, transform 0.7s cubic-bezier(0.2, 0, 0, 1) 0.16s;
+  }
+  /* nothing to tab to in what you cannot see */
+  .story-step:not(.is-on) :global(:is(a, button)) { visibility: hidden; }
+  .story-text {
+    font-size: var(--text-heading);
+    line-height: 1.25;
+    letter-spacing: var(--tracking-title);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  /* phones: no taller than the headline and intro, so the scene keeps its height */
+  @media (max-width: 640px) {
+    .story-text { font-size: 20px; line-height: 1.4; }
+  }
+  /* listed */
+  @media (scripting: none), (prefers-reduced-motion: reduce), (max-height: 540px) {
+    .story { height: auto; gap: 24px; transition: none; }
+    .story .story-step { grid-area: auto; opacity: 1; pointer-events: auto; transform: none; transition: none; }
+    .story .story-step :global(:is(a, button)) { visibility: visible; }
+    .story .story-text { font-size: var(--text-body); line-height: var(--leading-body); }
+  }
+  :global(.hero:has(.is-failed)) .story { height: auto; gap: 24px; }
+  :global(.hero:has(.is-failed)) .story-step { grid-area: auto; opacity: 1; pointer-events: auto; transform: none; }
+  :global(.hero:has(.is-failed)) .story-step :global(:is(a, button)) { visibility: visible; }
+  :global(.hero:has(.is-failed)) .story-text { font-size: var(--text-body); line-height: var(--leading-body); }
+</style>
+
+<script>
+  import { walkProgress } from '../lib/walk';
+
+  let cleanup: (() => void) | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+    const root = document.querySelector<HTMLElement>('[data-hero-story]');
+    const track = root?.closest<HTMLElement>('[data-walk]');
+    if (!root || !track) return;
+    const [intro, ...texts] = [...root.children] as HTMLElement[];
+    const steps = [intro, ...texts];
+    const skip = track.querySelector('[data-skip]');
+    const heights = { intro: 0, story: 0 };
+    const measure = () => {
+      heights.intro = intro.offsetHeight;
+      heights.story = Math.max(...texts.map((el) => el.offsetHeight));
+      update();
+    };
+    const update = () => {
+      // the headline leaves early, the last paragraph stays while the hero scrolls away
+      const at = walkProgress(track) * texts.length;
+      const now = at < 0.25 ? 0 : Math.max(1, Math.round(at));
+      steps.forEach((el, i) => {
+        el.classList.toggle('is-on', i === now);
+        el.classList.toggle('is-past', i < now);
+      });
+      // comes out with the first paragraph, and goes when the work is next anyway
+      skip?.classList.toggle('is-on', now > 0 && now < texts.length);
+      root.style.setProperty('--copy', `${now ? heights.story : heights.intro}px`);
+    };
+    measure();
+    // also when the font arrives
+    const sizes = new ResizeObserver(measure);
+    steps.forEach((el) => sizes.observe(el));
+    window.addEventListener('scroll', update, { passive: true });
+    cleanup = () => {
+      window.removeEventListener('scroll', update);
+      sizes.disconnect();
+      cleanup = undefined;
+    };
+  });
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>

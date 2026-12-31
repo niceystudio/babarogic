@@ -16,13 +16,15 @@ interface Props {
   alt: string;
   /** how wide it gets on the page, for picking a file size */
   sizes: string;
+  /** px per cell. Small photos need smaller ones */
+  cell?: number;
 }
-const { src, alt, sizes } = Astro.props;
+const { src, alt, sizes, cell } = Astro.props;
 ---
 
 <div class="pixel-photo">
-  <Image src={src} alt={alt} widths={[480, 720, 1000]} sizes={sizes} />
-  <canvas data-pixel-photo aria-hidden="true"></canvas>
+  <Image src={src} alt={alt} widths={[160, 480, 720, 1000]} sizes={sizes} />
+  <canvas data-pixel-photo data-cell={cell} aria-hidden="true"></canvas>
 </div>
 
 <style>
@@ -75,14 +77,15 @@ const { src, alt, sizes } = Astro.props;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const page = getComputedStyle(canvas).color;
+    const cell = Number(canvas.dataset.cell) || CELL;
 
     const draw = (t: number) => {
       const { clientWidth: w, clientHeight: h } = canvas;
-      const [cols, rows] = [Math.max(1, Math.round(w / CELL)), Math.max(1, Math.round(h / CELL))];
+      const [cols, rows] = [Math.max(1, Math.round(w / cell)), Math.max(1, Math.round(h / cell))];
       if (canvas.width !== cols) canvas.width = cols;
       if (canvas.height !== rows) canvas.height = rows;
       ctx.clearRect(0, 0, cols, rows);
-      const reach = Math.min(REACH, w * 0.18, h * 0.18) / CELL;
+      const reach = Math.min(REACH, w * 0.18, h * 0.18) / cell;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           // a slow wobble keeps the steps from lining up into a frame

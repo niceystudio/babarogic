@@ -1,10 +1,12 @@
 ---
 /**
  * The hike, a 3D world drawn as pixel art (src/lib/hike-scene.ts is the
- * world, src/lib/hike-pixel.ts the drawing), placed one of two ways:
+ * world, src/lib/hike-pixel.ts the drawing), placed one of three ways:
  *
+ * - `hero`: fills its positioned parent. Scrolling through the closest
+ *   [data-walk] track walks the trail. Used at the top of the homepage, with HeroStory.
  * - `scroll`: a wide scene that stays on screen while the page scrolls, and
- *   the scroll walks the trail. Used below the case studies on the homepage.
+ *   the scroll walks the trail. Not used right now.
  * - `loop`: fills its positioned parent and walks by itself. Used on the 404 page.
  *
  * `story` is told under the scene, spread over the walk: each paragraph rises
@@ -13,8 +15,9 @@
  * With reduced motion, or without WebGL or scripts, every paragraph shows at once.
  *
  * The code downloads once the page has loaded and is idle, and the world is
- * built from the first scroll on, so it is there when you get to it. A phone can
- * need a few seconds for that: until then `scroll` shows a poster, the opening
+ * built from the first scroll on, so it is there when you get to it (`hero`: right
+ * after the download). A phone can need a few seconds for that: until then `hero`
+ * and `scroll` show a poster, the opening
  * view at this time of day. Changed how the start of the trail looks? Redraw
  * them with scripts/hike-posters.mjs. Nothing is drawn while it is off screen.
  * With data saver on, download and build wait until it is a few screens away. Under prefers-reduced-motion it is one still frame and nothing sticks.
@@ -22,7 +25,7 @@
  * On the dev server, ?hour=22 sets the time of day and ?at=0.5 the position.
  */
 interface Props {
-  mode: 'scroll' | 'loop';
+  mode: 'hero' | 'scroll' | 'loop';
   story?: string[];
   /** for jump links */
   id?: string;
@@ -35,7 +38,7 @@ const alt =
 <div id={id} class:list={['hike', `hike--${mode}`]} data-hike={mode}>
   <div class="hike-stage">
     <div class="hike-view">
-      {mode === 'scroll' && <img class="hike-poster" alt="" hidden />}
+      {mode !== 'loop' && <img class="hike-poster" alt="" hidden />}
       <canvas class="hike-canvas" role="img" aria-label={alt}></canvas>
     </div>
     {
@@ -71,7 +74,7 @@ const alt =
     transition: opacity 0.6s ease;
   }
   @media (min-width: 1240px) {
-    .hike { --spill: 40px; }
+    .hike:not(.hike--hero) { --spill: 40px; }
   }
   .is-ready .hike-canvas {
     opacity: 1;
@@ -97,6 +100,8 @@ const alt =
     display: none;
   }
 
+  .hike--hero,
+  .hike--hero .hike-stage,
   .hike--loop,
   .hike--loop .hike-stage {
     position: absolute;
@@ -184,6 +189,7 @@ const alt =
 <script>
   import type { Hike } from '../lib/hike-scene';
   import { sunNow } from '../lib/hike-hours';
+  import { walkProgress } from '../lib/walk';
 
   /** the opening view, by time of day and for upright or wide screens */
   const posters = import.meta.glob<string>('../assets/hike/*.webp', { query: '?url', import: 'default', eager: true });
@@ -203,7 +209,7 @@ const alt =
 
   function setup(root: HTMLElement) {
     const canvas = root.querySelector('canvas')!;
-    const mode = root.dataset.hike as 'scroll' | 'loop';
+    const mode = root.dataset.hike as 'hero' | 'scroll' | 'loop';
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let hike: Hike | undefined;
     let gone = false;
@@ -233,6 +239,13 @@ const alt =
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 
+    // `hero`: HeroStory tells the story, this only walks
+    const track = root.closest<HTMLElement>('[data-walk]');
+    const onWalk = () => {
+      if (track) hike?.setProgress(walkProgress(track));
+    };
+    if (mode === 'hero' && !still) window.addEventListener('scroll', onWalk, { passive: true });
+
     const poster = root.querySelector<HTMLImageElement>('.hike-poster');
     if (poster && !still) {
       const { a, b, k } = sunNow(num('hour'));
@@ -247,9 +260,12 @@ const alt =
       try {
         const [{ createHike }, { PIXEL_ART }] = await load();
         if (gone) return;
-        hike = await createHike(canvas, { mode, style: PIXEL_ART, signal: leaving.signal, still, hour: num('hour'), at: num('at') });
+        hike = await createHike(canvas, { mode: mode === 'loop' ? 'loop' : 'scroll', style: PIXEL_ART, signal: leaving.signal, still, hour: num('hour'), at: num('at') });
         hike.setVisible(onScreen);
         if (mode === 'scroll' && !still) onScroll();
+        if (mode === 'hero' && !still) {
+          onWalk();
+        }
         root.classList.add('is-ready');
       } catch (err) {
         if (gone) return;
@@ -272,14 +288,16 @@ const alt =
     // the download goes first, on its own. Safari has no requestIdleCallback
     const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     const early = () => {
-      if (!gone && !started) load().catch(() => {}); // start() tries again and handles it
+      if (gone || started) return;
+      if (mode === 'hero') start();
+      else load().catch(() => {}); // start() tries again and handles it
     };
     if (!saveData) {
       if ('requestIdleCallback' in window) requestIdleCallback(early, { timeout: 2000 });
       else setTimeout(early, 500);
       window.addEventListener('scroll', start, { passive: true, once: true });
     }
-    near.observe(root);
+    if (mode !== 'hero') near.observe(root); // the hero is always on screen, it waits for idle instead
     seen.observe(canvas);
 
     cleanups.push(() => {
@@ -288,6 +306,7 @@ const alt =
       near.disconnect();
       seen.disconnect();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onWalk);
       window.removeEventListener('scroll', start);
       hike?.dispose();
     });

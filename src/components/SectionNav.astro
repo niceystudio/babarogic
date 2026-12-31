@@ -13,11 +13,13 @@ interface Item {
 }
 interface Props {
   items: Item[];
+  /** for pages with the photo that links home: adds Home to the pill's menu and starts the list below the photo */
+  home?: boolean;
 }
-const { items } = Astro.props;
+const { items, home = false } = Astro.props;
 ---
 
-<nav class="section-nav" aria-label="On this page">
+<nav class:list={['section-nav', { 'has-home': home }]} aria-label="On this page">
   <ol>
     {
       items.map((item) => (
@@ -45,6 +47,7 @@ const { items } = Astro.props;
 <div class="section-bar" data-section-bar>
   <nav class="section-bar-menu" id="section-bar-menu" aria-label="Jump to section">
     <ol>
+      {home && <li><a href="/">Home</a></li>}
       {
         items.map((item) => (
           <li>
@@ -129,7 +132,7 @@ const { items } = Astro.props;
     };
 
     // the current section/project is the last one whose top has passed 40% of
-    // the viewport. The left list only shows once Selected work is reached.
+    // the viewport. Both navigations only show once Selected work is reached.
     const update = () => {
       const line = window.innerHeight * 0.4;
       let section: string | null = null;
@@ -151,6 +154,8 @@ const { items } = Astro.props;
         current.textContent = label ?? 'Jump to section';
       }
       list?.classList.toggle('is-visible', section !== null);
+      bar?.classList.toggle('is-visible', section !== null);
+      if (section === null) setOpen(false);
     };
 
     update();
@@ -182,6 +187,8 @@ const { items } = Astro.props;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s;
     }
+    /* clear of the photo above it */
+    .section-nav.has-home { top: 128px; }
     .section-nav.is-visible {
       opacity: 1;
       visibility: visible;
@@ -222,6 +229,13 @@ const { items } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+  .section-bar.is-visible {
+    opacity: 1;
+    visibility: visible;
   }
   @media (min-width: 1300px) {
     .section-bar {
@@ -314,6 +328,7 @@ const { items } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .section-nav a,
     .section-bar-menu a,
+    .section-bar,
     .section-bar-menu,
     .section-bar-chevron {
       transition: none;

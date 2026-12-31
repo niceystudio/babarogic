@@ -938,7 +938,7 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     stand(brother, z - 1.9, 0.35, 1.9);
     U.uLamps.value[0].set(pathX(z - 2), height(pathX(z - 2), z - 2) + 1.2, z - 2, 8);
 
-    const tall = camera.aspect < 1;
+    const tall = 1 - smooth(0.85, 1.15, camera.aspect); // blends, the hero grows past square on phones
     const near = smooth(0.4, 0.5, s) * (1 - smooth(0.6, 0.72, s)); // beside the monastery
     const ridge = smooth(0.84, 1, s);
     const back = mix(14, 20, ridge);
@@ -946,10 +946,10 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     eye.set(pathX(ez) + mix(0.4, -1.6, near), 0, ez);
     eye.y = height(eye.x, ez) + mix(5.2, 10.8, ridge);
     look.set(pathX(z - 12), pathY(z - 8) + mix(2.6, 2.2, near), z - 12);
-    look.lerp(new THREE.Vector3(MONASTERY.x - 3, pathY(MON_Z) + 5.5, MON_Z), near * (tall ? 0.6 : 0.42));
-    look.lerp(new THREE.Vector3(HOME.x - (tall ? 11 : 19), eye.y - 18.5, HOME.z), ridge);
+    look.lerp(new THREE.Vector3(MONASTERY.x - 3, pathY(MON_Z) + 5.5, MON_Z), near * mix(0.42, 0.6, tall));
+    look.lerp(new THREE.Vector3(HOME.x - mix(19, 11, tall), eye.y - 18.5, HOME.z), ridge);
     look.y += mix(mix(0, 0.7, near), 4.6, ridge); // more sky
-    camera.fov = (tall ? 58 : 44) + 11 * ridge + 4 * near;
+    camera.fov = mix(44, 58, tall) + 11 * ridge + 4 * near;
     camera.updateProjectionMatrix();
     U.uTexel.value = (2 * Math.tan((camera.fov * Math.PI) / 360) * U.uSamples.value) / skyU.uRes.value.y;
     U.uMirrorOn.value = smooth(0.74, 0.86, s);
@@ -1079,7 +1079,9 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
   reflect(); // the lake's first drawing happens now, not in the middle of a scroll
   await settled();
   if (opts.still) render(0);
-  const watcher = new ResizeObserver(resize);
+  // takes the new size with the next drawing, so growing costs no more than walking
+  let stale = false;
+  const watcher = new ResizeObserver(() => (opts.still ? resize() : (stale = true)));
   watcher.observe(canvas);
 
   const frame = (ms: number) => {
@@ -1087,6 +1089,10 @@ export async function createHike(canvas: HTMLCanvasElement, opts: HikeOptions): 
     if (!visible || ms - last < 1000 / style.fps - 2) return;
     const dt = Math.min(0.1, (ms - last) / 1000);
     last = ms;
+    if (stale) {
+      stale = false;
+      fit();
+    }
     const before = s;
     if (opts.at !== undefined) s = opts.at;
     else if (opts.mode === 'loop') {
