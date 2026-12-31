@@ -4,16 +4,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import NiceyAnatomy from '../components/NiceyAnatomy.astro';
 import Section from '../components/Section.astro';
-import PixelField from '../components/PixelField.astro';
+import HeroStory from '../components/HeroStory.astro';
 import WorkTeaser from '../components/WorkTeaser.astro';
 import HikeScene from '../components/HikeScene.astro';
 import SectionNav from '../components/SectionNav.astro';
-import { Image } from 'astro:assets';
+import PixelPhoto from '../components/PixelPhoto.astro';
+import Icon from '../components/Icon.astro';
 import portrait from '../assets/about/goran.jpg';
 
 // The case studies shown in full on the homepage, in this order.
 const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal'];
-// Told under the hike, one paragraph at a time.
+// Told under the hike, one at a time while you scroll through it.
 const story = [
   'In the early 2000s I started designing themes for Sony Ericsson phones and giving them away for free. Around 50,000 people downloaded them, and some even wrote to me. I was hooked.',
   'In 2011 I co-founded Brandingmag with a friend. We built it from zero, and I learned to design, code and lead a team along the way. A company in New York ended up buying it.',
@@ -32,7 +33,6 @@ const sections = [
     label: 'Selected work',
     children: projects.map((p) => ({ id: `work-${p.id}`, label: p.data.client ?? p.data.title })),
   },
-  { id: 'about', label: 'More about me' },
   { id: 'capabilities', label: 'What I can help with' },
   { id: 'experience', label: "Where I’ve worked" },
 ];
@@ -45,78 +45,61 @@ const experience = [
   { role: 'Founding Design Engineer', org: 'Finiti Legal', span: '2025 — 2026' },
   { role: 'Product Designer', org: 'Toptal · Top 3% of the World’s Talent', span: '2022 — 2026' },
 ];
-
-// one is dealt to each island the hero field grows; read on hover
-const skills = [
-  'Design Systems',
-  'Design Tokens',
-  'Figma Variables',
-  'Component Libraries',
-  'Storybook',
-  'Accessibility',
-  'Design Engineering',
-  'React',
-  'SwiftUI',
-  'Framer',
-  'Prototyping',
-  'Motion',
-  'Product Design',
-  'Product Strategy',
-  'AI Product Design',
-  'B2B SaaS',
-];
 ---
 
 <BaseLayout showHeader={false}>
   <SectionNav items={sections} />
-  <!-- 00 / Hero — animation band on top, copy below on the editorial grid -->
-  <section class="hero">
-    <div class="hero-band">
-      <PixelField skills={skills} pin />
-    </div>
-
-    <div class="wrap hero-content">
-      <div class="hero-lead">
-        <h1 class="hero-head">
-          Designing products and the systems that scale them.
-        </h1>
+  <!-- wide screens: in the corner until the contents list takes its place -->
+  <div class="corner-photo">
+    <PixelPhoto src={portrait} alt="Goran Babarogić" sizes="80px" cell={4} />
+  </div>
+  <!-- 00 / Hero — one full screen that stays while you scroll the hike, then the work -->
+  <section class="hero" data-walk>
+    <div class="hero-stage">
+      <div class="hero-band">
+        <HikeScene mode="hero" />
+        <a class="hero-skip" href="#work" data-skip>Skip to work<Icon name="arrow-down" size={14} /></a>
       </div>
-      <p class="hero-sub">
-        <span class="hero-name">I’m Goran Babarogić, a product designer and design systems engineer</span>
-        partnering with founders and product teams to take products from zero to launch.
-      </p>
-      <div class="hero-foot">
-        <div class="hero-actions">
-          <Button onclick="window.dispatchEvent(new Event('open-intake'))">
-            Start a project
-          </Button>
-          <NiceyAnatomy />
-        </div>
-        <div class="foot-meta">
-          <Image class="hero-photo" src={portrait} alt="Goran Babarogić" width={200} height={200} loading="eager" />
-          <p class="foot-status" data-status-root>
-            <span class="meta foot-status-text">
-              <span data-local-time>--:--</span> Novi Sad<span class="status-sep"> · </span><span
-                class="status-avail"><span data-availability>8:00–21:00</span><span class="status-dot" aria-hidden="true"></span></span>
-            </span>
+
+      <div class="wrap hero-content">
+        <HeroStory story={story}>
+          <div class="hero-lead">
+            <h1 class="hero-head">
+              Designing products and the systems that scale them.
+            </h1>
+          </div>
+          <p class="hero-sub">
+            <span class="hero-name">I’m Goran Babarogić, a product designer and design systems engineer</span>
+            partnering with founders and product teams to take products from zero to launch.
           </p>
-        </div>
+          <div class="hero-foot">
+            <div class="hero-actions">
+              <Button onclick="window.dispatchEvent(new Event('open-intake'))">
+                Start a project
+              </Button>
+              <NiceyAnatomy />
+            </div>
+            <div class="foot-meta">
+              <div class="hero-photo">
+                <PixelPhoto src={portrait} alt="Goran Babarogić" sizes="80px" cell={3} />
+              </div>
+              <p class="foot-status" data-status-root>
+                <span class="meta foot-status-text">
+                  <span data-local-time>--:--</span> Novi Sad<span class="status-sep"> · </span><span
+                    class="status-avail"><span data-availability>8:00–21:00</span><span class="status-dot" aria-hidden="true"></span></span>
+                </span>
+              </p>
+            </div>
+          </div>
+        </HeroStory>
       </div>
     </div>
   </section>
 
   <!-- 01 / Selected work -->
-  <Section id="work" label="work">
-    <h2 class="sr-only">Selected work</h2>
+  <Section id="work" label="work" title="Selected work" showTitle>
     <WorkTeaser projects={projects} />
   </Section>
-
-  <!-- The personal one: scrolling walks the trail -->
-  <HikeScene
-    id="about"
-    mode="scroll"
-    story={story}
-  />
 
   <!-- 02 / Capabilities -->
   <Section id="capabilities" label="capabilities" title="What I can help with">
@@ -155,21 +138,27 @@ const skills = [
 </BaseLayout>
 
 <style>
-  /* Hero — split like an editorial cover: full-bleed animation band on top,
-     copy below on the page background, aligned to the section grid */
+  /* Hero — a tall track with one screen stuck to it: the hike on top, the copy
+     below. Scrolling walks the trail and changes the copy, 60svh for each
+     paragraph, and only then the work comes up */
   .hero {
-    padding-bottom: 32px; /* 80px with #work's own 48px */
+    height: 460svh;
+  }
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    /* the sheet's gap and hairline are above it before you scroll */
+    height: calc(100svh - var(--sheet-gap) - 1px);
+    padding-bottom: 32px;
   }
 
-  /* the band — the box the pixel field starts from. The field itself is
-     pinned to the screen behind the page and turns into a thin full width
-     strip on scroll (PixelField `pin`), so no isolation here: it would trap
-     the field's z-index inside the hero */
+  /* the band the hike fills: all the height the copy leaves, more once the story starts. Its edges dissolve into the page */
   .hero-band {
     position: relative;
-    /* sized off the viewport height minus the copy below it, so the first
-       work always peeks above the fold; short screens get a shorter band */
-    height: clamp(200px, calc(100svh - 520px), 560px);
+    flex: 1 1 0;
+    min-height: 140px;
     /* bleeds past the content column: 40px a side where there is room,
        otherwise out to the edges of the screen */
     margin-inline: calc(-1 * var(--sheet-gap));
@@ -177,48 +166,92 @@ const skills = [
   @media (min-width: 1124px) {
     .hero-band { margin-inline: -40px; }
   }
+  /* over the lower corner of the scene, in line with the copy, like a player's skip intro */
+  .hero-skip {
+    position: absolute;
+    right: calc(var(--wrap-pad) + var(--sheet-gap));
+    bottom: clamp(48px, 14%, 88px);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-page) 85%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, visibility 0.3s;
+  }
+  .hero-skip.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .hero-skip:hover { background: var(--color-page); }
+  .hero-skip:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* phones: low enough to leave the brothers and the dog in view */
+  @media (max-width: 640px) {
+    .hero-skip { bottom: 24px; }
+  }
+  @media (min-width: 1124px) {
+    .hero-skip { right: calc(var(--wrap-pad) + 40px); }
+  }
+  /* nothing sticks, the story is listed under the buttons (see HeroStory). */
+  @media (scripting: none), (prefers-reduced-motion: reduce), (max-height: 540px) {
+    .hero { height: auto; }
+    .hero-stage { position: static; height: auto; }
+    .hero-skip { display: none; }
+    .hero-band { flex: none; height: clamp(240px, 60svh, 620px); }
+  }
+  @media (scripting: none) {
+    .hero-band { display: none; }
+    .hero-stage { padding-top: 56px; }
+  }
+  .hero:has(:global(.is-failed)) { height: auto; }
+  .hero:has(:global(.is-failed)) .hero-stage { position: static; height: auto; padding-top: 56px; }
+  .hero:has(:global(.is-failed)) .hero-band { display: none; }
 
   /* copy zone: headline, then the intro paragraph under it, then the CTAs */
   .hero-content {
-    display: grid;
-    row-gap: 24px;
-    /* the headline rises slightly over the pixel field's lower edge */
+    /* sits on the scene's faded lower edge */
     position: relative;
-    z-index: 1;
-    margin-top: -70px;
+    margin-top: -12px;
   }
   .hero-lead {
     /* the heading sizes off this column's own width, see .hero-head */
     container-type: inline-size;
   }
-  /* sits beside the local time below 1300px */
+  /* the photo above the footer, small: beside the local time, or in the top left corner on wide screens */
   .hero-photo {
-    width: 32px;
-    height: 32px;
+    position: relative;
     flex: none;
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 0 0 1px var(--color-line);
+    width: 36px;
+    height: 44px;
   }
-  @media (min-width: 1024px) {
-    .hero-photo {
-      width: 40px; /* same height as .btn */
-      height: 40px;
-    }
-  }
-  /* wide screens: fixed in the top left corner until the contents list
-     (SectionNav, an earlier sibling of .hero) takes over */
+  .corner-photo { display: none; }
   @media (min-width: 1300px) {
-    .hero-photo {
+    .hero-photo { display: none; }
+    .corner-photo {
+      display: block;
       position: fixed;
-      top: 24px;
-      left: 24px;
-      width: 50px;
-      height: 50px;
+      top: 20px;
+      left: 20px;
+      width: 72px;
+      height: 84px;
       z-index: 20;
       transition: opacity 0.3s ease, visibility 0.3s;
     }
-    :global(.section-nav.is-visible) ~ .hero .hero-photo {
+    :global(.section-nav.is-visible) ~ .corner-photo {
       opacity: 0;
       visibility: hidden;
     }
@@ -234,6 +267,7 @@ const skills = [
     color: var(--color-ink-2);
     text-wrap: pretty;
     max-width: 62ch;
+    margin-top: 24px;
   }
   .hero-head {
     /* two lines on desktop and tablet: 22ch sets the break, and the size is a
@@ -254,7 +288,7 @@ const skills = [
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    margin-top: 24px; /* 48px with the grid's row gap */
+    margin-top: 32px;
   }
   .hero-actions {
     position: relative; /* places the Nicey popover on phones */
@@ -303,45 +337,12 @@ const skills = [
   }
 
   @media (max-width: 820px) {
-    /* One screen, whatever the device. Stacked, the copy is tall enough that a
-       band sized off the viewport (52vh) pushed the CTA under the fold on most
-       phones. So the hero becomes the viewport box — minus the sheet's gap and
-       hairline above it — and the band takes what the copy leaves rather than
-       a share of its own. The pixel field has a ResizeObserver on the canvas,
-       so any height it lands on is fine. svh, not vh: vh on iOS Safari is the
-       tall viewport with the browser UI retracted, which is exactly the case
-       where the bottom of the hero would be behind the toolbar. */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      min-height: calc(100vh - var(--sheet-gap) - 1px);
-      min-height: calc(100svh - var(--sheet-gap) - 1px);
-      /* clears the floating section bar at the bottom of the screen */
-      padding-bottom: 72px;
-    }
-    .hero-band {
-      flex: 1 0 auto;
-      /* the floor wins on short viewports — better a hero that runs a little
-         past the fold than a band squashed to a stripe */
-      height: 140px;
-    }
-    .hero-content {
-      row-gap: 20px;
-      margin-top: -28px;
-    }
-    .hero-foot { margin-top: 20px; }
-    /* the hero's bottom padding is already the gap here */
+    .hero-content { margin-top: 0; }
     :global(#work) {
-      padding-top: 0;
+      padding-top: 64px;
     }
   }
   @media (max-width: 640px) {
-    /* the pixel field is 20% shorter than what fills the screen, so the first
-       work peeks in. 84px is 20% of the copy below it (about 420px) */
-    .hero {
-      min-height: calc(0.8 * (100vh - var(--sheet-gap) - 1px) + 84px);
-      min-height: calc(0.8 * (100svh - var(--sheet-gap) - 1px) + 84px);
-    }
     /* two buttons fill a phone's width, so the photo and status take their
        own row below */
     .hero-foot {
@@ -353,11 +354,15 @@ const skills = [
     /* keeps both buttons on one row at 375px */
     .hero-actions :global(.btn) { padding-inline: 14px; }
   }
-  /* pull the first work up so its top peeks above the fold on desktop */
   @media (min-width: 821px) {
     :global(#work) {
-      padding-top: 48px;
+      padding-top: 104px;
     }
+  }
+
+  /* links land on the headline, without the end of the story above it */
+  :global(#work) {
+    scroll-margin-top: 0;
   }
 
   /* Capabilities */

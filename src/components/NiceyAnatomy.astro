@@ -12,6 +12,8 @@
  * The popover sits to the right from 1024px and above the button below that,
  * where a hand doesn't cover it and the fold doesn't cut it. On phones it
  * lines up with the row of buttons, so the parent needs position: relative.
+ * It stays on the screen: beside the button it slides up or down as far as it
+ * has to, and with no room above the button it opens below.
  */
 import Button from './Button.astro';
 import { NICEY_SITE } from '../consts';
@@ -231,6 +233,13 @@ const logo = {
     color: var(--color-ink);
   }
 
+  /* set by the script when there is more room below */
+  .pop[data-below] {
+    bottom: auto;
+    top: calc(100% + 42px);
+  }
+  .pop[data-below]::before { inset: -43px 0 100%; }
+
   /* no room beside "Start a project": start at the row's left edge instead */
   @media (max-width: 575px) {
     .anatomy { position: static; }
@@ -238,7 +247,7 @@ const logo = {
   @media (min-width: 1024px) {
     .pop {
       bottom: auto;
-      top: -34px; /* level with the top numbers, clear of the intro text */
+      top: var(--pop-top, -34px); /* level with the top numbers, unless that runs off the screen */
       left: calc(100% + 16px);
       /* ends before the clock: narrower from 1024px, full size from 1064px */
       width: clamp(280px, calc(100vw - 724px), 340px);
@@ -314,6 +323,38 @@ const logo = {
   };
   document.addEventListener('pointerout', rearm);
   document.addEventListener('focusout', rearm);
+
+  // Keeps the popover on the screen. Measured just before it can open, and
+  // again if the page moves under it.
+  const EDGE = 16; // px it stays away from the edge of the screen
+  const BESIDE_TOP = -34; // px from the button's top, where it sits by default
+  const GAP = 42; // px between the button and the popover above or below it
+  const beside = window.matchMedia('(min-width: 1024px)');
+  const place = (root: HTMLElement) => {
+    const pop = root.querySelector<HTMLElement>('.pop')!;
+    const button = root.querySelector('.target')!.getBoundingClientRect();
+    const screen = document.documentElement.clientHeight;
+    const height = pop.offsetHeight;
+    const top = Math.max(EDGE, Math.min(button.top + BESIDE_TOP, screen - EDGE - height));
+    pop.style.setProperty('--pop-top', `${top - button.top}px`);
+    const above = button.top - GAP - EDGE;
+    const below = screen - button.bottom - GAP - EDGE;
+    pop.toggleAttribute('data-below', !beside.matches && above < height && below > above);
+  };
+  for (const type of ['pointerover', 'pointerdown', 'focusin'] as const) {
+    document.addEventListener(type, (e) => {
+      const root = (e.target as Element).closest?.<HTMLElement>('[data-anatomy]');
+      // not while moving around inside, it would shift under the pointer
+      if (root && !root.contains((e as PointerEvent | FocusEvent).relatedTarget as Node | null)) place(root);
+    });
+  }
+  for (const type of ['scroll', 'resize']) {
+    window.addEventListener(
+      type,
+      () => roots().forEach((root) => root.matches(':hover, :focus-within, [data-held]') && place(root)),
+      { passive: true },
+    );
+  }
 
   // The light loads the first time a popover opens, and only runs while it is
   // open. The popover's own visibility says when, whatever opened it.

@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
+import portrait from '../../assets/about/goran.jpg';
 import logo from '../../assets/brand/babarogic-logo.png';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProofRail from '../../components/ProofRail.astro';
@@ -9,6 +10,8 @@ import Icon from '../../components/Icon.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import CaseQuotes from '../../components/CaseQuotes.astro';
 import CaseAside from '../../components/CaseAside.astro';
+import PixelPhoto from '../../components/PixelPhoto.astro';
+import PixelField from '../../components/PixelField.astro';
 import ImageLightbox from '../../components/ImageLightbox.astro';
 
 export async function getStaticPaths() {
@@ -100,11 +103,16 @@ const workLd = {
 
 <BaseLayout title={data.seoTitle ?? `${data.title} · Goran Babarogić`} description={description} image={ogImage} type="article" showHeader={false}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(workLd)} />
-  <SectionNav items={sections} />
-  <article class="case wrap">
-    <a href="/" class="link link-icon back">
-      <Icon name="arrow-left" size={14} />Home
+  <SectionNav items={sections} home />
+  <!-- hovering an island names one of this project's capabilities -->
+  <div class="hero-band">
+    <PixelField skills={tagRow?.v ?? []} noiseRows={4} />
+    <a class="home" href="/">
+      <span class="home-photo"><PixelPhoto src={portrait} alt="" sizes="80px" cell={4} /></span>
+      <span class="home-label">Home</span>
     </a>
+  </div>
+  <article class="case wrap">
     <p class="doc-type">{data.type}</p>
     <h1 class="doc-title">{data.title}</h1>
 
@@ -165,10 +173,63 @@ const workLd = {
 </BaseLayout>
 
 <style>
+  /* the pixel field, the same width as the hike on the homepage and shorter than it was there */
+  .hero-band {
+    position: relative;
+    height: clamp(160px, 30svh, 280px);
+    margin-inline: calc(-1 * var(--sheet-gap));
+  }
+  @media (min-width: 1124px) {
+    .hero-band { margin-inline: -40px; }
+  }
+
+  /* the way home: the photo from the homepage's corner, on the field here */
+  .home {
+    position: absolute;
+    top: 20px;
+    left: calc(var(--wrap-pad) + var(--sheet-gap));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+  .home:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .home-photo {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 56px;
+  }
+  /* wide screens: in the same corner as on the homepage, and it stays there.
+     The contents list starts below it, so the label waits for the pointer */
+  @media (min-width: 1300px) {
+    .home {
+      position: fixed;
+      left: 20px;
+    }
+    .home-photo {
+      width: 72px;
+      height: 84px;
+    }
+    .home-label {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .home:is(:hover, :focus-visible) .home-label { opacity: 1; }
+  }
+
   .case {
+    /* above the field, its lower edge fades out behind the first line */
+    position: relative;
     max-width: 800px;
     margin-inline: auto;
-    padding-top: 48px;
+    padding-top: 16px;
     padding-bottom: 32px;
   }
 
@@ -213,17 +274,6 @@ const workLd = {
     border-top: 1px solid var(--color-line);
   }
   /* ---- the document column ---- */
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 32px;
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-  .back:hover {
-    color: var(--color-ink);
-  }
   .doc-type {
     margin: 0 0 12px;
     font-size: var(--text-small);

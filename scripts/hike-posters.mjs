@@ -15,7 +15,7 @@ const url = process.argv[2] ?? 'http://localhost:4321';
 const out = fileURLToPath(new URL('../src/assets/hike/', import.meta.url));
 
 /** in drawn pixels. Wider than most screens, the sides get cropped */
-const SHAPES = { tall: [249, 250], wide: [460, 240] };
+const SHAPES = { tall: [249, 250], wide: [640, 240] };
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 await Promise.all(
