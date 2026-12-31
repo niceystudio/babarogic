@@ -284,9 +284,19 @@ const workLd = {
   .prose :global(p) {
     margin: 0 0 16px;
   }
+  /* Tailwind's reset strips list markers; same bullet as the homepage teaser */
   .prose :global(ul) {
+    list-style: disc;
     margin: 0 0 16px;
-    padding-left: 18px;
+    padding-left: 20px;
+  }
+  .prose :global(ol) {
+    list-style: decimal;
+    margin: 0 0 16px;
+    padding-left: 20px;
+  }
+  .prose :global(li::marker) {
+    color: var(--color-muted);
   }
   .prose :global(li) {
     margin: 0 0 10px;
