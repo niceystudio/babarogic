@@ -109,7 +109,7 @@ Two conventions worth knowing before you touch them:
 
 These are known and still open:
 
-- [ ] **The intake form isn't connected.** `FORM_ENDPOINT` in `src/components/IntakeModal.tsx` is still `REPLACE_ME`. Until you set a Formspree/Web3Forms endpoint, submitting **honestly reports that it didn't send** and offers the visitor a prefilled email instead — it does not fake success. Set the endpoint and that fallback becomes a real network-error handler.
+- [x] **The intake form** sends to Formspree (`FORM_ENDPOINT` in `src/components/IntakeModal.tsx`). The receiving address is set in the Formspree dashboard. If a send fails, the visitor sees "This didn't send" and can open their answers as an email.
 - [ ] **Two placeholder employers** — `[Company]` and `[Agency]` in the `experience` array in `src/pages/index.astro`.
 - [ ] **Two placeholder social links** — "X" and "Contra" in `src/components/Footer.astro` point at bare homepages.
 - [ ] **No case study has a cover image yet.** Add `cover:` to the frontmatter; until then the cards show a gradient placeholder.
