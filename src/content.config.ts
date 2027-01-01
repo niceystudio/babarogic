@@ -22,6 +22,8 @@ const projects = defineCollection({
       // Industry tag shown above the title on the card and the case page
       // (card slot 2 in the briefs under /resources/work). Two words max.
       type: z.string(),
+      /** Makes the industry tag on the case page a link, e.g. to the client's product page. */
+      typeLink: z.string().url().optional(),
       tools: z.array(z.string()).default([]),
 
       // ---- case-study slots (source: /resources/work/*.md) ----
