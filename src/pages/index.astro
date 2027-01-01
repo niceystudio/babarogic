@@ -28,13 +28,17 @@ const projects = featured
   .map((id) => allProjects.find((p) => p.id === id))
   .filter((p): p is NonNullable<typeof p> => !!p);
 const sections = [
-  {
-    id: 'work',
-    label: 'Selected work',
-    children: projects.map((p) => ({ id: `work-${p.id}`, label: p.data.client ?? p.data.title })),
-  },
-  { id: 'capabilities', label: 'What I can help with' },
-  { id: 'experience', label: "Where I’ve worked" },
+  { id: 'about', label: 'About' },
+  { id: 'work', label: 'Work' },
+  { id: 'capabilities', label: 'Services' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' }, // the footer
+];
+// Phones and tablets: a bar at the bottom with the main three.
+const tabs = [
+  { id: 'about', label: 'About', icon: 'user-round' as const },
+  { id: 'work', label: 'Work', icon: 'layout-grid' as const },
+  { id: 'capabilities', label: 'Services', icon: 'pen-tool' as const },
 ];
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
@@ -48,63 +52,58 @@ const experience = [
 ---
 
 <BaseLayout showHeader={false}>
-  <SectionNav items={sections} />
+  <SectionNav items={sections} tabs={tabs} />
   <!-- 00 / Hero: who I am, then the hike with the story under it, which stays while you scroll, then the work -->
   <section class="hero" data-walk>
     <div class="wrap hero-intro">
-      <div class="hero-lead">
-        <h1 class="hero-head">
-          {
-            headline.split(' ').map((word, i) => (
-              <>
-                <span class="hero-word">
-                  {/* no alt: it would be read as part of the headline, and my name follows right after */}
-                  {i === 0 && <Image class="hero-photo" src={portrait} alt="" width={56} height={56} densities={[1, 2, 3]} fit="cover" position="top" loading="eager" />}
-                  {word}
-                </span>{' '}
-              </>
-            ))
-          }
-        </h1>
-        <script is:inline>
-          // which line each word is on, so the headline comes in line by line
-          (() => {
-            const tops = [];
-            document.querySelectorAll('.hero-word').forEach((word) => {
-              if (!tops.includes(word.offsetTop)) tops.push(word.offsetTop);
-              word.style.setProperty('--step', tops.length - 1);
-            });
-            document.querySelector('.hero-intro').style.setProperty('--lines', tops.length);
-          })();
-        </script>
-      </div>
-      <p class="hero-sub">
-        <span class="hero-name">I’m Goran Babarogić, a product designer and design systems engineer</span>
-        partnering with founders and product teams to take products from zero to launch.
-      </p>
-      <div class="hero-foot">
-        <div class="hero-actions">
-          <Button onclick="window.dispatchEvent(new Event('open-intake'))">
-            Start a project
-          </Button>
-          <NiceyAnatomy />
+      <Image class="hero-photo" src={portrait} alt="Goran Babarogić" width={52} height={52} densities={[1, 2, 3]} fit="cover" position="top" loading="eager" />
+      <div class="hero-copy">
+        <div class="hero-lead">
+          <h1 class="hero-head">
+            {headline.split(' ').map((word) => <><span class="hero-word">{word}</span>{' '}</>)}
+          </h1>
+          <script is:inline>
+            // which line each word is on, so the headline comes in line by line
+            (() => {
+              const tops = [];
+              document.querySelectorAll('.hero-word').forEach((word) => {
+                if (!tops.includes(word.offsetTop)) tops.push(word.offsetTop);
+                word.style.setProperty('--step', tops.length - 1);
+              });
+              document.querySelector('.hero-intro').style.setProperty('--lines', tops.length);
+            })();
+          </script>
         </div>
-        <div class="foot-meta">
-          <p class="foot-status" data-status-root>
-            <span class="meta foot-status-text">
-              <span data-local-time>--:--</span> Novi Sad<span class="status-sep"> · </span><span
-                class="status-avail"><span data-availability>8:00–21:00</span><span class="status-dot" aria-hidden="true"></span></span>
-            </span>
-          </p>
+        <p class="hero-sub">
+          <span class="hero-name">I’m Goran Babarogić, a product designer and design systems engineer</span>
+          partnering with founders and product teams to take products from zero to launch.
+        </p>
+        <div class="hero-foot">
+          <div class="hero-actions">
+            <Button onclick="window.dispatchEvent(new Event('open-intake'))">
+              Start a project
+            </Button>
+            <NiceyAnatomy />
+          </div>
+          <div class="foot-meta">
+            <p class="foot-status" data-status-root>
+              <span class="meta foot-status-text">
+                <span data-local-time>--:--</span> Novi Sad<span class="status-sep"> · </span><span
+                  class="status-avail"><span data-availability>8:00–21:00</span><span class="status-dot" aria-hidden="true"></span></span>
+              </span>
+            </p>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="hero-stage" id="story">
+    {/* where About lands: the scene sticks here. Not on the stage, that one moves along */}
+    <div id="about"></div>
+    <div class="hero-stage">
       <div class="hero-band">
         <HikeScene mode="hero" />
         {/* the scene itself: from the first screen down to where it sticks, with the first paragraph under it */}
-        <a class="hero-enter" href="#story" aria-label="Read my story" data-enter></a>
+        <a class="hero-enter" href="#about" aria-label="Read my story" data-enter></a>
         <a class="hero-skip" href="#work" data-skip>Skip to work</a>
       </div>
       <div class="wrap hero-story">
@@ -173,6 +172,7 @@ const experience = [
   /* on load the copy stacks up from below, one line after the other. The scene
      fades in last, once it is ready (HikeScene waits for these to finish) */
   @media (prefers-reduced-motion: no-preference) {
+    .hero-photo,
     .hero-word,
     .hero-sub,
     .hero-actions,
@@ -183,14 +183,20 @@ const experience = [
     .hero-actions { --step: calc(var(--lines, 2) + 1); }
     .foot-meta { --step: calc(var(--lines, 2) + 2); }
   }
-  .hero-word { display: inline-block; white-space: nowrap; }
+  .hero-word { display: inline-block; }
   @keyframes hero-stack {
     from { opacity: 0; transform: translateY(32px); }
   }
   .hero-stage {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: calc(100svh - var(--bar-room));
+  }
+  /* clear of the tab bar at the bottom (SectionNav) */
+  .hero { --bar-room: 0px; }
+  @media (max-width: 1299px) {
+    .hero { --bar-room: calc(66px + max(16px, env(safe-area-inset-bottom))); }
+    :global(body .site-footer.site-footer) { padding-bottom: 108px; }
   }
 
   /* the band the hike fills. HeroStory sets its height. Its edges dissolve into the page */
@@ -206,6 +212,9 @@ const experience = [
     .hero-band { margin-inline: -40px; }
   }
   .hero-story { padding-block: 8px 40px; }
+  @media (max-width: 1299px) {
+    .hero-story { padding-bottom: 16px; }
+  }
   /* covers the scene once it shows, until the story starts */
   .hero-enter {
     position: absolute;
@@ -226,8 +235,8 @@ const experience = [
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 10px 18px;
+    min-height: 40px;
+    padding: 8px 18px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-page) 85%, transparent);
     backdrop-filter: blur(12px);
@@ -239,6 +248,12 @@ const experience = [
     visibility: hidden;
     transform: translateY(8px);
     transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, visibility 0.3s;
+  }
+  /* still 44px to tap */
+  .hero-skip::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
   }
   .hero-skip.is-on {
     opacity: 1;
@@ -277,20 +292,27 @@ const experience = [
     /* the heading sizes off this column's own width, see .hero-head */
     container-type: inline-size;
   }
-  /* a round photo opening the first line, as tall as that line */
+  /* a round photo as tall as the headline's first line. All the copy lines up beside it */
+  .hero-intro {
+    display: flex;
+    gap: 20px;
+  }
+  .hero-copy {
+    flex: 1;
+    min-width: 0;
+  }
   .hero-photo {
-    display: inline-block;
-    width: 1.1em;
-    height: 1.1em;
-    margin-right: 0.02em; /* plus the space before the word */
+    flex: none;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     object-fit: cover;
-    object-position: top;
-    /* centred on the capitals, without making the line taller */
-    vertical-align: middle;
-    margin-block: -0.2em;
-    position: relative;
-    top: -0.06em;
+  }
+  @media (max-width: 820px) {
+    .hero-photo { width: 44px; height: 44px; }
+  }
+  @media (max-width: 640px) {
+    .hero-photo { display: none; }
   }
   /* who and what, leading the paragraph in the darkest ink */
   .hero-name {

@@ -18,7 +18,7 @@
 import Button from './Button.astro';
 import { NICEY_SITE } from '../consts';
 
-// What Nicey brings, in one line each. Line 4 only just fits at 1024px.
+// What Nicey brings, in one line each.
 const parts = [
   { key: 'padding', name: 'One system', value: 'UI drift, resolved.' },
   { key: 'corner', name: 'Figma and code', value: 'We build in both.' },
@@ -250,7 +250,7 @@ const logo = {
       top: var(--pop-top, -34px); /* level with the top numbers, unless that runs off the screen */
       left: calc(100% + 16px);
       /* ends before the clock: narrower from 1024px, full size from 1064px */
-      width: clamp(280px, calc(100vw - 724px), 340px);
+      width: clamp(288px, calc(100vw - 744px), 320px);
     }
     .pop::before { inset: 0 100% 0 -17px; }
   }
