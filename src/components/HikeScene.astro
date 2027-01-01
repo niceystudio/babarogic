@@ -16,9 +16,9 @@
  *
  * The code downloads once the page has loaded and is idle, and the world is
  * built from the first scroll on, so it is there when you get to it (`hero`: right
- * after the download). A phone can need a few seconds for that: until then `hero`
- * and `scroll` show a poster, the opening
- * view at this time of day. Changed how the start of the trail looks? Redraw
+ * after the download). A phone can need a few seconds for that. `hero` stays empty
+ * until then, and fades in once the copy above it has. `scroll` shows a poster, the
+ * opening view at this time of day. Changed how the start of the trail looks? Redraw
  * them with scripts/hike-posters.mjs. Nothing is drawn while it is off screen.
  * With data saver on, download and build wait until it is a few screens away. Under prefers-reduced-motion it is one still frame and nothing sticks.
  *
@@ -38,7 +38,7 @@ const alt =
 <div id={id} class:list={['hike', `hike--${mode}`]} data-hike={mode}>
   <div class="hike-stage">
     <div class="hike-view">
-      {mode !== 'loop' && <img class="hike-poster" alt="" hidden />}
+      {mode === 'scroll' && <img class="hike-poster" alt="" hidden />}
       <canvas class="hike-canvas" role="img" aria-label={alt}></canvas>
     </div>
     {
@@ -73,6 +73,7 @@ const alt =
     opacity: 0;
     transition: opacity 0.6s ease;
   }
+  .hike--hero .hike-canvas { transition-duration: 1s; }
   @media (min-width: 1240px) {
     .hike:not(.hike--hero) { --spill: 40px; }
   }
@@ -246,6 +247,14 @@ const alt =
     };
     if (mode === 'hero' && !still) window.addEventListener('scroll', onWalk, { passive: true });
 
+    // the copy above the scene comes in first. Its endless animations don't count
+    const copyIn = () =>
+      Promise.allSettled(
+        (track?.firstElementChild?.getAnimations({ subtree: true }) ?? [])
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+          .map((a) => a.finished),
+      );
+
     const poster = root.querySelector<HTMLImageElement>('.hike-poster');
     if (poster && !still) {
       const { a, b, k } = sunNow(num('hour'));
@@ -265,6 +274,8 @@ const alt =
         if (mode === 'scroll' && !still) onScroll();
         if (mode === 'hero' && !still) {
           onWalk();
+          await copyIn();
+          if (gone) return;
         }
         root.classList.add('is-ready');
       } catch (err) {

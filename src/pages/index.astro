@@ -9,11 +9,11 @@ import WorkTeaser from '../components/WorkTeaser.astro';
 import HikeScene from '../components/HikeScene.astro';
 import SectionNav from '../components/SectionNav.astro';
 import PixelPhoto from '../components/PixelPhoto.astro';
-import Icon from '../components/Icon.astro';
 import portrait from '../assets/about/goran.jpg';
 
 // The case studies shown in full on the homepage, in this order.
 const featured = ['qbench-design-system', 'flyr-hospitality', 'finiti-legal'];
+const headline = 'Designing products and the systems that scale them.';
 // Told under the hike, one at a time while you scroll through it.
 const story = [
   'In the early 2000s I started designing themes for Sony Ericsson phones and giving them away for free. Around 50,000 people downloaded them, and some even wrote to me. I was hooked.',
@@ -58,8 +58,19 @@ const experience = [
     <div class="wrap hero-intro">
       <div class="hero-lead">
         <h1 class="hero-head">
-          Designing products and the systems that scale them.
+          {headline.split(' ').map((word) => <><span class="hero-word">{word}</span>{' '}</>)}
         </h1>
+        <script is:inline>
+          // which line each word is on, so the headline comes in line by line
+          (() => {
+            const tops = [];
+            document.querySelectorAll('.hero-word').forEach((word) => {
+              if (!tops.includes(word.offsetTop)) tops.push(word.offsetTop);
+              word.style.setProperty('--step', tops.length - 1);
+            });
+            document.querySelector('.hero-intro').style.setProperty('--lines', tops.length);
+          })();
+        </script>
       </div>
       <p class="hero-sub">
         <span class="hero-name">I’m Goran Babarogić, a product designer and design systems engineer</span>
@@ -89,7 +100,7 @@ const experience = [
     <div class="hero-stage">
       <div class="hero-band">
         <HikeScene mode="hero" />
-        <a class="hero-skip" href="#work" data-skip>Skip to work<Icon name="arrow-down" size={14} /></a>
+        <a class="hero-skip" href="#work" data-skip>Skip to work</a>
       </div>
       <div class="wrap hero-story">
         <HeroStory story={story} />
@@ -154,6 +165,27 @@ const experience = [
     padding-top: 72px;
     padding-bottom: 8px; /* the scene's faded upper edge adds to it */
   }
+  /* on load the copy stacks up from below, one line after the other. The scene
+     fades in last, once it is ready (HikeScene waits for these to finish) */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word,
+    .hero-sub,
+    .hero-actions,
+    .foot-meta {
+      animation: hero-stack 0.7s cubic-bezier(0.2, 0, 0, 1) calc(var(--step, 0) * 0.14s) backwards;
+    }
+    .hero-sub { --step: var(--lines, 2); }
+    .hero-actions { --step: calc(var(--lines, 2) + 1); }
+    .foot-meta { --step: calc(var(--lines, 2) + 2); }
+    .corner-photo { animation: hero-fade 0.7s ease backwards; }
+  }
+  .hero-word { display: inline-block; }
+  @keyframes hero-stack {
+    from { opacity: 0; transform: translateY(32px); }
+  }
+  @keyframes hero-fade {
+    from { opacity: 0; }
+  }
   .hero-stage {
     position: sticky;
     top: 0;
@@ -181,7 +213,6 @@ const experience = [
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     min-height: 44px;
     padding: 10px 18px;
     border-radius: 999px;
