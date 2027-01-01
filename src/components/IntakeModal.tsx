@@ -1,34 +1,37 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { EMAIL } from '../consts';
+import {
+  BUDGETS,
+  LIMITS,
+  MIN_FILL_MS,
+  PROJECT_TYPES,
+  TIMELINES,
+  emailOk,
+} from '../lib/inquiry';
 
 /**
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
  *
- * Answers go to Formspree, which emails them to the address set on that form
- * in the Formspree dashboard. On any failure the modal says it didn't send and
- * hands the visitor their answers back as a prefilled email.
+ * Answers go to our own function, api/inquiry.ts, which emails them. On any
+ * failure the modal says it didn't send and hands the visitor their answers
+ * back as a prefilled email.
  */
-const FORM_ENDPOINT = 'https://formspree.io/f/mnpvrkeb';
+const FORM_ENDPOINT = '/api/inquiry';
 const CAL_URL = 'https://cal.com/babarogic';
 
 type Choice = { key: string; options: string[] };
-
-const PROJECT_TYPES = [
-  'Product design',
-  'Design system',
-  'Product audit / UX review',
-  'Ongoing design partner',
-  'Something else',
-];
-const BUDGETS = ['Under $5k', '$5–15k', '$15–40k', '$40k+'];
-const TIMELINES = ['Ready now', '1–3 months', '3–6 months', 'Just exploring'];
 
 const isReduced = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+/** Proof that the form was open for a while, signed by the server. */
+const getToken = async (): Promise<string> => {
+  const res = await fetch(FORM_ENDPOINT, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error('No token');
+  return (await res.json()).token;
+};
 
 export default function IntakeModal() {
   const [open, setOpen] = useState(false);
@@ -50,6 +53,7 @@ export default function IntakeModal() {
   const [email, setEmail] = useState('');
   const [details, setDetails] = useState('');
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const tokenRef = useRef('');
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -81,6 +85,11 @@ export default function IntakeModal() {
     const onOpen = () => {
       reset();
       setOpen(true);
+      tokenRef.current = '';
+      getToken().then(
+        (token) => (tokenRef.current = token),
+        () => {}, // submit tries again
+      );
     };
     window.addEventListener('open-intake', onOpen);
     return () => window.removeEventListener('open-intake', onOpen);
@@ -200,23 +209,28 @@ export default function IntakeModal() {
   };
 
   const submit = async () => {
-    if (honeypotRef.current?.value) return; // bot
     setSubmitting(true);
-    const payload = {
-      'Project type': projectType,
-      Budget: budget,
-      Timeline: timeline,
-      Name: name.trim(),
-      ...(company.trim() && { Company: company.trim() }),
-      email: email.trim(), // lowercase: Formspree uses this field as Reply-To
-      ...(details.trim() && { Details: details.trim() }),
-      _subject: `New project inquiry: ${projectType} (${budget})`,
-    };
     try {
+      if (!tokenRef.current) {
+        tokenRef.current = await getToken();
+        // a token has to be this old before the server takes it
+        await new Promise((resolve) => setTimeout(resolve, MIN_FILL_MS + 500));
+      }
       const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectType,
+          budget,
+          timeline,
+          name,
+          company,
+          email,
+          details,
+          website: honeypotRef.current?.value,
+          token: tokenRef.current,
+        }),
+        signal: AbortSignal.timeout(30_000),
       });
       if (!res.ok) throw new Error('Not sent');
       setDone(true);
@@ -394,6 +408,7 @@ export default function IntakeModal() {
                   style={S.textarea}
                   rows={5}
                   name="details"
+                  maxLength={LIMITS.details}
                   data-initial-focus=""
                 />
               </Step>
@@ -581,7 +596,7 @@ function Field({
   /** message to show and announce; empty string means valid */
   error?: string;
   /** submitted key, and what the browser should offer to fill */
-  name?: string;
+  name: 'name' | 'company' | 'email';
   autoComplete?: string;
 }) {
   const errorId = `${useId()}-error`;
@@ -600,6 +615,7 @@ function Field({
            saved — the quiet reason mobile forms get abandoned */
         name={name}
         autoComplete={autoComplete}
+        maxLength={LIMITS[name]}
         onChange={(e) => onChange(e.target.value)}
         /* the red border was the ONLY signal this field was rejected: nothing
            for a screen reader, nothing for anyone who can't separate that red
