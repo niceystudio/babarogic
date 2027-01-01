@@ -109,7 +109,7 @@ Two conventions worth knowing before you touch them:
 
 These are known and still open:
 
-- [ ] **The intake form needs one confirmation.** It emails `EMAIL` through FormSubmit (`FORM_ENDPOINT` in `src/components/IntakeModal.tsx`). After the first deploy, send one test from the live site and click the link FormSubmit emails you. Until then visitors see "This didn't send" with a prefilled email. Set `CC_EMAIL` in the same file to copy someone else in.
+- [ ] **The intake form needs one confirmation.** It emails `EMAIL` through FormSubmit (`FORM_ENDPOINT` in `src/components/IntakeModal.tsx`). After the first deploy, send one test from the live site and click the link FormSubmit emails you. Until then visitors see "This didn't send" with a prefilled email. `CC_EMAIL` in the same file gets a copy.
 - [ ] **Two placeholder employers** — `[Company]` and `[Agency]` in the `experience` array in `src/pages/index.astro`.
 - [ ] **Two placeholder social links** — "X" and "Contra" in `src/components/Footer.astro` point at bare homepages.
 - [ ] **No case study has a cover image yet.** Add `cover:` to the frontmatter; until then the cards show a gradient placeholder.

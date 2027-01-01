@@ -12,7 +12,7 @@ import { EMAIL } from '../consts';
  */
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 /** Extra recipient. Visible in the page source, like everything in this file. */
-const CC_EMAIL: string = '';
+const CC_EMAIL = 'gbabarogic@gmail.com';
 const CAL_URL = 'https://cal.com/babarogic';
 
 type Choice = { key: string; options: string[] };
@@ -215,7 +215,7 @@ export default function IntakeModal() {
       ...(details.trim() && { Details: details.trim() }),
       _subject: `New project inquiry: ${projectType} (${budget})`,
       _template: 'table',
-      ...(CC_EMAIL && { _cc: CC_EMAIL }),
+      _cc: CC_EMAIL,
     };
     try {
       const res = await fetch(FORM_ENDPOINT, {
