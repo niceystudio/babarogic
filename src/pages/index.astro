@@ -36,9 +36,9 @@ const sections = [
 ];
 // Phones and tablets: a bar at the bottom with the main three.
 const tabs = [
-  { id: 'about', label: 'About', icon: 'user-round' as const },
-  { id: 'work', label: 'Work', icon: 'layout-grid' as const },
-  { id: 'capabilities', label: 'Services', icon: 'pen-tool' as const },
+  { id: 'about', label: 'About' },
+  { id: 'work', label: 'Work' },
+  { id: 'capabilities', label: 'Services' },
 ];
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
@@ -97,8 +97,9 @@ const experience = [
       </div>
     </div>
 
-    {/* where About lands: the scene sticks here. Not on the stage, that one moves along */}
-    <div id="about"></div>
+    {/* where About lands: the scene sticks here. Not on the stage, that one moves along.
+        The contents list hides from here until the work */}
+    <div id="about" data-nav-quiet></div>
     <div class="hero-stage">
       <div class="hero-band">
         <HikeScene mode="hero" />
@@ -195,8 +196,8 @@ const experience = [
   /* clear of the tab bar at the bottom (SectionNav) */
   .hero { --bar-room: 0px; }
   @media (max-width: 1299px) {
-    .hero { --bar-room: calc(66px + max(16px, env(safe-area-inset-bottom))); }
-    :global(body .site-footer.site-footer) { padding-bottom: 108px; }
+    .hero { --bar-room: calc(58px + max(16px, env(safe-area-inset-bottom))); }
+    :global(body .site-footer.site-footer) { padding-bottom: 100px; }
   }
 
   /* the band the hike fills. HeroStory sets its height. Its edges dissolve into the page */
