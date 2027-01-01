@@ -69,6 +69,7 @@ const { story } = Astro.props;
     const copy = root.parentElement!; // the story and the space around it
     const texts = [...root.children] as HTMLElement[];
     const skip = track.querySelector('[data-skip]');
+    const enter = track.querySelector('[data-enter]');
 
     const update = () => {
       const { top, height } = track.getBoundingClientRect();
@@ -86,6 +87,8 @@ const { story } = Astro.props;
         el.classList.toggle('is-on', i === now);
         el.classList.toggle('is-past', i < now);
       });
+      // the scene is a link to the story until you are in it
+      enter?.classList.toggle('is-off', now >= 0);
       // comes out with the first paragraph, and goes when the work is next anyway
       skip?.classList.toggle('is-on', now >= 0 && now < last);
     };
