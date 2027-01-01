@@ -5,14 +5,11 @@ import { EMAIL } from '../consts';
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
  *
- * Answers are emailed through FormSubmit (formsubmit.co), which needs no
- * account or key. It asks the receiving address to confirm once, on the first
- * send from a new domain. Until then, and on any failure, the modal says it
- * didn't send and hands the visitor their answers back as a prefilled email.
+ * Answers go to Formspree, which emails them to the address set on that form
+ * in the Formspree dashboard. On any failure the modal says it didn't send and
+ * hands the visitor their answers back as a prefilled email.
  */
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
-/** Extra recipient. Visible in the page source, like everything in this file. */
-const CC_EMAIL = 'gbabarogic@gmail.com';
+const FORM_ENDPOINT = 'https://formspree.io/f/mnpvrkeb';
 const CAL_URL = 'https://cal.com/babarogic';
 
 type Choice = { key: string; options: string[] };
@@ -211,11 +208,9 @@ export default function IntakeModal() {
       Timeline: timeline,
       Name: name.trim(),
       ...(company.trim() && { Company: company.trim() }),
-      email: email.trim(), // lowercase: FormSubmit uses this field as Reply-To
+      email: email.trim(), // lowercase: Formspree uses this field as Reply-To
       ...(details.trim() && { Details: details.trim() }),
       _subject: `New project inquiry: ${projectType} (${budget})`,
-      _template: 'table',
-      _cc: CC_EMAIL,
     };
     try {
       const res = await fetch(FORM_ENDPOINT, {
@@ -223,9 +218,7 @@ export default function IntakeModal() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
       });
-      // it can answer 200 and still refuse the message, so read the body too
-      const result = await res.json();
-      if (!res.ok || String(result.success) !== 'true') throw new Error('Not sent');
+      if (!res.ok) throw new Error('Not sent');
       setDone(true);
     } catch {
       setFailed(true);
