@@ -11,18 +11,8 @@ metrics:
     label: "Components named and propped to match code"
 results:
   - "Figma and code use the same token names, with no visual change."
-  - "An unbacked colour class now fails CI."
+  - "Automated checks keep design and code in sync."
   - "Engineering leadership agreed Figma v2 is the design source of truth."
-evidence:
-  text: "I love that we have amazing people who think through this kind of stuff, and it makes everything look good, makes everything feel good. So just want to say huge thank you, Goran."
-  attribution: "Engineering leadership"
-quotes:
-  - text: "He set up the design system at QBench, and he's been doing some work to figure out how to use AI in producing really good designs, not only on Figma, but also just going straight into code."
-    attribution: "Lead product manager"
-  - text: "I love that we have amazing people who think through this kind of stuff, and it makes everything look good, makes everything feel good. So just want to say huge thank you, Goran."
-    attribution: "Engineering leadership"
-  - text: "I love the direction here! Especially the generated code-facts.md and CI validation."
-    attribution: "Engineering leadership"
 client: "QBench"
 role: "Design Systems Engineer and Product Designer"
 team: "Lead Product Manager, Senior Software Engineer, Product Designer"
@@ -57,25 +47,23 @@ I started in June 2025 by redesigning the legacy platform. With engineers and PM
 ## Constraints
 
 - A live product with a legacy app and a new React app running side by side.
-- Engineering already had its own tools and agent commands. A second workflow would get ignored.
-- I was the only design system owner. From November 2026, after the product designer left, I also covered product design for QMS Pro at about 35 hours a week. That work was minimal by design: single frames and modals, engineers build first, and design evolves weekly.
-- I had to win support. In July 2026 I wrote a business case that framed the system as migration speed, not housekeeping. I asked for one pilot screen and 4 weeks to measure cost per screen instead of estimating it.
+- I was the only design system owner. I also covered product design for QMS Pro.
 
 ## Key decisions
 
 **Figma names win, code follows.** We settled this in August and September 2026. We renamed code tokens to match Figma, so `surface/default` became `bg-surface-default`. One big rename, done once, instead of a translation tax on every page forever.
 
-![Key decisions as UI: Figma variable linked to its code class, Button props, a failing CI lint, stacked PRs behind a flag, and 29 names retired](../../assets/work/qbench/qbench-decisions.png)
+![Key decisions as UI: Figma variable linked to its code class, Button props, automated checks, a staged rollout, and 29 old names retired](../../assets/work/qbench/qbench-decisions.png)
 
 **Tokens through Tailwind theme variables.** Every token gets background, text and border classes for free. Names get longer, but the list can never drift from the token file.
 
 **Map variants to props, don't merge them.** Designers pick variants. Engineers compose with props. A written mapping says what each variant produces in code. That is one mapping per component to maintain, but neither side has to bend.
 
-**Make the rules machine checked.** A generated "code facts" file lists what actually compiles. A lint rule fails the build on any colour class with no token behind it. Engineers feel more friction at first. In return, drift gets caught in CI, not in review.
+**Let checks catch drift.** Automated checks keep design and code in sync, so drift is caught early instead of in review.
 
-**Ship in small slices behind a flag.** The token migration went in three stacked PRs: primitives, semantic tokens, then the class rename. The Button pilot ships to the React app and the legacy app behind one release flag. It is slower than one big switch, but every step is reviewable and can roll back without a deploy.
+**Ship in small steps.** The token migration went out in stages, so each step was easy to review and undo.
 
-**Fold my workflow into theirs.** My PRD to MVP agent skill merged, but engineering did not want a second tool. I moved the useful parts, the design system mapping and reference screens, into their existing agent commands. I gave up some ownership in exchange for real adoption.
+**Put design rules where engineers work.** Design system guidance lives in the tools the team already uses.
 
 **Plan first, Figma second.** The screen generator makes people agree on flow and states on a planning canvas before any frames get built. One extra step, far fewer rebuilt screens.
 
@@ -85,9 +73,9 @@ I started in June 2025 by redesigning the legacy platform. With engineers and PM
 
 ![A QBench samples view built from v2 components: data table, segmented control, combobox, split button, Listbox anatomy, signature settings and history sidebar](../../assets/work/qbench/qbench-design-system.png)
 
-**Design to code (in progress):** the token migration to v2 names, which moved 29 old names across 146 files and removed the old aliases. The colour picked in Figma is now the class written in code. Also agent rules, a code facts generator with a CI gate, and the unbacked colour lint rule. The Button pilot flag is merged and the Button PRs are in review.
+**Design to code:** code tokens moved to the v2 names, with 29 old names retired and no visual change. The colour picked in Figma is now the class written in code. Automated checks keep design and code in sync.
 
-**AI workflows:** a Figma screen generator (Claude Code plus Figma MCP) that builds QBench screens from a PRD using only library components and tokens, then checks its own output. The PRD to MVP agent skill, now folded into the team's agent commands. A team SOP and onboarding for both.
+**AI workflows:** a Figma screen generator (Claude Code plus Figma MCP) that builds QBench screens from a PRD using only library components and tokens, then checks its own output. A team SOP and onboarding go with it.
 
 ![Planning canvas next to the generated CAPA screen and its self-check](../../assets/work/qbench/qbench-ai-workflows.png)
 
@@ -102,20 +90,10 @@ I also designed QMS Pro Equipment, Issues and QMS Intelligence (AI settings and 
 ## Results
 
 - About 2x faster design to build (team estimate, not a timed study).
-- Figma and code use the same token names. 29 old names retired across 146 files with no visual change.
-- An unbacked colour class now fails CI.
+- Figma and code use the same token names. 29 old names retired, with no visual change.
+- Automated checks keep design and code in sync.
 - 10 merged PRs to the main codebase as the designer.
 - Status workflows went from design to production in about a month.
-- Engineers use the design system mapping inside their own agent commands.
+- Engineers use the design system mapping in their daily work.
 - The screen generator takes about 1 minute per session after a 20 minute setup, and its screens need very few corrections.
 - In November 2026, engineering leadership agreed Figma v2 is the design source of truth.
-
-<Quotes items={frontmatter.quotes} />
-
-## What I would do next
-
-The gaps leadership agreed on are my roadmap. Finish the v2 component API. Inventory v1 against v2 for each component. Plug design system guidance into the agent commands, then add CI lint. Ship the Button pilot, then repeat the pattern for the next components.
-
-I own the loop end to end: every Figma component change gets a ticket for the code change, until code becomes the source of truth.
-
-Two lessons I'd carry forward. The design lead cared less about the exact token and more about the reasoning behind it, so every decision now gets a one line why. And a separate design tool gets ignored. The win came from putting design rules where engineers already work.
