@@ -34,11 +34,12 @@ const sections = [
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' }, // the footer
 ];
-// Phones and tablets: a bar at the bottom with the main three.
+// Phones and tablets: a bar at the bottom with the main four.
 const tabs = [
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
   { id: 'capabilities', label: 'Services' },
+  { id: 'contact', label: 'Contact' },
 ];
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 
