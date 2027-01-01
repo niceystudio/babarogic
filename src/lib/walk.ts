@@ -1,3 +1,6 @@
+/** The part of a [data-walk] track that sticks: its last child. What comes before it scrolls away first. */
+export const walkStage = (track: HTMLElement) => track.lastElementChild as HTMLElement;
+
 /**
  * How far the page has scrolled through a tall track with one sticky child,
  * 0..1. A track with nothing to scroll (short screens, see the homepage hero)
@@ -5,6 +8,7 @@
  */
 export function walkProgress(track: HTMLElement): number {
   const { top, height } = track.getBoundingClientRect();
-  const room = height - (track.firstElementChild as HTMLElement).offsetHeight;
-  return Math.min(1, Math.max(0, -top / (room > 100 ? room : height)));
+  const stage = walkStage(track);
+  const room = getComputedStyle(stage).position === 'sticky' ? height - stage.offsetHeight : height;
+  return Math.min(1, Math.max(0, -top / room));
 }
