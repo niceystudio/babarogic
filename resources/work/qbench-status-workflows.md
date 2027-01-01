@@ -5,7 +5,7 @@ order: 4
 role_on_site: standard
 client: QBench
 industry_tag: LIMS software
-title: A status change could skip the compliance step it legally needed
+title: Designing one consistent status workflow for regulated labs
 capabilities:
   - Workflow and compliance UX
   - 0 to 1 feature design
@@ -33,7 +33,7 @@ Fixed slots, same as every other card. Do not add slots here.
 | 1. Hero shot | `hero.jpg` (PENDING, not yet produced) |
 | 2. Industry tag | LIMS software |
 | 3. Client name | QBench |
-| 4. Title | A status change could skip the compliance step it legally needed |
+| 4. Title | Designing one consistent status workflow for regulated labs |
 | 5. Capability tags | Workflow and compliance UX, 0 to 1 feature design, Cross-surface systems design |
 | 6. Evidence | PENDING, no confirmed quote or metric found in Grain search |
 
@@ -43,7 +43,7 @@ Word count: ~110 (well under 350 cap). Will grow once proof blocks and outcome a
 
 ### Problem hook
 
-A test's status could change from eight different places in QBench: order detail, test list, test detail, batch detail, spreadsheet import, automations, coded file parsers, and API endpoints. None of them agreed on what should happen next, and none of them accounted for the compliance steps, e-signatures, PINs, required fields, that some status changes legally needed.
+A test's status can change from eight places in QBench, from the order page to imports and the API. I designed one workflow model for all of them, with required fields, comments, e-signatures and PIN checks built into the steps that need them.
 
 ### Hero shot
 

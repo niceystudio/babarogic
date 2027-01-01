@@ -9,28 +9,35 @@
  *
  * `story` is told under the scene, spread over the walk: each paragraph rises
  * in from below, holds while you scroll, and leaves before the next one. The
- * first is there from the start and gets the longest stretch, the last one stays.
+ * first is there from the start, the last one stays.
  * With reduced motion, or without WebGL or scripts, every paragraph shows at once.
  *
  * The code downloads once the page has loaded and is idle, and the world is
- * built a few screens ahead, so it is there when you scroll to it. Nothing is
- * drawn while it is off screen. With data saver on, the download waits for the
- * build. Under prefers-reduced-motion it is one still frame and nothing sticks.
+ * built from the first scroll on, so it is there when you get to it. A phone can
+ * need a few seconds for that: until then `scroll` shows a poster, the opening
+ * view at this time of day. Changed how the start of the trail looks? Redraw
+ * them with scripts/hike-posters.mjs. Nothing is drawn while it is off screen.
+ * With data saver on, download and build wait until it is a few screens away. Under prefers-reduced-motion it is one still frame and nothing sticks.
  *
  * On the dev server, ?hour=22 sets the time of day and ?at=0.5 the position.
  */
 interface Props {
   mode: 'scroll' | 'loop';
   story?: string[];
+  /** for jump links */
+  id?: string;
 }
-const { mode, story } = Astro.props;
+const { mode, story, id } = Astro.props;
 const alt =
   'Pixel art of two brothers and their corgi hiking a mountain trail past an Orthodox monastery, towards a house with a lit window in the valley.';
 ---
 
-<div class:list={['hike', `hike--${mode}`]} data-hike={mode}>
+<div id={id} class:list={['hike', `hike--${mode}`]} data-hike={mode}>
   <div class="hike-stage">
-    <canvas class="hike-canvas" role="img" aria-label={alt}></canvas>
+    <div class="hike-view">
+      {mode === 'scroll' && <img class="hike-poster" alt="" hidden />}
+      <canvas class="hike-canvas" role="img" aria-label={alt}></canvas>
+    </div>
     {
       story && (
         <div class="hike-story wrap">
@@ -44,13 +51,22 @@ const alt =
 </div>
 
 <style>
-  .hike-canvas {
-    display: block;
+  .hike-view {
+    position: relative;
     /* its edges dissolve, so on wide screens it may sit past the frame */
     width: calc(100% + 2 * var(--spill, 0px));
     height: 100%;
     margin-inline: calc(-1 * var(--spill, 0px));
+  }
+  .hike-canvas,
+  .hike-poster {
+    display: block;
+    width: 100%;
+    height: 100%;
     image-rendering: pixelated;
+  }
+  .hike-canvas {
+    position: relative;
     opacity: 0;
     transition: opacity 0.6s ease;
   }
@@ -60,7 +76,24 @@ const alt =
   .is-ready .hike-canvas {
     opacity: 1;
   }
-  .is-failed .hike-canvas {
+  /* cropped at the sides only, so it lines up with the scene that fades in over it */
+  .hike-poster {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+    --fade-x: min(104px, 13%);
+    --fade-y: min(104px, 20%);
+    mask:
+      linear-gradient(to right, transparent, #000 var(--fade-x) calc(100% - var(--fade-x)), transparent) intersect,
+      linear-gradient(transparent, #000 var(--fade-y) calc(100% - var(--fade-y)), transparent);
+  }
+  .hike-poster[hidden] { display: none; }
+  /* leaves once the scene has faded in */
+  .is-ready .hike-poster {
+    opacity: 0;
+    transition: opacity 0.3s ease 0.5s;
+  }
+  .is-failed .hike-view {
     display: none;
   }
 
@@ -72,7 +105,7 @@ const alt =
 
   /* same bleed past the column as the hero band */
   .hike--scroll {
-    height: 640vh;
+    height: 570vh;
     margin-inline: calc(-1 * var(--sheet-gap));
   }
   @media (min-width: 1124px) {
@@ -88,7 +121,7 @@ const alt =
     justify-content: center;
     gap: 4px;
   }
-  .hike--scroll .hike-canvas {
+  .hike--scroll .hike-view {
     height: min(720px, 100% - 172px);
   }
   /* the paragraphs share one cell, so the scene never moves when they change */
@@ -120,12 +153,12 @@ const alt =
   /* room for the floating section bar at the bottom of small screens */
   @media (max-width: 820px) {
     .hike--scroll .hike-stage { justify-content: flex-start; padding-top: 56px; }
-    .hike--scroll .hike-canvas { height: min(640px, 100% - 230px); }
+    .hike--scroll .hike-view { height: min(640px, 100% - 230px); }
   }
   /* same bar, on tablets and small laptops: SectionNav drops it at 1300px */
   @media (min-width: 821px) and (max-width: 1299px) {
     .hike--scroll .hike-stage { padding-bottom: 84px; }
-    .hike--scroll .hike-canvas { height: min(720px, 100% - 100px); }
+    .hike--scroll .hike-view { height: min(720px, 100% - 100px); }
   }
   .hike--scroll.is-failed { height: auto; }
   .hike--scroll.is-failed .hike-stage { position: static; height: auto; padding-block: 56px; }
@@ -134,7 +167,7 @@ const alt =
   @media (scripting: none) {
     .hike--scroll { height: auto; }
     .hike--scroll .hike-stage { position: static; height: auto; padding-block: 56px; }
-    .hike-canvas { display: none; }
+    .hike-view { display: none; }
     .hike-story { gap: 16px; }
     .hike-step { grid-area: auto; opacity: 1; transform: none; }
   }
@@ -143,22 +176,26 @@ const alt =
     .hike-step { grid-area: auto; opacity: 1; transform: none; transition: none; }
     .hike--scroll { height: auto; }
     .hike--scroll .hike-stage { position: static; height: auto; }
-    .hike--scroll .hike-canvas { height: 520px; }
+    .hike--scroll .hike-view { height: 520px; }
     .hike-canvas { transition: none; }
   }
 </style>
 
 <script>
   import type { Hike } from '../lib/hike-scene';
+  import { sunNow } from '../lib/hike-hours';
 
-  /** how far ahead the world is built, in screens: a few seconds of scrolling */
+  /** the opening view, by time of day and for upright or wide screens */
+  const posters = import.meta.glob<string>('../assets/hike/*.webp', { query: '?url', import: 'default', eager: true });
+
+  /** how far ahead the world is built at the latest, in screens */
   const AHEAD = 4;
 
   /** the part of its stretch of trail a paragraph is on screen for; the rest is quiet */
   const ENTER = 0.1;
   const LEAVE = 0.88;
-  /** the first one is read while you are still taking in the scene, so it gets this much more */
-  const FIRST = 1.7;
+  /** how long the first one's stretch is next to the others. You already read it while scrolling in */
+  const FIRST = 0.85;
 
   const load = () => Promise.all([import('../lib/hike-scene'), import('../lib/hike-pixel')]);
 
@@ -196,7 +233,16 @@ const alt =
       window.addEventListener('scroll', onScroll, { passive: true });
     }
 
+    const poster = root.querySelector<HTMLImageElement>('.hike-poster');
+    if (poster && !still) {
+      const { a, b, k } = sunNow(num('hour'));
+      const shape = canvas.clientWidth < canvas.clientHeight ? 'tall' : 'wide'; // the camera makes the same split
+      poster.src = posters[`../assets/hike/${k < 0.5 ? a : b}-${shape}.webp`];
+      poster.hidden = false;
+    }
+
     const start = async () => {
+      if (started) return;
       started = true;
       try {
         const [{ createHike }, { PIXEL_ART }] = await load();
@@ -215,7 +261,7 @@ const alt =
 
     const near = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && !started) start();
+        if (e.isIntersecting) start();
       },
       { rootMargin: `${AHEAD * 100}% 0px` },
     );
@@ -231,6 +277,7 @@ const alt =
     if (!saveData) {
       if ('requestIdleCallback' in window) requestIdleCallback(early, { timeout: 2000 });
       else setTimeout(early, 500);
+      window.addEventListener('scroll', start, { passive: true, once: true });
     }
     near.observe(root);
     seen.observe(canvas);
@@ -241,6 +288,7 @@ const alt =
       near.disconnect();
       seen.disconnect();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', start);
       hike?.dispose();
     });
   }

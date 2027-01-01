@@ -105,7 +105,13 @@ const workLd = {
     <a href="/" class="link link-icon back">
       <Icon name="arrow-left" size={14} />Home
     </a>
-    <p class="doc-type">{data.type}</p>
+    <p class="doc-type">
+      {data.typeLink ? (
+        <a class="link link-icon" href={data.typeLink} target="_blank" rel="noopener">{data.type}<Icon name="arrow-up-right" size={14} /></a>
+      ) : (
+        data.type
+      )}
+    </p>
     <h1 class="doc-title">{data.title}</h1>
 
     <div class:list={['cover', { 'cover-pending': !data.cover }]} id="overview">
@@ -284,9 +290,19 @@ const workLd = {
   .prose :global(p) {
     margin: 0 0 16px;
   }
+  /* Tailwind's reset strips list markers; same bullet as the homepage teaser */
   .prose :global(ul) {
+    list-style: disc;
     margin: 0 0 16px;
-    padding-left: 18px;
+    padding-left: 20px;
+  }
+  .prose :global(ol) {
+    list-style: decimal;
+    margin: 0 0 16px;
+    padding-left: 20px;
+  }
+  .prose :global(li::marker) {
+    color: var(--color-muted);
   }
   .prose :global(li) {
     margin: 0 0 10px;

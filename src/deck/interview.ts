@@ -11,8 +11,8 @@
  *   1. Set `client`, `role`, `date`.
  *   2. Edit `opening` — your one-line positioning for THIS company.
  *   3. Pick which projects to walk through in `featured` (by file id:
- *      finiti-legal · clerky-design-system · qbench-design-system ·
- *      qbench-status-workflows). Order = talk order.
+ *      finiti-legal · clerky-design-system · qbench-design-system).
+ *      Order = talk order.
  *      Add `angle` to reframe a project for this specific audience, and
  *      `points` for the 2–3 things you want to remember to say.
  *   4. Edit `closing`.

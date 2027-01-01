@@ -46,6 +46,9 @@
      be one literal: #a3473f is 5.95:1 on white but only 3.11:1 on the night
      page, which is exactly where an error must not go quiet */
   --color-danger: #a3473f;
+  /* inline code chip, after Slack's Code format */
+  --color-code: #c01343;
+  --color-code-bg: #f8f8f8;
   --color-sage: #cbdac4;
   --color-lavender: #d9d2ef;
   --color-peach: #f6d9c4;
@@ -153,6 +156,22 @@
   img {
     display: block;
     max-width: 100%;
+  }
+  /* Inline code (token names, classes): a small bordered chip, the way Slack
+     renders its Code format. Long names may wrap; each line keeps its box. */
+  :not(pre) > code {
+    font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+    font-size: 0.75em;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-code);
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    padding: 2px 4px;
+    overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 }
 

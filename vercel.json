@@ -16,6 +16,11 @@
       "destination": "/work/fintelli",
       "permanent": true
     },
+    {
+      "source": "/work/qbench-status-workflows",
+      "destination": "/work/qbench-design-system",
+      "permanent": true
+    },
     { "source": "/work/saas-product-design-geonode", "destination": "/work", "permanent": false },
     { "source": "/work/comparisson-review-site-ux-ui", "destination": "/work", "permanent": false },
     { "source": "/blog", "destination": "/", "permanent": false },
