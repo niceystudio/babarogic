@@ -32,7 +32,7 @@ Run `npm run build` before pushing anything big — it catches broken content an
 
 ## How the project is put together
 
-Astro builds everything to plain HTML at build time. There's **no server** — the deployed site is a folder of static files. React is used for exactly one thing (the intake modal); everything else is Astro components and vanilla JS.
+Astro builds everything to plain HTML at build time. The deployed site is a folder of static files, plus **one small server function**, `api/inquiry.ts`, that emails the intake form. React is used for exactly one thing (the intake modal); everything else is Astro components and vanilla JS.
 
 ```
 src/
@@ -43,6 +43,7 @@ src/
   styles/         global.css — all design tokens live here
   lib/            shared helpers
   deck/           the private presentation deck's content
+api/              inquiry.ts, which emails the intake form (Vercel Function)
 public/           favicon, robots.txt, OG image — copied as-is
 ```
 
@@ -109,7 +110,11 @@ Two conventions worth knowing before you touch them:
 
 These are known and still open:
 
-- [x] **The intake form** sends to Formspree (`FORM_ENDPOINT` in `src/components/IntakeModal.tsx`). The receiving address is set in the Formspree dashboard. If a send fails, the visitor sees "This didn't send" and can open their answers as an email.
+- [ ] **The intake form needs two settings in Vercel** before it can send (Settings, Environment Variables, for Production and Preview):
+  - `SMTP_USER`: the Gmail address that sends the email. It also gets a copy.
+  - `SMTP_PASS`: a [Google app password](https://myaccount.google.com/apppasswords) for that Gmail, not the normal password. Google cancels it when you change your Google password, so make a new one then.
+
+  Redeploy after changing them. Inquiries go to `EMAIL` in `src/consts.ts`. If a send fails, the visitor sees "This didn't send" and can open their answers as an email. `npm run dev` doesn't run the function; test on a Vercel preview.
 - [ ] **Two placeholder employers** — `[Company]` and `[Agency]` in the `experience` array in `src/pages/index.astro`.
 - [ ] **Two placeholder social links** — "X" and "Contra" in `src/components/Footer.astro` point at bare homepages.
 - [ ] **No case study has a cover image yet.** Add `cover:` to the frontmatter; until then the cards show a gradient placeholder.
