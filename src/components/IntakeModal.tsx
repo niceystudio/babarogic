@@ -4,23 +4,16 @@ import { EMAIL } from '../consts';
 /**
  * Multi-step client intake modal.
  * Opens on `window` event 'open-intake' (dispatched by any CTA button).
- * While FORM_ENDPOINT is the placeholder, that event opens the booking page instead.
  *
- * [replace] Set FORM_ENDPOINT to your Formspree / Web3Forms endpoint.
- *
- * Until it is set, submitting does NOT report success. The old behaviour was to
- * wait 600ms and show "Your inquiry is in" while posting nowhere — every
- * inquiry silently discarded, and the sender given no reason to follow up. An
- * unconfigured endpoint and a failed request are now the same path: say it
- * didn't send, and hand the visitor their answers back as a prefilled email so
- * the words they already typed still reach someone.
+ * Answers are emailed through FormSubmit (formsubmit.co), which needs no
+ * account or key. It asks the receiving address to confirm once, on the first
+ * send from a new domain. Until then, and on any failure, the modal says it
+ * didn't send and hands the visitor their answers back as a prefilled email.
  */
-const FORM_ENDPOINT = 'https://formspree.io/f/REPLACE_ME';
-const RECEIVING_EMAIL = EMAIL;
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
+/** Extra recipient. Visible in the page source, like everything in this file. */
+const CC_EMAIL: string = '';
 const CAL_URL = 'https://cal.com/babarogic';
-
-/** false while FORM_ENDPOINT is still the placeholder */
-const CONFIGURED = !FORM_ENDPOINT.includes('REPLACE');
 
 type Choice = { key: string; options: string[] };
 
@@ -89,14 +82,6 @@ export default function IntakeModal() {
 
   useEffect(() => {
     const onOpen = () => {
-      // No endpoint, no form: five steps that can't be delivered cost the
-      // visitor their effort and us the lead. Send them to the calendar.
-      if (!CONFIGURED) {
-        const tab = window.open(CAL_URL, '_blank');
-        if (tab) tab.opener = null;
-        else window.location.assign(CAL_URL); // popup blocked
-        return;
-      }
       reset();
       setOpen(true);
     };
@@ -212,28 +197,25 @@ export default function IntakeModal() {
     ]
       .filter(Boolean)
       .join('\n');
-    return `mailto:${RECEIVING_EMAIL}?subject=${encodeURIComponent(
+    return `mailto:${EMAIL}?subject=${encodeURIComponent(
       `New project inquiry — ${projectType} (${budget})`,
     )}&body=${encodeURIComponent(body)}`;
   };
 
   const submit = async () => {
     if (honeypotRef.current?.value) return; // bot
-    // Nowhere to post to. Don't run a fake delay and don't claim it arrived.
-    if (!CONFIGURED) {
-      setFailed(true);
-      return;
-    }
     setSubmitting(true);
     const payload = {
-      projectType,
-      budget,
-      timeline,
-      name,
-      company,
-      email,
-      details,
-      _subject: `New project inquiry — ${projectType} (${budget})`,
+      'Project type': projectType,
+      Budget: budget,
+      Timeline: timeline,
+      Name: name.trim(),
+      ...(company.trim() && { Company: company.trim() }),
+      email: email.trim(), // lowercase: FormSubmit uses this field as Reply-To
+      ...(details.trim() && { Details: details.trim() }),
+      _subject: `New project inquiry: ${projectType} (${budget})`,
+      _template: 'table',
+      ...(CC_EMAIL && { _cc: CC_EMAIL }),
     };
     try {
       const res = await fetch(FORM_ENDPOINT, {
@@ -241,7 +223,9 @@ export default function IntakeModal() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error('Network');
+      // it can answer 200 and still refuse the message, so read the body too
+      const result = await res.json();
+      if (!res.ok || String(result.success) !== 'true') throw new Error('Not sent');
       setDone(true);
     } catch {
       setFailed(true);
@@ -280,11 +264,9 @@ export default function IntakeModal() {
               This didn’t send.
             </h2>
             <p style={S.lead}>
-              {CONFIGURED
-                ? 'The form couldn’t reach me just now — nothing has been delivered.'
-                : 'The form isn’t connected yet, so nothing has been delivered.'}{' '}
+              The form couldn’t reach me just now, so nothing has been delivered.{' '}
               Your answers aren’t lost: the button below opens them as an email to{' '}
-              {RECEIVING_EMAIL}, ready to send.
+              {EMAIL}, ready to send.
             </p>
             <div style={S.doneActions}>
               <a className="btn btn-primary" href={mailtoHref()}>
